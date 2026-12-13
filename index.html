@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Privacy: this policy blocks every network request. The app cannot send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Pocket Planner</title>
+<style>
+:root{
+  --bg:#f4f5f2;--card:#ffffff;--ink:#1c1f1d;--muted:#6b716d;--line:#e3e5e0;
+  --accent:#0f766e;--accent-soft:#e0f0ee;--good:#15803d;--warn:#b45309;--bad:#b91c1c;
+  --warn-soft:#fdf3e3;--bad-soft:#fbe9e9;--radius:14px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121413;--card:#1b1e1c;--ink:#e9ece9;--muted:#9aa19c;--line:#2a2e2b;
+  --accent:#2dd4bf;--accent-soft:#163a36;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;
+  --warn-soft:#3a2f17;--bad-soft:#3b1d1d;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em;flex:1}
+header.top h1 span{color:var(--accent)}
+.lock{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs button{flex:1 0 64px;min-width:64px;border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);position:relative;border-radius:10px}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--bad)}
+@media (min-width:820px){
+  nav.tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line);background:var(--bg);justify-content:center;gap:4px;padding:6px}
+  nav.tabs button{flex:0 0 auto;flex-direction:row;gap:6px;font-size:14px;padding:8px 14px}
+  nav.tabs button.on{background:var(--accent-soft)}
+  nav.tabs svg{width:18px;height:18px}
+  .dot{top:6px;right:6px}
+  main{padding-bottom:40px}
+}
+.grid{display:grid;gap:12px}
+@media (min-width:820px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good);transition:width .3s}
+.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.bar.thin{height:6px;margin:6px 0 2px}
+.alert{border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.alert b{font-weight:600}
+.monthnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.monthnav strong{flex:1;text-align:center;font-size:16px}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#062b27}}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:6px 10px;font-size:13px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:600;padding:0}
+.weekbars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:12px}
+.weekbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.weekbars span.b{width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px;opacity:.85}
+.weekbars div.today span.b{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+.weekbars small{font-size:11px;color:var(--muted)}
+.cat{padding:8px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border-bottom:0}
+.sw{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.tx:hover{background:var(--bg)}
+.tx:last-child{border-bottom:0}
+.tx .mid{flex:1;min-width:0}
+.tx .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:600;font-variant-numeric:tabular-nums}
+.amt.in{color:var(--good)}
+.daygroup{margin-top:14px}
+.daygroup h3{font-size:13px;color:var(--muted);margin:0 0 4px;font-weight:600;display:flex;justify-content:space-between}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:14px}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){.fab{color:#062b27}}
+@media (min-width:820px){.fab{bottom:28px;right:28px}}
+/* planner */
+.days{display:grid;gap:10px}
+@media (min-width:820px){.days{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){main.wide{max-width:1240px}.days{grid-template-columns:repeat(4,1fr)}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.day header b{font-size:15px}
+.chip{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted);white-space:nowrap}
+.chip.spent{color:var(--ink)}
+.tasks{list-style:none;margin:0;padding:0;flex:1}
+.tasks li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tasks li:last-child{border-bottom:0}
+.tasks li input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 18px}
+.tasks li .t{flex:1;word-break:break-word}
+.tasks li.done .t{text-decoration:line-through;color:var(--muted)}
+.tasks .time{font-size:12px;color:var(--accent);font-weight:600;margin-right:4px}
+.x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
+.addtask{display:flex;gap:6px;margin-top:8px}
+.addtask input[name=text]{flex:1;min-width:0}
+.addtask input[name=time]{width:92px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;font-size:16px}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.catedit{display:grid;grid-template-columns:28px 1fr 110px 32px;gap:8px;align-items:center;margin-bottom:8px}
+.catedit input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;border-radius:6px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:620px){.overlay{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:620px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg label{flex:1;text-align:center}
+.seg input{display:none}
+.seg span{display:block;padding:7px;border-radius:8px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.amountin{font-size:28px!important;font-weight:700;padding:10px 12px!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.banner{background:var(--bad-soft);color:var(--bad);padding:10px 14px;font-size:14px;text-align:center}
+.split{display:flex;gap:10px;flex-wrap:wrap}
+.split>*{flex:1;min-width:120px}
+.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* assistant */
+.chatlog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+@media (prefers-color-scheme:dark){.msg.me{color:#062b27}}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.bot ul{margin:6px 0 0;padding-left:18px}
+.msg .chips{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px;color:var(--accent);font-weight:600}
+.askbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:10px 0 4px}
+@media (min-width:820px){.askbar{bottom:0;padding-bottom:16px}}
+.askbar input{flex:1}
+.hint{background:var(--accent-soft);color:var(--ink);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.hint div{flex:1}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header class="top">
+  <h1>Pocket <span>Planner</span></h1>
+  <div class="lock" title="All data is stored only in this browser, on this device">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    On this device only
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="view"></main>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- storage (this browser only, no network) ---------- */
+const KEY = 'pocketplanner.v1';
+const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
+const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SEC_TYPES = { checklist: 'Checklist', list: 'List', note: 'Notes', tracker: 'Tracker', savings: 'Savings goal' };
+const BUILTIN_TABS = { money: 'Money', planner: 'Planner', history: 'History' };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function defaults() {
+  return {
+    v: 1,
+    settings: { currency: '$', monthlyLimit: 0, weeklyLimit: 0 },
+    categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
+    tx: [], tasks: [], weekNotes: {}, tabs: [], sections: []
+  };
+}
+function num(x) { const n = Number(x); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; }
+function normalize(d) {
+  const base = defaults();
+  if (!d || typeof d !== 'object') return base;
+  const s = d.settings || {};
+  const out = {
+    v: 1,
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit) },
+    categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
+      id: String(c.id || uid()), name: c.name.slice(0, 40), limit: num(c.limit), color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : PALETTE[i % PALETTE.length]
+    })) : base.categories,
+    tx: Array.isArray(d.tx) ? d.tx.filter(t => t && DATE_RE.test(t.date) && isFinite(Number(t.amount)) && Number(t.amount) > 0).map(t => ({
+      id: String(t.id || uid()), type: t.type === 'income' ? 'income' : 'expense', amount: num(t.amount),
+      cat: String(t.cat || ''), date: t.date, note: String(t.note || '').slice(0, 120), created: Number(t.created) || 0
+    })) : [],
+    tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && DATE_RE.test(t.date) && typeof t.text === 'string').map(t => ({
+      id: String(t.id || uid()), date: t.date, text: t.text.slice(0, 200), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
+    })) : [],
+    weekNotes: {}
+  };
+  if (d.weekNotes && typeof d.weekNotes === 'object') for (const k in d.weekNotes) if (DATE_RE.test(k)) out.weekNotes[k] = String(d.weekNotes[k]).slice(0, 2000);
+  if (!out.categories.length) out.categories = base.categories;
+  normalizeStructure(d, out);
+  return out;
+}
+function normalizeStructure(d, out) {
+  const n = new Date(), d0 = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  out.tabs = Array.isArray(d.tabs) ? d.tabs.filter(t => t && typeof t.name === 'string').slice(0, 6).map(t => ({ id: String(t.id || 't_' + uid()), name: t.name.slice(0, 24) })) : [];
+  const valid = new Set(['money', 'planner', 'history', ...out.tabs.map(t => t.id)]);
+  out.sections = Array.isArray(d.sections) ? d.sections.filter(x => x && typeof x.name === 'string' && SEC_TYPES[x.type]).slice(0, 60).map(x => ({
+    id: String(x.id || uid()), name: x.name.slice(0, 40), type: x.type, tab: valid.has(x.tab) ? x.tab : 'money', target: num(x.target),
+    unit: String(x.unit || '').slice(0, 12), text: String(x.text || '').slice(0, 5000), created: Number(x.created) || 0,
+    items: Array.isArray(x.items) ? x.items.filter(i => i && typeof i === 'object').slice(0, 2000).map(i => ({
+      id: String(i.id || uid()), text: String(i.text || '').slice(0, 200), done: !!i.done, date: DATE_RE.test(i.date) ? i.date : d0,
+      value: isFinite(Number(i.value)) ? Math.round(Number(i.value) * 100) / 100 : 0 })) : []
+  })) : [];
+}
+let storageOK = true;
+function load() {
+  try { const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : defaults(); }
+  catch (e) { storageOK = false; return defaults(); }
+}
+let S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; }
+  renderBanner();
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* ---------- helpers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const weekStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
+const monthKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+const monthRange = d => [ymd(new Date(d.getFullYear(), d.getMonth(), 1)), ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDay = (d, o) => d.toLocaleDateString(undefined, o);
+function money(n) {
+  const s = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (n < 0 ? '−' : '') + esc(S.settings.currency) + s;
+}
+const catById = id => S.categories.find(c => c.id === id);
+function spentBetween(from, to, pred) {
+  let s = 0;
+  for (const t of S.tx) if (t.type === 'expense' && t.date >= from && t.date <= to && (!pred || pred(t))) s += t.amount;
+  return Math.round(s * 100) / 100;
+}
+function incomeBetween(from, to) {
+  let s = 0; for (const t of S.tx) if (t.type === 'income' && t.date >= from && t.date <= to) s += t.amount; return s;
+}
+function barClass(p) { return p >= 1 ? 'bad' : p >= 0.8 ? 'warn' : ''; }
+function bar(p, thin) { return `<div class="bar ${thin ? 'thin' : ''} ${barClass(p)}"><i style="width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%"></i></div>`; }
+
+/* ---------- alerts ---------- */
+function computeAlerts() {
+  const t = today(), out = [];
+  const [mf, mt] = monthRange(t);
+  const lim = S.settings.monthlyLimit, spent = spentBetween(mf, mt);
+  if (lim > 0) {
+    if (spent > lim) out.push({ lvl: 'bad', msg: `<b>Over your monthly limit</b> by ${money(spent - lim)}.` });
+    else if (spent >= lim * 0.8) out.push({ lvl: 'warn', msg: `<b>${Math.round(spent / lim * 100)}% of your monthly limit used.</b> ${money(lim - spent)} left.` });
+    const dom = t.getDate(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    if (dom >= 3 && spent <= lim) {
+      // Rent and bills are one-off payments, so only day-to-day spending is projected forward
+      const fixedIds = new Set(S.categories.filter(c => /rent|bill/i.test(c.name)).map(c => c.id));
+      const fixed = spentBetween(mf, mt, x => fixedIds.has(x.cat));
+      const proj = fixed + (spent - fixed) / dom * dim;
+      if (proj > lim * 1.05) out.push({ lvl: 'warn', msg: `At this pace you'll spend about <b>${money(proj)}</b> this month, over your ${money(lim)} limit.` });
+    }
+  }
+  const wl = S.settings.weeklyLimit;
+  if (wl > 0) {
+    const ws = weekStart(t), w = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+    if (w > wl) out.push({ lvl: 'bad', msg: `<b>Over your weekly limit</b> by ${money(w - wl)}.` });
+    else if (w >= wl * 0.8) out.push({ lvl: 'warn', msg: `<b>${Math.round(w / wl * 100)}% of this week's limit used.</b> ${money(wl - w)} left.` });
+  }
+  for (const c of S.categories) if (c.limit > 0) {
+    const s = spentBetween(mf, mt, x => x.cat === c.id);
+    if (s > c.limit) out.push({ lvl: 'bad', msg: `<b>${esc(c.name)}</b> is over its limit (${money(s)} of ${money(c.limit)}).` });
+    else if (s >= c.limit * 0.8) out.push({ lvl: 'warn', msg: `<b>${esc(c.name)}</b> is at ${Math.round(s / c.limit * 100)}% of its limit.` });
+  }
+  return out;
+}
+
+/* ---------- UI state ---------- */
+const ui = { tab: 'money', month: new Date(today().getFullYear(), today().getMonth(), 1), week: weekStart(today()), histCat: 'all' };
+const ICONS = {
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  planner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
+  custom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
+};
+const TABS = [['money', 'Money'], ['history', 'History'], ['ask', 'Assistant'], ['planner', 'Planner'], ['settings', 'Settings']];
+
+function renderTabs() {
+  const hasBad = computeAlerts().some(a => a.lvl === 'bad');
+  const list = [...TABS.slice(0, 4), ...S.tabs.map(t => [t.id, esc(t.name)]), TABS[4]];
+  document.getElementById('tabs').innerHTML = list.map(([k, l]) =>
+    `<button data-act="tab" data-tab="${esc(k)}" class="${ui.tab === k ? 'on' : ''}" aria-label="${l}">${ICONS[k] || ICONS.custom}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
+}
+function renderBanner() {
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let hideHint = false; try { hideHint = localStorage.getItem(KEY + '.hint') === '1'; } catch (e) {}
+  const hint = (isIOS && !standalone && location.protocol === 'https:' && !hideHint) ?
+    `<div class="hint"><div><b>Install it:</b> tap Share, then <b>Add to Home Screen</b>. Use the Home Screen app from then on. It works offline and keeps its own private data.</div><button class="x" data-act="hideHint" aria-label="Dismiss">×</button></div>` : '';
+  document.getElementById('banner').innerHTML = hint + (storageOK ? '' :
+    `<div class="banner">This browser isn't letting the app save. Changes will be lost when you close it. Open the file directly in Chrome, Safari, Edge or Firefox (not a preview window).</div>`);
+}
+function render() {
+  renderTabs(); renderBanner();
+  const v = document.getElementById('view');
+  v.className = ui.tab === 'planner' ? 'wide' : '';
+  if (!['money', 'history', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
+  v.innerHTML = ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
+    : ui.tab === 'ask' ? viewAsk() : ui.tab === 'settings' ? viewSettings() : viewCustom(ui.tab);
+  if (ui.tab === 'ask') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+  const fab = (ui.tab === 'money' || ui.tab === 'history') ? '<button class="fab" data-act="addTx" aria-label="Add expense">+</button>' : '';
+  let f = document.getElementById('fabwrap');
+  if (!f) { f = document.createElement('div'); f.id = 'fabwrap'; document.body.appendChild(f); }
+  f.innerHTML = fab;
+}
+
+/* ---------- Money tab ---------- */
+function monthNav(act) {
+  const label = ui.month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return `<div class="monthnav"><button class="iconbtn" data-act="mPrev" aria-label="Previous month">‹</button><strong>${label}</strong><button class="iconbtn" data-act="mNext" aria-label="Next month">›</button></div>`;
+}
+function txRow(t) {
+  const c = catById(t.cat);
+  const name = t.type === 'income' ? 'Income' : (c ? c.name : 'Uncategorized');
+  const color = t.type === 'income' ? 'var(--good)' : (c ? c.color : '#888');
+  return `<div class="tx" data-act="editTx" data-id="${esc(t.id)}">
+    <span class="sw" style="background:${color}"></span>
+    <div class="mid"><div>${esc(t.note || name)}</div><div class="sub">${esc(name)} · ${fmtDay(parse(t.date), { month: 'short', day: 'numeric' })}</div></div>
+    <span class="amt ${t.type === 'income' ? 'in' : ''}">${t.type === 'income' ? '+' : ''}${money(t.amount)}</span></div>`;
+}
+const sortTx = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created || 0) - (a.created || 0);
+
+function viewMoney() {
+  const t = today(), [mf, mt] = monthRange(ui.month);
+  const isCur = monthKey(ui.month) === monthKey(t);
+  const spent = spentBetween(mf, mt), income = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  let h = monthNav();
+
+  if (isCur) {
+    const al = computeAlerts();
+    if (al.length) h += `<div class="grid" style="margin-bottom:12px">${al.map(a => `<div class="alert ${a.lvl}">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('')}</div>`;
+  }
+
+  // monthly card
+  let m = `<div class="card"><h2>${isCur ? 'This month' : 'Month total'}</h2>`;
+  if (lim > 0) {
+    const left = lim - spent, p = spent / lim;
+    m += `<div class="big" style="color:${left < 0 ? 'var(--bad)' : 'inherit'}">${money(Math.abs(left))}</div>
+      <div class="sub">${left < 0 ? 'over limit' : 'left to spend'}</div>${bar(p)}
+      <div class="row between sub"><span>Spent ${money(spent)}</span><span>Limit ${money(lim)}</span></div>`;
+    if (isCur && left > 0) {
+      const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), daysLeft = dim - t.getDate() + 1;
+      m += `<hr><div class="row between"><span class="sub">Daily budget for the ${daysLeft} day${daysLeft > 1 ? 's' : ''} left</span><b>${money(left / daysLeft)}</b></div>`;
+    }
+  } else {
+    m += `<div class="big">${money(spent)}</div><div class="sub">spent</div>
+      <hr><div class="sub">No monthly limit set. <button class="linkbtn" data-act="tab" data-tab="settings">Set a limit</button> to see what's left and get warnings.</div>`;
+  }
+  if (income > 0) m += `<hr><div class="row between sub"><span>Income ${money(income)}</span><span>Net <b style="color:${income - spent >= 0 ? 'var(--good)' : 'var(--bad)'}">${money(income - spent)}</b></span></div>`;
+  m += `</div>`;
+
+  // weekly card
+  let w = '';
+  if (isCur) {
+    const ws = weekStart(t), we = addDays(ws, 6), wl = S.settings.weeklyLimit;
+    const wSpent = spentBetween(ymd(ws), ymd(we));
+    const days = [...Array(7)].map((_, i) => { const d = addDays(ws, i); return { d, v: spentBetween(ymd(d), ymd(d)) }; });
+    const max = Math.max(1, ...days.map(x => x.v));
+    const todaySpent = spentBetween(ymd(t), ymd(t));
+    w = `<div class="card"><h2>This week</h2>
+      <div class="row between"><div><div class="big">${money(wSpent)}</div><div class="sub">${wl > 0 ? `of ${money(wl)} weekly limit` : 'spent'} · today ${money(todaySpent)}</div></div></div>
+      ${wl > 0 ? bar(wSpent / wl) : ''}
+      <div class="weekbars">${days.map(x => `<div class="${ymd(x.d) === ymd(t) ? 'today' : ''}" title="${money(x.v)}"><small>${x.v ? Math.round(x.v) : ''}</small><span class="b" style="height:${(x.v / max * 60).toFixed(0)}px"></span><small>${fmtDay(x.d, { weekday: 'narrow' })}</small></div>`).join('')}</div></div>`;
+  }
+
+  // categories
+  const rows = S.categories.map(c => ({ c, s: spentBetween(mf, mt, x => x.cat === c.id) })).filter(x => x.s > 0 || x.c.limit > 0);
+  const known = new Set(S.categories.map(c => c.id));
+  const unc = spentBetween(mf, mt, x => !known.has(x.cat));
+  if (unc > 0) rows.push({ c: { name: 'Uncategorized', color: '#888', limit: 0 }, s: unc });
+  rows.sort((a, b) => b.s - a.s);
+  let cat = `<div class="card"><h2>By category</h2>`;
+  cat += rows.length ? rows.map(({ c, s }) => {
+    const share = spent > 0 ? s / spent : 0;
+    return `<div class="cat"><div class="row between"><span class="row" style="gap:8px"><span class="sw" style="background:${c.color}"></span>${esc(c.name)}</span>
+      <span class="amt">${money(s)}${c.limit > 0 ? `<span class="sub"> / ${money(c.limit)}</span>` : ''}</span></div>
+      ${c.limit > 0 ? bar(s / c.limit, true) : `<div class="bar thin"><i style="width:${(share * 100).toFixed(1)}%;background:${c.color}"></i></div>`}</div>`;
+  }).join('') : `<div class="empty">No spending yet this month.</div>`;
+  cat += `</div>`;
+
+  // recent
+  const recent = S.tx.filter(x => x.date >= mf && x.date <= mt).sort(sortTx).slice(0, 6);
+  let rec = `<div class="card"><div class="row between"><h2 style="margin:0">Recent</h2>${recent.length ? '<button class="linkbtn" data-act="tab" data-tab="history">See all</button>' : ''}</div>`;
+  rec += recent.length ? recent.map(txRow).join('') : `<div class="empty">Tap <b>+</b> to add your first expense.</div>`;
+  rec += `</div>`;
+
+  return h + `<div class="grid two">${m}${w || cat}${w ? cat : ''}${rec}</div>`;
+}
+
+/* ---------- History tab ---------- */
+function viewHistory() {
+  const [mf, mt] = monthRange(ui.month);
+  let list = S.tx.filter(x => x.date >= mf && x.date <= mt);
+  if (ui.histCat === 'income') list = list.filter(x => x.type === 'income');
+  else if (ui.histCat !== 'all') list = list.filter(x => x.type === 'expense' && x.cat === ui.histCat);
+  list.sort(sortTx);
+  const opts = `<option value="all">All transactions</option><option value="income"${ui.histCat === 'income' ? ' selected' : ''}>Income only</option>` +
+    S.categories.map(c => `<option value="${esc(c.id)}"${ui.histCat === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const total = list.reduce((a, t) => a + (t.type === 'income' ? 0 : t.amount), 0);
+  let h = monthNav() + `<div class="card"><div class="split" style="align-items:center"><select data-act="histCat">${opts}</select>
+    <div class="sub" style="text-align:right">${list.length} item${list.length === 1 ? '' : 's'}${total ? ` · spent ${money(total)}` : ''}</div></div>`;
+  if (!list.length) return h + `<div class="empty">Nothing here for this month.</div></div>`;
+  const groups = {};
+  for (const t of list) (groups[t.date] = groups[t.date] || []).push(t);
+  for (const d of Object.keys(groups)) {
+    const dayTotal = groups[d].reduce((a, t) => a + (t.type === 'expense' ? t.amount : 0), 0);
+    h += `<div class="daygroup"><h3><span>${fmtDay(parse(d), { weekday: 'short', month: 'short', day: 'numeric' })}</span><span>${dayTotal ? money(dayTotal) : ''}</span></h3>${groups[d].map(txRow).join('')}</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- Planner tab ---------- */
+function viewPlanner() {
+  const ws = ui.week, we = addDays(ws, 6), t = ymd(today()), key = ymd(ws);
+  const label = `${fmtDay(ws, { month: 'short', day: 'numeric' })} – ${fmtDay(we, { month: ws.getMonth() === we.getMonth() ? undefined : 'short', day: 'numeric' })}, ${we.getFullYear()}`;
+  const wk = S.tasks.filter(x => x.date >= key && x.date <= ymd(we));
+  const done = wk.filter(x => x.done).length;
+  const wSpent = spentBetween(key, ymd(we)), wl = S.settings.weeklyLimit;
+  const isThis = key === ymd(weekStart(today()));
+  let h = `<div class="monthnav"><button class="iconbtn" data-act="wPrev" aria-label="Previous week">‹</button><strong>${label}</strong><button class="iconbtn" data-act="wNext" aria-label="Next week">›</button></div>`;
+  h += `<div class="grid two" style="margin-bottom:12px">
+    <div class="card"><h2>Week at a glance</h2>
+      <div class="row between"><span>Tasks done</span><b>${done} / ${wk.length}</b></div><div class="bar thin"><i style="width:${wk.length ? (done / wk.length * 100).toFixed(1) : 0}%"></i></div>
+      <div class="row between" style="margin-top:10px"><span>Spent this week</span><b>${money(wSpent)}${wl > 0 ? `<span class="sub"> / ${money(wl)}</span>` : ''}</b></div>
+      ${wl > 0 ? bar(wSpent / wl, true) : ''}
+      ${isThis ? '' : '<div style="margin-top:10px"><button class="btn small" data-act="wToday">Jump to this week</button></div>'}
+    </div>
+    <div class="card"><h2>Goals & notes for the week</h2><textarea data-week="${key}" placeholder="What matters this week?">${esc(S.weekNotes[key] || '')}</textarea></div>
+  </div><div class="days">`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), ds = ymd(d);
+    const tasks = S.tasks.filter(x => x.date === ds).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : (a.created || 0) - (b.created || 0));
+    const sp = spentBetween(ds, ds);
+    h += `<section class="day ${ds === t ? 'today' : ''}"><header><div><b>${fmtDay(d, { weekday: 'long' })}</b> <span class="sub">${fmtDay(d, { month: 'short', day: 'numeric' })}</span></div>
+      ${sp ? `<span class="chip spent">${money(sp)}</span>` : ''}</header>
+      <ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Done">
+        <span class="t">${x.time ? `<span class="time">${esc(x.time)}</span>` : ''}${esc(x.text)}</span><button class="x" data-act="delTask" data-id="${esc(x.id)}" aria-label="Delete task">×</button></li>`).join('')}</ul>
+      <form class="addtask" data-date="${ds}"><input type="text" name="text" placeholder="Add a task" maxlength="200" autocomplete="off"><input type="time" name="time" aria-label="Time (optional)"><button class="btn small primary" aria-label="Add">+</button></form></section>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- Settings tab ---------- */
+function viewSettings() {
+  const s = S.settings;
+  return `<div class="grid two">
+  <div class="card"><h2>Limits</h2>
+    <form id="settingsForm">
+      <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
+      <label class="f"><span>Monthly spending limit (0 = none)</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="0"></label>
+      <label class="f"><span>Weekly spending limit (0 = none)</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="0"></label>
+      <button class="btn primary">Save limits</button>
+    </form>
+  </div>
+  <div class="card"><h2>Categories & monthly limits</h2>
+    ${S.categories.map(c => `<div class="catedit">
+      <input type="color" value="${c.color}" data-cat="${esc(c.id)}" data-field="color" aria-label="Colour">
+      <input type="text" value="${esc(c.name)}" maxlength="40" data-cat="${esc(c.id)}" data-field="name" aria-label="Name">
+      <input type="number" min="0" step="0.01" inputmode="decimal" value="${c.limit || ''}" placeholder="No limit" data-cat="${esc(c.id)}" data-field="limit" aria-label="Monthly limit">
+      <button class="x" data-act="delCat" data-id="${esc(c.id)}" aria-label="Delete category">×</button></div>`).join('')}
+    <form id="addCatForm" class="addtask" style="margin-top:4px"><input type="text" name="name" placeholder="New category" maxlength="40"><button class="btn small primary">Add</button></form>
+  </div>
+  <div class="card"><h2>Your tabs & sections</h2>
+    ${S.tabs.map(t => `<div class="catedit" style="grid-template-columns:1fr 32px"><input type="text" value="${esc(t.name)}" maxlength="24" data-tabname="${esc(t.id)}" aria-label="Tab name"><button class="x" data-act="tabDel" data-id="${esc(t.id)}" aria-label="Delete tab">×</button></div>`).join('')}
+    <form id="addTabForm" class="addtask" style="margin-bottom:10px"><input type="text" name="name" placeholder="New tab name" maxlength="24"><button class="btn small primary">Add tab</button></form>
+    ${S.sections.length ? S.sections.map(x => `<div class="catedit" style="grid-template-columns:1fr 118px 32px"><span>${esc(x.name)} <span class="sub">${SEC_TYPES[x.type]}</span></span><select data-secmove="${esc(x.id)}" aria-label="Tab">${tabOptions(x.tab)}</select><button class="x" data-act="secDel" data-sec="${esc(x.id)}" aria-label="Delete section">×</button></div>`).join('') : '<div class="sub">No sections yet. Use "+ Add section" at the bottom of any tab.</div>'}
+  </div>
+  <div class="card"><h2>Privacy & backup</h2>
+    <p class="sub" style="margin-top:0">Everything is saved only in this browser on this device. The app is blocked from making any internet connection, so nothing is sent anywhere. The assistant runs inside the app with no AI service. Your phone and computer keep separate data: to move it, export a backup on one and import it on the other.</p>
+    <div class="split"><button class="btn" data-act="export">Export backup</button>
+    <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+    <p class="sub">Clearing your browser's site data will erase the app's data, so export a backup now and then.</p>
+  </div>
+  <div class="card"><h2>Reset</h2><p class="sub" style="margin-top:0">Delete all expenses, tasks, notes and settings from this device.</p>
+    <button class="btn danger" data-act="erase">Erase all data</button></div>
+  </div>`;
+}
+
+/* ---------- Custom tabs and sections (all stored on this device) ---------- */
+function tabLabel(k) { if (BUILTIN_TABS[k]) return BUILTIN_TABS[k]; const t = S.tabs.find(x => x.id === k); return t ? t.name : 'Money'; }
+function tabOptions(sel) { return [['money', 'Money'], ['planner', 'Planner'], ['history', 'History'], ...S.tabs.map(t => [t.id, t.name])].map(([k, n]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
+const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const secById = id => S.sections.find(x => x.id === id);
+function trackerStats(sec) {
+  const t = today(), ws = ymd(weekStart(t)), we = ymd(addDays(weekStart(t), 6)), [mf, mt] = monthRange(t);
+  let w = 0, m = 0, all = 0;
+  for (const i of sec.items) { all += i.value; if (i.date >= ws && i.date <= we) w += i.value; if (i.date >= mf && i.date <= mt) m += i.value; }
+  return { w, m, all };
+}
+const savedOf = sec => Math.round(sec.items.reduce((a, i) => a + i.value, 0) * 100) / 100;
+function recentEntries(sec, fmt) {
+  const list = [...sec.items].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 5);
+  if (!list.length) return '<div class="sub" style="padding:6px 0">No entries yet.</div>';
+  return `<ul class="tasks" style="margin-top:8px">${list.map(i => `<li><span class="t"><span class="sub">${fmtDay(parse(i.date), { month: 'short', day: 'numeric' })}</span> ${esc(i.text)}</span><b class="amt">${fmt(i.value)}</b><button class="x" data-act="secItemDel" data-sec="${esc(sec.id)}" data-id="${esc(i.id)}" aria-label="Remove">×</button></li>`).join('')}</ul>`;
+}
+function sectionCard(sec) {
+  const id = esc(sec.id);
+  let body = '';
+  if (sec.type === 'checklist' || sec.type === 'list') {
+    const done = sec.items.filter(i => i.done).length;
+    body = `${sec.type === 'checklist' && sec.items.length ? `<div class="sub">${done} of ${sec.items.length} done</div>` : ''}
+      <ul class="tasks">${sec.items.map(i => `<li class="${i.done ? 'done' : ''}">${sec.type === 'checklist' ? `<input type="checkbox" data-act="secToggle" data-sec="${id}" data-id="${esc(i.id)}" ${i.done ? 'checked' : ''} aria-label="Done">` : '<span class="muted">•</span>'}<span class="t">${esc(i.text)}</span><button class="x" data-act="secItemDel" data-sec="${id}" data-id="${esc(i.id)}" aria-label="Remove">×</button></li>`).join('')}</ul>
+      ${sec.items.length ? '' : '<div class="sub" style="padding:6px 0">Empty</div>'}
+      <form class="addtask secAdd" data-sec="${id}"><input type="text" name="text" placeholder="Add an item" maxlength="200" autocomplete="off"><button class="btn small primary" aria-label="Add">+</button></form>`;
+  } else if (sec.type === 'note') {
+    body = `<textarea data-secnote="${id}" placeholder="Write anything…" style="min-height:110px">${esc(sec.text)}</textarea>`;
+  } else if (sec.type === 'tracker') {
+    const st = trackerStats(sec), u = sec.unit ? ' ' + esc(sec.unit) : '', t = today();
+    const days = [...Array(7)].map((_, i) => { const d = addDays(t, i - 6); return { d, v: sec.items.filter(x => x.date === ymd(d)).reduce((a, x) => a + x.value, 0) }; });
+    const max = Math.max(1, ...days.map(x => x.v));
+    body = `<div class="big">${fmtNum(st.w)}${u}</div><div class="sub">this week · ${fmtNum(st.m)}${u} this month · ${fmtNum(st.all)}${u} total</div>
+      <div class="weekbars" style="height:64px">${days.map(x => `<div class="${ymd(x.d) === ymd(t) ? 'today' : ''}" title="${fmtNum(x.v)}"><span class="b" style="height:${(x.v / max * 40).toFixed(0)}px"></span><small>${fmtDay(x.d, { weekday: 'narrow' })}</small></div>`).join('')}</div>
+      ${recentEntries(sec, v => fmtNum(v) + u)}
+      <form class="addtask secAdd" data-sec="${id}"><input type="number" name="value" step="any" inputmode="decimal" placeholder="Amount${u}" required style="max-width:120px"><input type="text" name="text" placeholder="Note (optional)" maxlength="200"><button class="btn small primary" aria-label="Log">+</button></form>`;
+  } else if (sec.type === 'savings') {
+    const saved = savedOf(sec), tg = sec.target, p = tg ? saved / tg : 0;
+    body = `<div class="big">${money(saved)}</div><div class="sub">${tg ? `saved of ${money(tg)} · ${saved >= tg ? 'goal reached 🎉' : money(tg - saved) + ' to go'}` : 'saved'}</div>
+      ${tg ? `<div class="bar"><i style="width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%"></i></div>` : ''}
+      ${recentEntries(sec, v => (v < 0 ? '−' : '+') + money(Math.abs(v)))}
+      <form class="addtask secAdd" data-sec="${id}"><input type="number" name="value" step="0.01" inputmode="decimal" placeholder="Add, or −take out" required style="max-width:150px"><input type="text" name="text" placeholder="Note (optional)" maxlength="200"><button class="btn small primary" aria-label="Add">+</button></form>`;
+  }
+  return `<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${esc(sec.name)}</h2><span class="row" style="gap:2px"><button class="x" data-act="secRename" data-sec="${id}" aria-label="Rename" title="Rename">✎</button><button class="x" data-act="secDel" data-sec="${id}" aria-label="Delete section" title="Delete">×</button></span></div>${body}</div>`;
+}
+function viewSections(tabKey) {
+  const list = S.sections.filter(x => x.tab === tabKey);
+  return `${list.length ? `<div class="grid two" style="margin-top:12px">${list.map(sectionCard).join('')}</div>` : ''}<div style="margin:14px 0;text-align:center"><button class="btn small" data-act="newSection" data-where="${esc(tabKey)}">+ Add section</button></div>`;
+}
+function viewCustom(id) {
+  const t = S.tabs.find(x => x.id === id);
+  if (!t) { ui.tab = 'money'; return viewMoney() + viewSections('money'); }
+  const has = S.sections.some(x => x.tab === id);
+  return `<div class="monthnav"><strong>${esc(t.name)}</strong></div>${has ? '' : `<div class="empty">This tab is empty. Tap <b>+ Add section</b>, or ask the assistant something like "<b>add a checklist called packing to the ${esc(t.name)} tab</b>".</div>`}${viewSections(id)}`;
+}
+function openSectionForm(where) {
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true"><h2>New section</h2>
+    <form id="secForm">
+      <label class="f"><span>Name</span><input type="text" name="name" maxlength="40" required placeholder="e.g. Shopping list" autocomplete="off"></label>
+      <label class="f"><span>Type</span><select name="stype">${Object.entries(SEC_TYPES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+      <label class="f" id="fTarget" hidden><span>Goal amount (${esc(S.settings.currency)})</span><input type="number" name="target" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 1200"></label>
+      <label class="f" id="fUnit" hidden><span>Unit (optional)</span><input type="text" name="unit" maxlength="12" placeholder="e.g. hours, km, pages"></label>
+      <label class="f"><span>Show on tab</span><select name="tab">${tabOptions(BUILTIN_TABS[where] || S.tabs.some(t => t.id === where) ? where : 'money')}</select></label>
+      <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary">Add</button></div>
+    </form></div></div>`;
+}
+function createSection(spec, tab) {
+  const name = cap(String(spec.name || SEC_TYPES[spec.type]).trim()).slice(0, 40);
+  if (S.sections.some(x => x.name.toLowerCase() === name.toLowerCase())) return `You already have a section called <b>${esc(name)}</b>.`;
+  if (S.sections.length >= 60) return 'You have a lot of sections already. Delete one first.';
+  const sec = { id: uid(), name, type: SEC_TYPES[spec.type] ? spec.type : 'checklist', tab, target: num(spec.target), unit: String(spec.unit || '').slice(0, 12), text: '', items: [], created: Date.now() };
+  S.sections.push(sec); save();
+  return sec;
+}
+function createTab(name) {
+  name = cap(String(name).trim().replace(/^["']|["']$/g, '')).slice(0, 24);
+  if (!name) return 'What should the tab be called?';
+  if (BUILTIN_TABS[name.toLowerCase()] || ['assistant', 'settings'].includes(name.toLowerCase()) || S.tabs.some(t => t.name.toLowerCase() === name.toLowerCase())) return `You already have a <b>${esc(name)}</b> tab.`;
+  if (S.tabs.length >= 6) return 'You can have up to 6 custom tabs. Delete one first.';
+  const t = { id: 't_' + uid(), name }; S.tabs.push(t); save(); return t;
+}
+function deleteTab(id) { S.tabs = S.tabs.filter(t => t.id !== id); S.sections = S.sections.filter(x => x.tab !== id); if (ui.tab === id) ui.tab = 'money'; save(); }
+
+/* ---- assistant commands for tabs and sections ---- */
+const SEC_WORD = /\b(section|list|checklist|check list|tracker|log|savings?|fund|counter|habit|notepad|notes section|note section|journal)\b/i;
+const stripSecWords = n => n.toLowerCase().replace(/\b(list|checklist|tracker|log|fund|goal|savings?|notes?|section|journal)\b/g, '').replace(/\s+/g, ' ').trim();
+function resolveTab(p) {
+  p = String(p || '').toLowerCase().replace(/^(the|my)\s+/, '').replace(/\s+(tab|page|screen)$/, '').trim(); if (!p) return null;
+  if (/^(money|dashboard|home|budget)$/.test(p)) return 'money';
+  if (/^(planner|week|weekly planner|calendar)$/.test(p)) return 'planner';
+  if (/^(history|transactions)$/.test(p)) return 'history';
+  const t = S.tabs.find(x => x.name.toLowerCase() === p) || S.tabs.find(x => x.name.toLowerCase().startsWith(p) && p.length > 2);
+  return t ? t.id : null;
+}
+function findSection(p, exact) {
+  p = String(p || '').toLowerCase().replace(/^(the|my)\s+/, '').replace(/\s+section$/, '').replace(/^section\s+/, '').trim(); if (!p) return null;
+  let x = S.sections.find(s => s.name.toLowerCase() === p); if (x || exact) return x || null;
+  const ps = stripSecWords(p);
+  if (ps) { x = S.sections.find(s => stripSecWords(s.name) === ps); if (x) return x; }
+  const words = (ps || p).split(/\s+/).filter(w => w.length > 2);
+  if (!words.length) return null;
+  const c = S.sections.filter(s => words.every(w => s.name.toLowerCase().includes(w)));
+  return c.length === 1 ? c[0] : null;
+}
+function sectionMentioned(s) {
+  return S.sections.find(x => s.includes(x.name.toLowerCase())) ||
+    (SEC_WORD.test(s) ? S.sections.find(x => { const n = stripSecWords(x.name); return n.length > 2 && hasWord(s, n); }) : null);
+}
+function sectionSpec(text) {
+  let t = text.trim().replace(/^(a|an)\s+/i, '').replace(/^new\s+/i, '');
+  const lower = t.toLowerCase();
+  const type = /\b(savings?|fund|piggy ?bank)\b/.test(lower) ? 'savings' : /\b(tracker|log|counter|habit)\b/.test(lower) ? 'tracker'
+    : /\b(notepad|notes|note section|journal)\b/.test(lower) ? 'note' : /\b(plain list|bullet list|simple list)\b/.test(lower) ? 'list' : 'checklist';
+  let target = 0;
+  const tm = t.match(/\s+(?:with\s+(?:a\s+)?)?(?:target|goal)?\s*(?:of|for|to|at)?\s*(?:\$|cad\s?)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars|bucks)?$/i);
+  if (type === 'savings' && tm) { target = Number(tm[1].replace(/,/g, '')); t = t.slice(0, tm.index); }
+  const um = lower.match(/\b(hours?|hrs|minutes|mins|km|miles|kg|lbs|steps|pages|glasses|cups|reps|times|sessions)\b/);
+  let name, nm = t.match(/\b(?:called|named|titled)\s+["']?(.+?)["']?$/i) || (type === 'savings' ? t.match(/\b(?:for)\s+(?:a\s+|an\s+|my\s+)?["']?(.+?)["']?$/i) : null);
+  if (nm) name = nm[1];
+  else {
+    name = t.replace(/\b(section|plain list|bullet list|simple list)\b/ig, '').trim();
+    if (type === 'savings') name = name.replace(/^(savings?\s+goal|savings?\s+fund|savings?|goal|fund)\s*/i, '').trim() || 'Savings goal';
+    if (/^(checklist|list|tracker|notes?|notepad|journal|log)$/i.test(name)) name = SEC_TYPES[type];
+  }
+  return { name: cap(name.replace(/^["']|["']$/g, '').trim()) || SEC_TYPES[type], type, target, unit: type === 'tracker' && um ? um[1].replace(/^hrs$/, 'hours').replace(/^hour$/, 'hours') : '' };
+}
+function addSectionCmd(text, tab) {
+  const spec = sectionSpec(text);
+  if (!tab) tab = spec.type === 'savings' || spec.type === 'tracker' && /\b(money|spend|\$)/.test(text) ? 'money' : spec.type === 'savings' ? 'money' : 'planner';
+  const undo = snapshotState(), r = createSection(spec, tab);
+  if (typeof r === 'string') return botSay(r);
+  lastAction = { label: `removed the ${esc(r.name)} section`, undo };
+  const how = r.type === 'checklist' ? `Add items with "<b>add milk, eggs to ${esc(r.name.toLowerCase())}</b>".`
+    : r.type === 'list' ? `Add items with "<b>add … to ${esc(r.name.toLowerCase())}</b>".`
+    : r.type === 'note' ? `Write in it with "<b>add … to ${esc(r.name.toLowerCase())}</b>", or tap it and type.`
+    : r.type === 'tracker' ? `Log with "<b>log 2${r.unit ? ' ' + esc(r.unit) : ''} to ${esc(r.name.toLowerCase())}</b>".`
+    : `Save with "<b>save 50 to ${esc(r.name.toLowerCase())}</b>"${r.target ? '' : ', and set a goal with "<b>set ' + esc(r.name.toLowerCase()) + ' target to 1000</b>"'}.`;
+  botSay(`Added a <b>${{ checklist: 'checklist', list: 'list', note: 'notes section', tracker: 'tracker', savings: 'savings goal' }[r.type]}</b> called <b>${esc(r.name)}</b>${r.target ? ` (goal ${money(r.target)})` : ''} to the <b>${esc(tabLabel(tab))}</b> tab. ${how}`,
+    [{ label: 'Undo', act: 'undo' }, { label: `Open ${tabLabel(tab)}`, act: 'tab', tab }]);
+}
+function addToSection(sec, payload) {
+  payload = payload.trim().replace(/^["']|["']$/g, '');
+  const undo = snapshotState();
+  if (sec.type === 'checklist' || sec.type === 'list') {
+    const parts = payload.split(/\s*,\s*|\s*;\s*|\s+and\s+(?=[^,]*$)/i).map(x => cap(x.trim())).filter(Boolean).slice(0, 30);
+    if (!parts.length) return botSay('What should I add?');
+    parts.forEach(text => sec.items.push({ id: uid(), text: text.slice(0, 200), done: false, date: ymd(today()), value: 0 }));
+    save(); lastAction = { label: `removed what I just added to ${esc(sec.name)}`, undo };
+    return botSay(`Added to <b>${esc(sec.name)}</b>: ${parts.map(esc).join(', ')}.`, [{ label: 'Undo', act: 'undo' }, chip(`What's in ${sec.name.toLowerCase()}?`)]);
+  }
+  if (sec.type === 'note') {
+    sec.text = ((sec.text.trim() ? sec.text.replace(/\s+$/, '') + '\n' : '') + payload).slice(0, 5000); save();
+    lastAction = { label: `removed that from ${esc(sec.name)}`, undo };
+    return botSay(`Added to <b>${esc(sec.name)}</b>: ${esc(payload)}`, [{ label: 'Undo', act: 'undo' }]);
+  }
+  const w = parseWhen(payload, 'past');
+  const nm = w.text.match(/([+-]?\d+(?:[.,]\d{1,2})?)/);
+  if (!nm) return botSay(sec.type === 'tracker' ? `How much should I log? e.g. "<b>log 2 to ${esc(sec.name.toLowerCase())}</b>".` : `How much? e.g. "<b>save 50 to ${esc(sec.name.toLowerCase())}</b>".`);
+  const value = Math.round(Number(nm[1].replace(',', '.')) * 100) / 100;
+  const note = cap(w.text.replace(nm[0], ' ').replace(/[$]/g, ' ').replace(new RegExp('\\b(' + [sec.unit, 'hours?', 'hrs', 'mins?', 'minutes', 'dollars?', 'bucks', 'of', 'for', 'more'].filter(Boolean).join('|') + ')\\b', 'gi'), ' ').replace(/\s+/g, ' ').trim()).slice(0, 200);
+  return addValue(sec, value, note, w.date || today(), undo);
+}
+function addValue(sec, value, note, date, undo) {
+  if (!value) return botSay('That amount is zero.');
+  sec.items.push({ id: uid(), text: note || '', done: false, date: ymd(date), value }); save();
+  lastAction = { label: `removed that entry from ${esc(sec.name)}`, undo: undo || snapshotState() };
+  if (sec.type === 'savings') {
+    const saved = savedOf(sec), tg = sec.target;
+    return botSay(`${value > 0 ? 'Saved' : 'Took out'} <b>${money(Math.abs(value))}</b> ${value > 0 ? 'to' : 'from'} <b>${esc(sec.name)}</b>. You've now saved <b>${money(saved)}</b>${tg ? ` of ${money(tg)} (${Math.round(saved / tg * 100)}%)${saved >= tg ? ' 🎉 Goal reached!' : `, ${money(tg - saved)} to go`}` : ''}.`, [{ label: 'Undo', act: 'undo' }]);
+  }
+  const st = trackerStats(sec), u = sec.unit ? ' ' + esc(sec.unit) : '';
+  botSay(`Logged <b>${fmtNum(value)}${u}</b> to <b>${esc(sec.name)}</b> (${dayName(date)}). This week: <b>${fmtNum(st.w)}${u}</b>, this month: ${fmtNum(st.m)}${u}.`, [{ label: 'Undo', act: 'undo' }]);
+}
+function findItem(sec, phrase) {
+  const p = phrase.toLowerCase().trim(), words = p.split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
+  return sec.items.find(i => i.text.toLowerCase() === p) || sec.items.find(i => words.length && words.every(w => i.text.toLowerCase().includes(w))) || null;
+}
+function describeSection(sec) {
+  const where = `<span class="sub">(${esc(tabLabel(sec.tab))} tab)</span>`;
+  if (sec.type === 'checklist' || sec.type === 'list') {
+    if (!sec.items.length) return botSay(`<b>${esc(sec.name)}</b> ${where} is empty.`);
+    return botSay(`<b>${esc(sec.name)}</b> ${where}${sec.type === 'checklist' ? `: ${sec.items.filter(i => i.done).length} of ${sec.items.length} done` : ''}<ul style="list-style:none;padding-left:0">${sec.items.map(i => `<li>${sec.type === 'checklist' ? (i.done ? '✅' : '⬜️') : '•'} ${esc(i.text)}</li>`).join('')}</ul>`);
+  }
+  if (sec.type === 'note') return botSay(`<b>${esc(sec.name)}</b> ${where}<br>${sec.text.trim() ? esc(sec.text).replace(/\n/g, '<br>') : '<span class="sub">Empty</span>'}`);
+  if (sec.type === 'tracker') {
+    const st = trackerStats(sec), u = sec.unit ? ' ' + esc(sec.unit) : '';
+    return botSay(`<b>${esc(sec.name)}</b> ${where}<br>This week: <b>${fmtNum(st.w)}${u}</b> · this month: ${fmtNum(st.m)}${u} · total: ${fmtNum(st.all)}${u} (${sec.items.length} entries)`);
+  }
+  const saved = savedOf(sec), tg = sec.target;
+  botSay(`<b>${esc(sec.name)}</b> ${where}<br>Saved <b>${money(saved)}</b>${tg ? ` of ${money(tg)} (${Math.round(saved / tg * 100)}%). ${saved >= tg ? 'Goal reached 🎉' : `${money(tg - saved)} to go.`}` : '.'}`);
+}
+function listStructure() {
+  const tabs = ['money', 'planner', 'history', ...S.tabs.map(t => t.id)];
+  botSay(`Your tabs and sections:<ul>${tabs.map(k => { const secs = S.sections.filter(x => x.tab === k); return `<li><b>${esc(tabLabel(k))}</b>${secs.length ? ': ' + secs.map(x => `${esc(x.name)} <span class="sub">(${SEC_TYPES[x.type].toLowerCase()})</span>`).join(', ') : ''}</li>`; }).join('')}</ul>Plus the built-in Assistant and Settings tabs.`,
+    [chip('Add a tab called Gym'), chip('Add a savings goal for a laptop 1200')]);
+}
+function structureCommand(raw, s) {
+  let m, sec;
+  if (/\b(what|which|list|show)\b.*\b(tabs|sections)\b/.test(s) || /^(my )?(tabs|sections)\??$/.test(s)) { listStructure(); return true; }
+
+  // "<verb> X to/on/in Y": item into a section, or a new section onto a tab
+  if ((m = raw.match(/^(add|put|log|record|track|save|deposit|create|make|start|set up|setup)\s+(.+)$/i))) {
+    const verb = m[1].toLowerCase(), rest = m[2];
+    const splits = [...rest.matchAll(/\s+(?:to|on|in|into|under|for|toward|towards)\s+/gi)].reverse();
+    for (const sp of splits) {
+      const left = rest.slice(0, sp.index), right = rest.slice(sp.index + sp[0].length);
+      if (!left.trim()) continue;
+      if (/^(add|put|log|record|track|save|deposit)$/.test(verb) && (sec = findSection(right))) { addToSection(sec, left); return true; }
+      const tab = resolveTab(right);
+      if (tab && /^(add|create|make|start|set up|setup)$/.test(verb) && (SEC_WORD.test(left) || /\bsection\b/i.test(left))) { addSectionCmd(left, tab); return true; }
+    }
+    if (/^(log|record|track)$/.test(verb) && splits.length) { botSay(`I couldn't find a tracker called "<b>${esc(rest.slice(splits[0].index + splits[0][0].length))}</b>". Create one with "<b>add a tracker called …</b>".`); return true; }
+  }
+  // new tab
+  if ((m = raw.match(/^(?:add|create|make|new)\s+(?:a\s+|an\s+)?(?:new\s+)?(?:custom\s+)?(?:tab|page|screen)\s*(?:called|named|for)?\s*["']?(.+?)["']?$/i)) || (m = raw.match(/^(?:add|create|make)\s+(?:a\s+|an\s+)?(?:new\s+)?["']?(.+?)["']?\s+(?:tab|page|screen)$/i))) {
+    const undo = snapshotState(), r = createTab(m[1]);
+    if (typeof r === 'string') { botSay(r); return true; }
+    lastAction = { label: `removed the ${esc(r.name)} tab`, undo };
+    botSay(`Added a new <b>${esc(r.name)}</b> tab. Now add sections to it, e.g. "<b>add a checklist called ${esc(r.name.toLowerCase())} plan to the ${esc(r.name.toLowerCase())} tab</b>" or "<b>add a tracker called ${esc(r.name.toLowerCase())} hours to the ${esc(r.name.toLowerCase())} tab</b>".`,
+      [{ label: 'Undo', act: 'undo' }, { label: `Open ${r.name}`, act: 'tab', tab: r.id }]);
+    return true;
+  }
+  // new section (no tab named)
+  if ((m = raw.match(/^(?:add|create|make|new|start|set up|setup)\s+(.+)$/i)) && SEC_WORD.test(m[1]) && !/^(a\s+)?(task|category|goal\b)/i.test(m[1])) { addSectionCmd(m[1], null); return true; }
+  // rename / delete tabs
+  if ((m = raw.match(/^(?:rename|change)\s+(?:the\s+)?(?:tab\s+(.+?)|(.+?)\s+tab)\s+(?:to|into)\s+(.+)$/i))) {
+    const id = resolveTab(m[1] || m[2]);
+    if (id) {
+      if (BUILTIN_TABS[id]) { botSay("The built-in tabs can't be renamed, but you can add your own tabs."); return true; }
+      const t = S.tabs.find(x => x.id === id), undo = snapshotState(), was = t.name; t.name = cap(m[3].trim().replace(/\s+tab$/i, '')).slice(0, 24); save();
+      lastAction = { label: `renamed the tab back to ${esc(was)}`, undo };
+      botSay(`Renamed the <b>${esc(was)}</b> tab to <b>${esc(t.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+    }
+  }
+  if ((m = s.match(/^(?:delete|remove)\s+(?:the\s+|my\s+)?(?:tab\s+(.+)|(.+?)\s+tab)$/))) {
+    const id = resolveTab(m[1] || m[2]);
+    if (id && BUILTIN_TABS[id]) { botSay("The built-in tabs can't be deleted."); return true; }
+    if (id) {
+      const t = S.tabs.find(x => x.id === id), n = S.sections.filter(x => x.tab === id).length, undo = snapshotState();
+      deleteTab(id); lastAction = { label: `restored the ${esc(t.name)} tab`, undo };
+      botSay(`Deleted the <b>${esc(t.name)}</b> tab${n ? ` and its ${n} section${n > 1 ? 's' : ''}` : ''}.`, [{ label: 'Undo', act: 'undo' }]); return true;
+    }
+  }
+  // rename an item inside a section
+  if ((m = raw.match(/^(?:rename|change)\s+(.+?)\s+to\s+(.+?)\s+(?:in|on)\s+(?:the\s+|my\s+)?(.+)$/i)) && (sec = findSection(m[3]))) {
+    const it = findItem(sec, m[1]); if (!it) { botSay(`I couldn't find "${esc(m[1])}" in <b>${esc(sec.name)}</b>.`); return true; }
+    const undo = snapshotState(), was = it.text; it.text = cap(m[2].trim()).slice(0, 200); save();
+    lastAction = { label: `renamed it back to ${esc(was)}`, undo };
+    botSay(`Changed <b>${esc(was)}</b> to <b>${esc(it.text)}</b> in ${esc(sec.name)}.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+  // rename a section, or set a savings target
+  if ((m = raw.match(/^(?:rename|change|update|set|make)\s+(?:the\s+|my\s+)?(?:section\s+)?(.+?)\s+(?:section\s+)?(target|goal|name)?\s*(?:to|into)\s+(.+)$/i)) && (sec = findSection(m[1]))) {
+    const amount = amtOnly(m[3]), undo = snapshotState();
+    if (sec.type === 'savings' && amount !== null && !/name/i.test(m[2] || '')) {
+      sec.target = amount; save(); lastAction = { label: `put the ${esc(sec.name)} target back`, undo };
+      botSay(`Set the <b>${esc(sec.name)}</b> goal to <b>${money(amount)}</b>. Saved so far: ${money(savedOf(sec))}.`, [{ label: 'Undo', act: 'undo' }]); return true;
+    }
+    if (amount === null) {
+      const was = sec.name, nn = cap(m[3].trim().replace(/^["']|["']$/g, '')).slice(0, 40);
+      if (S.sections.some(x => x !== sec && x.name.toLowerCase() === nn.toLowerCase())) { botSay(`You already have a section called <b>${esc(nn)}</b>.`); return true; }
+      sec.name = nn; save(); lastAction = { label: `renamed it back to ${esc(was)}`, undo };
+      botSay(`Renamed <b>${esc(was)}</b> to <b>${esc(sec.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+    }
+  }
+  // move a section to another tab
+  if ((m = raw.match(/^move\s+(?:the\s+|my\s+)?(?:section\s+)?(.+?)\s+(?:section\s+)?(?:to|into|onto|under)\s+(?:the\s+|my\s+)?(.+?)$/i)) && (sec = findSection(m[1]))) {
+    const tab = resolveTab(m[2]);
+    if (tab) { const undo = snapshotState(); sec.tab = tab; save(); lastAction = { label: `moved ${esc(sec.name)} back`, undo }; botSay(`Moved <b>${esc(sec.name)}</b> to the <b>${esc(tabLabel(tab))}</b> tab.`, [{ label: 'Undo', act: 'undo' }, { label: `Open ${tabLabel(tab)}`, act: 'tab', tab }]); return true; }
+  }
+  // take money out of savings / remove an item
+  if ((m = raw.match(/^(?:withdraw|take out|took out|take|spend|spent|use|used|remove|delete|cross off|cross out)\s+(.+?)\s+(?:from|off|out of)\s+(?:the\s+|my\s+)?(.+)$/i)) && (sec = findSection(m[2]))) {
+    if (sec.type === 'savings' || sec.type === 'tracker') {
+      const a = (m[1].match(/(\d+(?:[.,]\d{1,2})?)/) || [])[1];
+      if (a && sec.type === 'savings') { addValue(sec, -Math.round(Number(a.replace(',', '.')) * 100) / 100, cap(m[1].replace(a, '').replace(/[$]|\b(dollars?|bucks)\b/g, '').trim()), today()); return true; }
+      if (/^(the\s+)?(last|latest)\b/i.test(m[1])) {
+        const last = [...sec.items].sort((a, b) => (b.date + b.id) < (a.date + a.id) ? -1 : 1)[0];
+        if (!last) { botSay('It has no entries.'); return true; }
+        const undo = snapshotState(); sec.items = sec.items.filter(i => i !== last); save(); lastAction = { label: 'restored that entry', undo };
+        botSay(`Removed the last entry (${fmtNum(last.value)}) from <b>${esc(sec.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+      }
+    }
+    const names = m[1].split(/\s*,\s*|\s+and\s+/).filter(Boolean), gone = [], missing = [];
+    const undo = snapshotState();
+    for (const n of names) { const it = findItem(sec, n); if (it) { sec.items = sec.items.filter(i => i !== it); gone.push(it.text); } else missing.push(n); }
+    if (gone.length) { save(); lastAction = { label: `put those back in ${esc(sec.name)}`, undo }; }
+    botSay(`${gone.length ? `Removed from <b>${esc(sec.name)}</b>: ${gone.map(esc).join(', ')}.` : ''}${missing.length ? ` I couldn't find: ${missing.map(esc).join(', ')}.` : ''}`, gone.length ? [{ label: 'Undo', act: 'undo' }] : []); return true;
+  }
+  // delete a whole section (must name it fully)
+  if ((m = s.match(/^(?:delete|remove)\s+(?:the\s+|my\s+)?(?:section\s+)?(.+?)(\s+section)?$/)) && (sec = findSection(m[1], !m[2] && !/^section\b/.test(s.replace(/^(delete|remove)\s+(the\s+|my\s+)?/, ''))))) {
+    const undo = snapshotState(); S.sections = S.sections.filter(x => x !== sec); save();
+    lastAction = { label: `restored the ${esc(sec.name)} section`, undo };
+    botSay(`Deleted the <b>${esc(sec.name)}</b> section.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+  // tick items in checklists
+  if ((m = raw.match(/^(check off|check|tick off|tick|cross off|got|bought|packed|picked up|uncheck|untick)\s+(.+?)(?:\s+(?:in|on|from)\s+(?:the\s+|my\s+)?(.+))?$/i))) {
+    const on = !/^un/i.test(m[1]);
+    let target = m[3] ? findSection(m[3]) : null;
+    const names = m[2].replace(/\s+(as\s+)?(done|bought|packed)$/i, '').split(/\s*,\s*|\s+and\s+/).filter(Boolean);
+    const pool = target ? [target] : S.sections.filter(x => x.type === 'checklist');
+    const hits = [];
+    for (const n of names) for (const sc of pool) { const it = findItem(sc, n); if (it) { hits.push([sc, it]); break; } }
+    if (hits.length) {
+      const undo = snapshotState(); hits.forEach(([, it]) => { it.done = on; }); save();
+      lastAction = { label: `changed ${hits.length > 1 ? 'those' : 'that'} back`, undo };
+      botSay(`${on ? 'Checked off' : 'Unchecked'} ${hits.map(([sc, it]) => `<b>${esc(it.text)}</b> <span class="sub">(${esc(sc.name)})</span>`).join(', ')}.`, [{ label: 'Undo', act: 'undo' }]); return true;
+    }
+    if (target) { botSay(`I couldn't find that in <b>${esc(target.name)}</b>.`); return true; }
+  }
+  // clear a section
+  if ((m = s.match(/^(?:clear|empty|reset)\s+(?:out\s+)?(?:the\s+|my\s+)?(?:(done|checked|ticked|bought|completed|finished)\s+(?:items\s+)?(?:from|in|on)\s+(?:the\s+|my\s+)?)?(.+)$/)) && (sec = findSection(m[2]))) {
+    const undo = snapshotState(), before = sec.items.length;
+    if (m[1]) sec.items = sec.items.filter(i => !i.done); else { sec.items = []; sec.text = ''; }
+    save(); lastAction = { label: `restored ${esc(sec.name)}`, undo };
+    botSay(m[1] ? `Removed ${before - sec.items.length} checked item${before - sec.items.length === 1 ? '' : 's'} from <b>${esc(sec.name)}</b>.` : `Cleared <b>${esc(sec.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+  // open a custom tab, or the tab a section lives on
+  if ((m = s.match(/^(?:open|go to|switch to|take me to)\s+(?:the\s+|my\s+)?(.+?)(?:\s+(?:tab|page|screen))?$/))) {
+    const tab = resolveTab(m[1]) || ((sec = findSection(m[1])) ? sec.tab : null);
+    if (tab && !BUILTIN_TABS[tab] || sec) { navTo = tab; botSay(`Opening ${esc(tabLabel(tab))}.`); return true; }
+  }
+  // read a section
+  if (/^(show|read|view|what'?s|what is|what are|how much|how close|how far|list|tell me|check)\b/.test(s) || /\?$/.test(s)) {
+    const sc = sectionMentioned(s); if (sc) { describeSection(sc); return true; }
+  }
+  // shorthand: "study hours 2.5" or "laptop fund +50"
+  if ((m = raw.match(/^(.+?)\s+([+-]?\$?\d+(?:[.,]\d{1,2})?)\b\s*(.*)$/i)) && (sec = findSection(m[1], true)) && (sec.type === 'tracker' || sec.type === 'savings')) {
+    const w = parseWhen(m[3] || '', 'past');
+    addValue(sec, Number(m[2].replace('$', '').replace(',', '.')), '', w.date || today()); return true;
+  }
+  return false;
+}
+
+/* ---------- Add / edit transaction ---------- */
+function openTx(id) {
+  const t = id ? S.tx.find(x => x.id === id) : null;
+  const type = t ? t.type : 'expense';
+  const lastCat = (S.tx.filter(x => x.type === 'expense').sort((a, b) => (b.created || 0) - (a.created || 0))[0] || {}).cat;
+  const cat = t ? t.cat : (catById(lastCat) ? lastCat : S.categories[0].id);
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">
+    <h2>${t ? 'Edit' : 'Add'} ${type === 'income' ? 'income' : 'expense'}</h2>
+    <form id="txForm" data-id="${t ? esc(t.id) : ''}">
+      <div class="seg"><label><input type="radio" name="type" value="expense" ${type === 'expense' ? 'checked' : ''}><span>Expense</span></label>
+      <label><input type="radio" name="type" value="income" ${type === 'income' ? 'checked' : ''}><span>Income</span></label></div>
+      <label class="f"><span>Amount (${esc(S.settings.currency)})</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required value="${t ? t.amount : ''}" placeholder="0.00"></label>
+      <label class="f" id="catField" ${type === 'income' ? 'hidden' : ''}><span>Category</span><select name="cat">${S.categories.map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="f"><span>Date</span><input type="date" name="date" required value="${t ? t.date : ymd(today())}"></label>
+      <label class="f"><span>Note (optional)</span><input type="text" name="note" maxlength="120" value="${t ? esc(t.note) : ''}" placeholder="e.g. Coffee with Sam" autocomplete="off"></label>
+      <div class="row" style="justify-content:flex-end;gap:8px">
+        ${t ? '<button type="button" class="btn danger" data-act="delTx" style="margin-right:auto">Delete</button>' : ''}
+        <button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary">Save</button></div>
+    </form></div></div>`;
+  if (!t) setTimeout(() => { const a = document.querySelector('#txForm [name=amount]'); if (a) a.focus(); }, 50);
+}
+const closeModal = () => { document.getElementById('modal').innerHTML = ''; };
+
+let toastTimer;
+function toast(msg, ms) {
+  const el = document.getElementById('toast'); el.innerHTML = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2200);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `pocket-planner-backup-${ymd(today())}.json`; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch (act) {
+    case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
+    case 'addTx': openTx(); break;
+    case 'say': askSend(el.dataset.say); break;
+    case 'newSection': openSectionForm(el.dataset.where); break;
+    case 'secDel': { const sc = secById(el.dataset.sec); if (sc && confirm(`Delete the "${sc.name}" section and everything in it?`)) { S.sections = S.sections.filter(x => x !== sc); save(); render(); toast('Section deleted'); } break; }
+    case 'secRename': { const sc = secById(el.dataset.sec); if (!sc) break; const n = prompt('Rename section', sc.name); if (n && n.trim()) { sc.name = n.trim().slice(0, 40); save(); render(); } break; }
+    case 'secItemDel': { const sc = secById(el.dataset.sec); if (sc) { sc.items = sc.items.filter(i => i.id !== id); save(); render(); } break; }
+    case 'tabDel': { const t = S.tabs.find(x => x.id === id); if (t && confirm(`Delete the "${t.name}" tab and all its sections?`)) { deleteTab(id); render(); toast('Tab deleted'); } break; }
+    case 'pick': { const k = S.tasks.find(x => x.id === id) || S.tx.find(x => x.id === id), f = pendingPick; pendingPick = null; if (k && f) { f(k); ui.tab = 'ask'; render(); } break; }
+    case 'undo': askUndo(); break;
+    case 'hideHint': try { localStorage.setItem(KEY + '.hint', '1'); } catch (e) {} renderBanner(); break;
+    case 'editTx': openTx(id); break;
+    case 'closeModal': closeModal(); break;
+    case 'closeBg': if (e.target === el) closeModal(); break;
+    case 'delTx': {
+      const fid = document.getElementById('txForm').dataset.id;
+      S.tx = S.tx.filter(x => x.id !== fid); save(); closeModal(); render(); toast('Deleted'); break;
+    }
+    case 'mPrev': ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() - 1, 1); render(); break;
+    case 'mNext': ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() + 1, 1); render(); break;
+    case 'wPrev': ui.week = addDays(ui.week, -7); render(); break;
+    case 'wNext': ui.week = addDays(ui.week, 7); render(); break;
+    case 'wToday': ui.week = weekStart(today()); render(); break;
+    case 'delTask': S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); break;
+    case 'delCat': {
+      if (S.categories.length <= 1) { toast('Keep at least one category'); break; }
+      const c = catById(id), used = S.tx.some(x => x.cat === id);
+      if (used && !confirm(`"${c.name}" has expenses. Delete it anyway? Those expenses will show as Uncategorized.`)) break;
+      S.categories = S.categories.filter(x => x.id !== id); save(); render(); break;
+    }
+    case 'export': exportBackup(); toast('Backup saved to your downloads'); break;
+    case 'erase':
+      if (confirm('Erase ALL data on this device? This cannot be undone.')) { S = defaults(); save(); ui.tab = 'money'; render(); toast('All data erased'); }
+      break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.act === 'toggle') {
+    const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = el.checked; save(); render(); }
+  } else if (el.dataset.act === 'histCat') { ui.histCat = el.value; render(); }
+  else if (el.dataset.act === 'secToggle') { const sc = secById(el.dataset.sec), it = sc && sc.items.find(i => i.id === el.dataset.id); if (it) { it.done = el.checked; save(); render(); } }
+  else if (el.dataset.tabname) { const t = S.tabs.find(x => x.id === el.dataset.tabname); if (t && el.value.trim()) { t.name = el.value.trim().slice(0, 24); save(); renderTabs(); toast('Saved'); } }
+  else if (el.dataset.secmove) { const sc = secById(el.dataset.secmove); if (sc) { sc.tab = el.value; save(); toast('Moved'); } }
+  else if (el.name === 'stype' && el.form && el.form.id === 'secForm') { document.getElementById('fTarget').hidden = el.value !== 'savings'; document.getElementById('fUnit').hidden = el.value !== 'tracker'; }
+  else if (el.dataset.cat) {
+    const c = catById(el.dataset.cat); if (!c) return;
+    if (el.dataset.field === 'name') c.name = el.value.trim().slice(0, 40) || c.name;
+    else if (el.dataset.field === 'limit') c.limit = num(el.value);
+    else if (el.dataset.field === 'color') c.color = el.value;
+    save(); toast('Saved');
+  } else if (el.dataset.act === 'import' && el.files && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || (!Array.isArray(d.tx) && !Array.isArray(d.tasks))) throw new Error('bad');
+        if (!confirm('Replace the data on this device with this backup?')) return;
+        S = normalize(d); save(); render(); toast('Backup imported');
+      } catch (err) { toast("That file isn't a Pocket Planner backup"); }
+    };
+    r.readAsText(el.files[0]); el.value = '';
+  } else if (el.name === 'type' && el.form && el.form.id === 'txForm') {
+    document.getElementById('catField').hidden = el.value === 'income';
+    document.querySelector('.sheet h2').textContent = (el.form.dataset.id ? 'Edit ' : 'Add ') + el.value;
+  }
+});
+
+let noteTimer;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.secnote) { const sc = secById(el.dataset.secnote); clearTimeout(noteTimer); noteTimer = setTimeout(() => { if (sc) { sc.text = el.value.slice(0, 5000); save(); } }, 400); return; }
+  if (el.dataset.week) { clearTimeout(noteTimer); noteTimer = setTimeout(() => {
+    const v = el.value.slice(0, 2000); if (v.trim()) S.weekNotes[el.dataset.week] = v; else delete S.weekNotes[el.dataset.week]; save();
+  }, 400); }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  if (f.classList.contains('addtask') && f.dataset.date) {
+    const text = f.text.value.trim(); if (!text) { f.text.focus(); return; }
+    S.tasks.push({ id: uid(), date: f.dataset.date, text: text.slice(0, 200), time: f.time.value || '', done: false, created: Date.now() });
+    save(); render();
+    const nf = document.querySelector(`form.addtask[data-date="${f.dataset.date}"] input[name=text]`); if (nf) nf.focus();
+  } else if (f.classList.contains('secAdd')) {
+    const sc = secById(f.dataset.sec); if (!sc) return;
+    if (sc.type === 'checklist' || sc.type === 'list') { const t = f.text.value.trim(); if (!t) return; sc.items.push({ id: uid(), text: t.slice(0, 200), done: false, date: ymd(today()), value: 0 }); }
+    else { const v = Number(f.value.value); if (!isFinite(v) || !v) { toast('Enter an amount'); return; } sc.items.push({ id: uid(), text: f.text.value.trim().slice(0, 200), done: false, date: ymd(today()), value: Math.round(v * 100) / 100 }); }
+    save(); render();
+    const nf = document.querySelector(`form.secAdd[data-sec="${sc.id}"] input`); if (nf) nf.focus();
+  } else if (f.id === 'secForm') {
+    const r = createSection({ name: f.name.value, type: f.stype.value, target: f.target.value, unit: f.unit.value }, f.tab.value);
+    if (typeof r === 'string') { toast(r.replace(/<[^>]+>/g, '')); return; }
+    closeModal(); ui.tab = r.tab; render(); toast('Section added');
+  } else if (f.id === 'addTabForm') {
+    const r = createTab(f.name.value); if (typeof r === 'string') { toast(r.replace(/<[^>]+>/g, '')); return; }
+    render(); toast('Tab added');
+  } else if (f.id === 'askForm') {
+    const q = f.q.value; f.q.value = ''; askSend(q);
+    const nf = document.querySelector('#askForm input'); if (nf) nf.focus();
+  } else if (f.id === 'settingsForm') {
+    S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
+    S.settings.monthlyLimit = num(f.monthlyLimit.value);
+    S.settings.weeklyLimit = num(f.weeklyLimit.value);
+    save(); render(); toast('Limits saved');
+  } else if (f.id === 'addCatForm') {
+    const n = f.name.value.trim(); if (!n) return;
+    S.categories.push({ id: uid(), name: n.slice(0, 40), limit: 0, color: PALETTE[S.categories.length % PALETTE.length] });
+    save(); render();
+  } else if (f.id === 'txForm') {
+    const amount = num(f.amount.value);
+    if (!(amount > 0)) { toast('Enter an amount'); return; }
+    if (!DATE_RE.test(f.date.value)) { toast('Pick a date'); return; }
+    const type = f.querySelector('[name=type]:checked').value;
+    const data = { type, amount, cat: type === 'income' ? '' : f.cat.value, date: f.date.value, note: f.note.value.trim().slice(0, 120) };
+    const before = computeAlerts().map(a => a.msg).join('|');
+    if (f.dataset.id) { const t = S.tx.find(x => x.id === f.dataset.id); if (t) Object.assign(t, data); }
+    else S.tx.push(Object.assign({ id: uid(), created: Date.now() }, data));
+    save(); closeModal(); render();
+    const after = computeAlerts();
+    const fresh = after.filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
+    toast(fresh.length ? (fresh[0].lvl === 'bad' ? '⚠️ ' : '⏳ ') + fresh[0].msg : 'Saved', fresh.length ? 4500 : 1800);
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+// Refresh "today" when the app comes back into view (e.g. left open overnight)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('modal').innerHTML) render(); });
+
+/* ---------- Assistant: fixed rules that run only on this device. No AI service, no network. ---------- */
+const KW = {
+  'groceries': ['groceries','grocery','supermarket','walmart','costco','loblaws','no frills','nofrills','food basics','freshco','sobeys','farm boy','metro','produce','milk','eggs','bread','fruit','vegetables'],
+  'eating out': ['uber eats','ubereats','doordash','skip the dishes','skipthedishes','tim hortons','tims','starbucks','coffee','latte','tea','lunch','dinner','breakfast','brunch','restaurant','pizza','burger','mcdonalds','mcdonald\'s','takeout','take out','shawarma','sushi','cafe','snack','snacks','bubble tea','boba','food court'],
+  'transport': ['uber','lyft','taxi','bus','ttc','presto','gas','fuel','parking','train','go transit','subway','transit','via rail'],
+  'rent & bills': ['rent','hydro','electricity','internet','wifi','phone bill','phone plan','bill','bills','utilities','insurance','subscription'],
+  'shopping': ['amazon','clothes','clothing','shoes','shopping','mall','gift','gifts','jacket','headphones','charger'],
+  'entertainment': ['movie','movies','cinema','netflix','spotify','game','games','concert','bar','drinks','party','club','tickets'],
+  'health': ['pharmacy','shoppers','medicine','gym','doctor','dentist','vitamins','haircut','physio'],
+  'school': ['textbook','textbooks','book','books','tuition','course','school','printing','stationery','notebook','supplies']
+};
+const WEEKDAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const MONTH_RE = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (s, w) => new RegExp('(^|[^a-z0-9])' + reEsc(w) + '($|[^a-z0-9])', 'i').test(s);
+const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+const dayName = d => {
+  const t = today(), diff = Math.round((d - t) / 864e5);
+  if (diff === 0) return 'today'; if (diff === -1) return 'yesterday'; if (diff === 1) return 'tomorrow';
+  return fmtDay(d, { weekday: 'long', month: 'short', day: 'numeric' });
+};
+const fmtTime = hm => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+
+function findCategory(s) {
+  const low = s.toLowerCase();
+  const own = [...S.categories].sort((a, b) => b.name.length - a.name.length);
+  for (const c of own) if (hasWord(low, c.name.toLowerCase())) return c;
+  const pairs = [];
+  for (const k in KW) for (const w of KW[k]) pairs.push([w, k]);
+  pairs.sort((a, b) => b[0].length - a[0].length);
+  for (const [w, k] of pairs) if (hasWord(low, w)) {
+    const c = S.categories.find(x => x.name.toLowerCase() === k); if (c) return c;
+  }
+  return null;
+}
+function parseWhen(text, mode) {
+  let s = ' ' + text + ' ', d = null;
+  const t = today();
+  const take = (re, fn) => { if (d) return; const m = s.match(re); if (m) { const r = fn(m); if (r) { d = r; s = s.replace(m[0], ' '); } } };
+  const mkMD = (mo, day) => {
+    if (mo < 0 || day < 1 || day > 31) return null;
+    let x = new Date(t.getFullYear(), mo, day);
+    if (mode === 'past' && x > t) x = new Date(t.getFullYear() - 1, mo, day);
+    if (mode === 'future' && x < addDays(t, -60)) x = new Date(t.getFullYear() + 1, mo, day);
+    return x;
+  };
+  take(/\b(?:on\s+)?(\d{4})-(\d{2})-(\d{2})\b/, m => new Date(+m[1], m[2] - 1, +m[3]));
+  take(new RegExp('\\b(?:on\\s+)?' + MONTH_RE + '\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'i'), m => mkMD(MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()), +m[2]));
+  take(new RegExp('\\b(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MONTH_RE + '\\b', 'i'), m => mkMD(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), +m[1]));
+  take(/\bday after tomorrow\b/i, () => addDays(t, 2));
+  take(/\b(?:today|tonight|this morning|this afternoon|this evening)\b/i, () => t);
+  take(/\byesterday\b/i, () => addDays(t, -1));
+  take(/\b(?:tomorrow|tmrw|tmr)\b/i, () => addDays(t, 1));
+  take(/\b(?:(next|last|this|on)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b/i, m => {
+    const wd = WEEKDAYS.indexOf(m[2].slice(0, 3).toLowerCase()), w = (m[1] || '').toLowerCase();
+    if (mode === 'past') { const back = (t.getDay() - wd + 7) % 7; return addDays(t, -(w === 'last' ? (back || 7) : back)); }
+    const fwd = (wd - t.getDay() + 7) % 7; return addDays(t, w === 'next' ? (fwd || 7) : fwd);
+  });
+  return { date: d, text: s.replace(/\s+/g, ' ').trim() };
+}
+function parseTime(text) {
+  let s = ' ' + text + ' ', time = '';
+  let m = s.match(/\b(?:at\s+|@\s*)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)(?=\s|$|[,.!?])/i);
+  if (m) {
+    let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12;
+    if (h < 24) { time = pad(h) + ':' + (m[2] || '00'); s = s.replace(m[0], ' '); }
+  } else if ((m = s.match(/\b(?:at\s+|@\s*)(\d{1,2})(?::(\d{2}))?\b/i)) || (m = s.match(/\b(\d{1,2}):(\d{2})\b/))) {
+    let h = +m[1]; if (h >= 1 && h <= 6 && !m[2]) h += 12;
+    if (h < 24 && (+m[2] || 0) < 60) { time = pad(h) + ':' + (m[2] || '00'); s = s.replace(m[0], ' '); }
+  } else if ((m = s.match(/\b(?:at\s+)?noon\b/i))) { time = '12:00'; s = s.replace(m[0], ' '); }
+  return { time, text: s.replace(/\s+/g, ' ').trim() };
+}
+const AMT_RE = /(?:^|[\s(])(?:\$|cad\s?|usd\s?)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?(?:\$|dollars?|bucks|cad)?(?=$|[\s),.!?])/i;
+function parseAmount(text) {
+  const m = text.match(AMT_RE); if (!m) return null;
+  const raw = m[1];
+  const v = /^\d{1,3}(,\d{3})+/.test(raw) ? Number(raw.replace(/,/g, '')) : Number(raw.replace(',', '.'));
+  return isFinite(v) && v > 0 ? { value: Math.round(v * 100) / 100, match: m[0] } : null;
+}
+function parsePeriod(s) {
+  const t = today(), ws = weekStart(t);
+  if (/\byesterday\b/.test(s)) { const y = addDays(t, -1); return { from: ymd(y), to: ymd(y), label: 'yesterday' }; }
+  if (/\btoday\b/.test(s)) return { from: ymd(t), to: ymd(t), label: 'today' };
+  if (/\blast week\b/.test(s)) return { from: ymd(addDays(ws, -7)), to: ymd(addDays(ws, -1)), label: 'last week' };
+  if (/\bweek\b/.test(s)) return { from: ymd(ws), to: ymd(addDays(ws, 6)), label: 'this week', kind: 'week' };
+  if (/\blast month\b/.test(s)) { const m = new Date(t.getFullYear(), t.getMonth() - 1, 1); const [a, b] = monthRange(m); return { from: a, to: b, label: 'last month' }; }
+  if (/\byear\b/.test(s)) return { from: t.getFullYear() + '-01-01', to: t.getFullYear() + '-12-31', label: 'this year' };
+  const mm = s.match(new RegExp('\\b(?:in\\s+)' + MONTH_RE + '\\b', 'i')) || s.match(new RegExp('\\b(january|february|march|april|june|july|august|september|october|november|december)\\b', 'i'));
+  if (mm) {
+    const mo = MONTHS.indexOf(mm[1].slice(0, 3).toLowerCase());
+    let y = t.getFullYear(); if (mo > t.getMonth()) y--;
+    const [a, b] = monthRange(new Date(y, mo, 1));
+    return { from: a, to: b, label: new Date(y, mo, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
+  }
+  const [a, b] = monthRange(t); return { from: a, to: b, label: 'this month', kind: 'month' };
+}
+
+const chat = [];
+let lastAction = null;
+function botSay(html, chips) { chat.push({ who: 'bot', html, chips: chips || [] }); }
+const chip = (label, say) => ({ label, say });
+const DEFAULT_CHIPS = [chip('How much is left?'), chip("What's on today?"), chip('Summary'), chip('Can I afford 50?'), chip('Saving tips')];
+
+function viewAsk() {
+  if (!chat.length) botSay(`Hi! I'm your planner assistant. I work only on this device, with no internet and no AI service, so your data never leaves your phone.<br><br>Try typing things like:<ul><li><b>spent 12.50 on coffee</b></li><li><b>uber 18 yesterday</b></li><li><b>got paid 600</b></li><li><b>remind me to study MPLS tomorrow at 3pm</b></li><li><b>how much did I spend on eating out this week?</b></li><li><b>set monthly limit to 1500</b></li><li><b>move call mom to friday</b></li></ul>I can change anything in the app for you, and even add your own tabs and sections (lists, trackers, savings goals, notes). Every change can be undone. Type <b>help</b> to see everything.`, DEFAULT_CHIPS);
+  const bubbles = chat.map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
+    c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
+  return `<div class="chatlog">${bubbles}</div>
+    <form id="askForm" class="askbar"><input type="text" name="q" placeholder="Type an expense, task or question" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
+}
+function askSend(q) {
+  q = String(q || '').trim(); if (!q) return;
+  chat.push({ who: 'me', text: q });
+  navTo = null;
+  try { respond(q); } catch (e) { botSay("Sorry, I couldn't work that out. Try rephrasing it, or type <b>help</b>.", DEFAULT_CHIPS); }
+  if (chat.length > 120) chat.splice(1, chat.length - 120);
+  ui.tab = navTo || 'ask'; navTo = null; render();
+}
+
+function respond(raw) {
+  raw = raw.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').trim()
+    .replace(/^(ok|okay|hey|hi|hello)[,!\s]+(?=\S)/i, '')
+    .replace(/^(please|pls|plz|can you|could you|would you|will you)\s+(please\s+)?/i, '')
+    .replace(/[\s,]*(please|pls|plz|thanks|thank you)[.!]*$/i, '').trim();
+  const s = raw.toLowerCase();
+  if (!s) return askHelp();
+  if (/^(help|\?|what can you do|commands|hi|hello|hey|yo)\b/.test(s)) return askHelp();
+  if (/^(undo|cancel that|delete (that|it|last)|remove (that|it|last))\b/.test(s)) return askUndo(true);
+  if (structureCommand(raw, s)) return;
+  if (moneyCommand(raw, s)) return;
+  if (plannerCommand(raw, s)) return;
+  if (/^(mark\s.+\sdone|done\b|finished\b|completed?\b|i did\b|i finished\b)/.test(s)) return askComplete(s);
+  if (/^(remind me|add (a )?task|new task|add to (my )?(planner|list)|task\b|todo\b|to-do\b|to do\b|schedule\b|plan to\b|i need to\b|i have to\b|need to\b|i must\b)/.test(s)) return askAddTask(raw);
+  if (/^(add\s+)?(weekly\s+|week\s+)?(goals?|notes?)\b/.test(s) && !/\?$/.test(s)) return botSay('What should the goal say? e.g. "<b>goal: finish CN8812 revision</b>".');
+  const isQ = /^(how|what|what's|whats|when|can|could|should|am|show|list|is|are|where|which|did|do|does|tell|give)\b/.test(s) || /\?$/.test(s) ||
+    /\b(summary|overview|report|budget|left|remaining|afford|tips?|advice|saving|agenda|breakdown)\b/.test(s);
+  if (isQ) return askQuery(s);
+  if (/\b(got paid|paycheck|pay ?cheque|salary|earned|income|received|refund|allowance)\b/.test(s)) return askAddMoney(raw, 'income');
+  if (parseAmount(s)) return askAddMoney(raw, 'expense');
+  botSay("I'm not sure what you mean. I can log expenses, add tasks and answer questions about your money and week. Type <b>help</b> for examples.", DEFAULT_CHIPS);
+}
+
+function askHelp() {
+  botSay(`Here's what I can do, all on this device:<ul>
+    <li><b>Log spending:</b> "spent 20 on lunch", "uber 15 yesterday", "rent 900 on dec 1"</li>
+    <li><b>Log income:</b> "got paid 650"</li>
+    <li><b>Add tasks:</b> "remind me to call mom friday at 6pm"</li>
+    <li><b>Finish tasks:</b> "done call mom", or "mark call mom as not done"</li>
+    <li><b>Change tasks:</b> "move call mom to saturday at 5pm", "change the time of gym to 7am", "rename call mom to call dad", "postpone laundry", "delete laundry"</li>
+    <li><b>Tidy the week:</b> "move unfinished tasks to today", "carry over unfinished tasks to next week", "clear done tasks"</li>
+    <li><b>Fix expenses:</b> "change coffee to 15", "move coffee to groceries", "the lunch was actually 18", "delete the last expense", "delete uber expense"</li>
+    <li><b>Limits & setup:</b> "set monthly limit to 1500", "weekly budget 200", "set eating out limit to 150", "remove weekly limit", "add category pets", "rename category school to university", "set currency to €"</li>
+    <li><b>Other:</b> "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
+    <li><b>Build your own:</b> "add a tab called Gym", "add a shopping list to the money tab", "add a savings goal for a laptop 1200", "add a tracker called study hours to the planner tab", "add a notes section called ideas to the gym tab"</li>
+    <li><b>Use them:</b> "add milk, eggs and bread to shopping list", "check off milk", "remove eggs from shopping list", "save 50 to laptop", "take out 20 from laptop", "log 2 hours to study hours", "what's in my shopping list?", "how close am I to the laptop goal?"</li>
+    <li><b>Change them:</b> "rename shopping list to groceries list", "set laptop target to 1500", "move shopping list to the planner tab", "clear checked items from shopping list", "delete shopping list", "rename tab gym to fitness", "delete gym tab", "what tabs do I have?"</li>
+    <li><b>Weekly goals:</b> "goal: finish CN8812 revision", "what are my goals?"</li>
+    <li><b>Ask:</b> "how much is left?", "how much on eating out this month?", "can I afford 80?", "what's on tomorrow?", "where does my money go?", "summary", "saving tips"</li>
+    <li><b>Undo</b> my last change</li></ul>`, DEFAULT_CHIPS);
+}
+function askUndo(fromText) {
+  if (!lastAction) { botSay('There\'s nothing to undo.'); if (!fromText) render(); return; }
+  lastAction.undo();
+  save(); botSay(`Undone: ${lastAction.label}.`); lastAction = null;
+  if (!fromText) render();
+}
+function cleanNote(text, amtMatch) {
+  let n = ' ' + text + ' ';
+  if (amtMatch) n = n.replace(amtMatch, ' ');
+  n = n.replace(/\b(i|i've|ive|just|spent|spend|paid|pay|bought|buy|got|get|for|on|at|the|a|an|some|my|of|dollars?|bucks|cad|expense|cost|costs|was|it|today|received|earned|income|from)\b/gi, ' ').replace(/[$]/g, ' ');
+  return cap(n.replace(/\s+/g, ' ').replace(/^[\s,.-]+|[\s,.-]+$/g, '').trim()).slice(0, 120);
+}
+function statusLine() {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const parts = [];
+  if (lim > 0) { const left = lim - spentBetween(mf, mt); parts.push(left >= 0 ? `${money(left)} left this month` : `${money(-left)} over this month`); }
+  if (wl > 0) { const ws = weekStart(t); const left = wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))); parts.push(left >= 0 ? `${money(left)} left this week` : `${money(-left)} over this week`); }
+  return parts.length ? `<br><span class="sub">${parts.join(' · ')}</span>` : '';
+}
+function askAddMoney(raw, type) {
+  const w = parseWhen(raw, 'past');
+  const amt = parseAmount(w.text);
+  if (!amt) { botSay(`How much was it? Try something like "<b>${type === 'income' ? 'got paid 500' : 'spent 12 on coffee'}</b>".`); return; }
+  const date = w.date || today();
+  if (date > today()) { botSay("That date is in the future. For future plans, add a task instead, e.g. \"remind me to pay rent on jan 1\"."); return; }
+  const before = computeAlerts().map(a => a.msg).join('|');
+  let cat = null, guessed = false;
+  if (type === 'expense') {
+    cat = findCategory(w.text);
+    if (!cat) { cat = S.categories.find(c => c.name.toLowerCase() === 'other') || S.categories[S.categories.length - 1]; guessed = true; }
+  }
+  const note = cleanNote(w.text, amt.match) || (type === 'income' ? 'Income' : cat.name);
+  const tx = { id: uid(), created: Date.now(), type, amount: amt.value, cat: cat ? cat.id : '', date: ymd(date), note };
+  S.tx.push(tx); save(); lastTxId = tx.id;
+  lastAction = { label: `removed ${money(tx.amount)} ${esc(note)}`, undo: () => { S.tx = S.tx.filter(x => x.id !== tx.id); } };
+  const fresh = computeAlerts().filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
+  let html = type === 'income'
+    ? `Added income: <b>+${money(tx.amount)}</b> · ${esc(note)} (${dayName(date)}).`
+    : `Logged <b>${money(tx.amount)}</b> · ${esc(note)} under <b>${esc(cat.name)}</b> (${dayName(date)}).${guessed ? ' <span class="sub">I wasn\'t sure of the category, so tap Edit to change it.</span>' : ''}`;
+  html += statusLine();
+  if (fresh.length) html += `<div class="alert ${fresh[0].lvl}" style="margin-top:8px">${fresh[0].lvl === 'bad' ? '⚠️' : '⏳'} <div>${fresh[0].msg}</div></div>`;
+  botSay(html, [{ label: 'Undo', act: 'undo' }, { label: 'Edit', act: 'editTx', id: tx.id }, chip('How much is left?')]);
+}
+function askAddTask(raw) {
+  let text = raw.replace(/^\s*(remind me (to|that|about)?|add (a )?task( to)?|new task|add to (my )?(planner|list)|task:?|todo:?|to-do:?|to do:?|schedule|plan to|i need to|i have to|need to|i must)\s*/i, '');
+  const w = parseWhen(text, 'future'); const tm = parseTime(w.text);
+  text = tm.text.replace(/\s+(on|at|by|for)$/i, '').replace(/^(to|that)\s+/i, '').trim();
+  if (!text) { botSay('What should the task say? e.g. "remind me to buy groceries tomorrow".'); return; }
+  const date = w.date || today();
+  const task = { id: uid(), date: ymd(date), text: cap(text).slice(0, 200), time: tm.time, done: false, created: Date.now() };
+  S.tasks.push(task); save();
+  lastAction = { label: `removed task "${esc(task.text)}"`, undo: () => { S.tasks = S.tasks.filter(x => x.id !== task.id); } };
+  lastTaskId = task.id;
+  botSay(`Added to your planner for <b>${dayName(date)}</b>${task.time ? ` at <b>${fmtTime(task.time)}</b>` : ''}: ${esc(task.text)}`, [{ label: 'Undo', act: 'undo' }, chip(date.getTime() === today().getTime() ? "What's on today?" : "What's on this week?")]);
+}
+/* ---- Planner editing: find a task by what you call it, then change it. Every change can be undone. ---- */
+let lastTaskId = null, pendingPick = null;
+const STOP = new Set(['the', 'a', 'an', 'my', 'to', 'task', 'on', 'at', 'for', 'of', 'and', 'with', 'in', 'up']);
+const shortDay = ds => fmtDay(parse(ds), { weekday: 'short', month: 'short', day: 'numeric' });
+const taskWhen = k => `${dayName(parse(k.date))}${k.time ? ` at ${fmtTime(k.time)}` : ''}`;
+function snapshotTask(k) { const copy = Object.assign({}, k); return () => { const i = S.tasks.findIndex(x => x.id === copy.id); if (i >= 0) S.tasks[i] = copy; else S.tasks.push(copy); }; }
+
+function findTasks(phrase, preferDone) {
+  const p = phrase.toLowerCase().trim();
+  const words = p.split(/[^a-z0-9']+/).filter(w => w.length > 1 && !STOP.has(w));
+  if (!words.length) return [];
+  const t = today(), from = ymd(addDays(t, -45)), to = ymd(addDays(t, 90));
+  const out = [];
+  for (const k of S.tasks) {
+    if (k.date < from || k.date > to) continue;
+    const low = k.text.toLowerCase();
+    const hit = words.filter(w => low.includes(w)).length;
+    if (!hit || hit / words.length < 0.5) continue;
+    let base = hit / words.length + (low === p ? 2 : low.includes(p) ? 1 : 0);
+    if (preferDone !== undefined && k.done === preferDone) base += 0.5;
+    const dist = Math.abs((parse(k.date) - t) / 864e5);
+    out.push({ k, base: Math.round(base * 100) / 100, score: base - dist * 0.001 });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function withTask(phrase, preferDone, fn) {
+  phrase = phrase.replace(/^(the|my)\s+/i, '').replace(/^task\s+/i, '').replace(/\s+task$/i, '').replace(/^["']|["']$/g, '').trim();
+  if (/^(it|that|this|that task|this task|that one|this one)$/i.test(phrase)) {
+    const k = S.tasks.find(x => x.id === lastTaskId);
+    if (k) return fn(k);
+    return botSay('Which task do you mean? Use a few words from its name, e.g. "move <b>call mom</b> to friday".');
+  }
+  const r = findTasks(phrase, preferDone);
+  if (!r.length) return botSay(`I couldn't find a task matching "<b>${esc(phrase)}</b>".`, [chip("What's on this week?")]);
+  const ties = r.filter(x => x.base === r[0].base);
+  if (ties.length > 1) {
+    pendingPick = fn;
+    return botSay('A few tasks match. Which one?', ties.slice(0, 5).map(x => ({ label: `${x.k.text} · ${shortDay(x.k.date)}${x.k.done ? ' ✓' : ''}`, act: 'pick', id: x.k.id })));
+  }
+  fn(r[0].k);
+}
+
+function plannerCommand(raw, s) {
+  let m;
+  if (/^(clear|delete|remove)\s+(all\s+)?(the\s+|my\s+)?(done|completed|finished|checked|ticked)\s+(tasks?|items?|ones)\b/.test(s)) { clearDone(s); return true; }
+  if (/^(move|carry|roll|push|bring|shift)\b/.test(s) && /\b(unfinished|undone|incomplete|leftover|overdue|open|missed|remaining)\b/.test(s) && /\btasks?|items?|todos?|everything|stuff\b/.test(s)) { carryOver(s); return true; }
+  if ((m = raw.match(/^(?:add\s+(?:a\s+)?|set\s+(?:a\s+)?|new\s+)?(?:weekly\s+|week\s+)?(?:goal|note)s?\s*(?:for\s+(this|next)\s+week)?\s*[:\-]\s*(.+)$/i)) ||
+      (m = raw.match(/^(?:add\s+(?:a\s+)?|set\s+(?:a\s+)?|new\s+)(?:weekly\s+|week\s+)?(?:goal|note)s?\s*(?:for\s+(this|next)\s+week)?\s+(.+)$/i)) ||
+      (m = raw.match(/^my\s+(?:weekly\s+)?(?:goal|note)s?\s+(?:for\s+(this|next)\s+week\s+)?(?:is|are|:)\s*(.+)$/i))) { addNote(m[2], m[1]); return true; }
+  if (/^(clear|delete|remove|reset)\s+(my\s+|the\s+|this week'?s\s+|weekly\s+)*(goals?|notes?)\b/.test(s)) { clearNotes(s); return true; }
+  if ((m = s.match(/^(?:undo done|not done|reopen|unmark|uncheck|untick)\s+(.+)$/)) || (m = s.match(/^mark\s+(.+?)\s+(?:as\s+)?(?:not done|undone|incomplete|unfinished|not finished)$/))) { setDone(m[1], false); return true; }
+  if ((m = s.match(/^(?:change|set|update|make|move)\s+(?:the\s+)?time\s+(?:of|for)\s+(.+)\s+to\s+(.+)$/))) { moveTask(m[1], m[2], true); return true; }
+  if ((m = s.match(/^(?:move|reschedule|push|postpone|shift|delay|put)\s+(?:back\s+)?(.+)\s+(?:to|until|till|for|on)\s+(.+)$/))) { moveTask(m[1], m[2]); return true; }
+  if ((m = s.match(/^(?:postpone|push back|delay|push|snooze|bump)\s+(.+)$/))) { moveTask(m[1], '+1'); return true; }
+  if ((m = raw.match(/^(?:rename|change|edit|update|fix|make)\s+(.+)\s+(?:to|into)\s+(.+)$/i))) { changeThing(m[1], m[2]); return true; }
+  if ((m = s.match(/^(?:delete|remove|cancel|drop|scrap|erase|forget)\s+(.+)$/)) && !/\b(expense|purchase|income|payment|transaction|data)\b/.test(s)) { deleteTask(m[1]); return true; }
+  return false;
+}
+
+function setDone(phrase, done) {
+  withTask(phrase, !done, k => {
+    lastTaskId = k.id;
+    if (k.done === done) return botSay(`<b>${esc(k.text)}</b> (${taskWhen(k)}) is already ${done ? 'done' : 'open'}.`);
+    lastAction = { label: `${done ? 'reopened' : 'ticked off'} "${esc(k.text)}"`, undo: snapshotTask(k) };
+    k.done = done; save();
+    botSay(done ? `Nice! Marked done: <b>${esc(k.text)}</b> (${taskWhen(k)}).` : `Reopened <b>${esc(k.text)}</b> (${taskWhen(k)}).`, [{ label: 'Undo', act: 'undo' }, chip("What's on today?")]);
+  });
+}
+function askComplete(s) {
+  const phrase = s.replace(/^(mark|done|finished|completed?|i did|i finished|i've done|ive done)\s*(with\s+)?/, '').replace(/\s+(as\s+)?(done|complete|completed|finished)$/, '').trim();
+  if (!phrase) return botSay('Which task did you finish? e.g. "<b>done call mom</b>".');
+  setDone(phrase, true);
+}
+function moveTask(phrase, target, timeOnly) {
+  withTask(phrase, false, k => {
+    lastTaskId = k.id;
+    const old = parse(k.date);
+    let date = old, time = k.time;
+    const tg = String(target).toLowerCase().trim();
+    if (tg === '+1') date = addDays(old, 1);
+    else {
+      let rest = tg;
+      if (/\b(no time|all day|anytime|any time)\b/.test(rest)) { time = ''; rest = rest.replace(/\b(no time|all day|anytime|any time)\b/, ' '); }
+      if (/\bnext week\b/.test(rest)) { date = addDays(weekStart(today()), 7 + (old.getDay() + 6) % 7); if (date <= old) date = addDays(old, 7); rest = rest.replace(/\bnext week\b/, ' '); }
+      else if (/\b(a|one) week later\b|\bnext week same day\b/.test(rest)) { date = addDays(old, 7); rest = rest.replace(/\b(a|one) week later\b/, ' '); }
+      const w = parseWhen(rest, 'future'), tm = parseTime(w.text);
+      if (w.date) date = w.date;
+      if (tm.time) time = tm.time;
+      const leftover = tm.text.replace(/\b(on|at|the|in|morning|afternoon|evening)\b/g, '').trim();
+      if (date === old && time === k.time && !/\b(no time|all day|anytime|any time)\b/.test(tg)) {
+        return botSay(timeOnly ? `What time should <b>${esc(k.text)}</b> be? e.g. "change the time of ${esc(k.text.toLowerCase())} to 4pm".`
+          : `When should I move <b>${esc(k.text)}</b> to? Try "tomorrow", "friday at 5pm" or "dec 20".`);
+      }
+      if (leftover && leftover.length > 2 && !w.date && !tm.time) return botSay(`I couldn't work out the new time from "${esc(target)}".`);
+    }
+    lastAction = { label: `moved "${esc(k.text)}" back to ${taskWhen(k)}`, undo: snapshotTask(k) };
+    k.date = ymd(date); k.time = time; save();
+    botSay(`Moved <b>${esc(k.text)}</b> to <b>${taskWhen(k)}</b>.`, [{ label: 'Undo', act: 'undo' }, chip("What's on this week?")]);
+  });
+}
+function renameOrMove(phrase, rest) {
+  const w = parseWhen(rest, 'future'), tm = parseTime(w.text);
+  const leftover = tm.text.replace(/\b(on|at|the|next week)\b/gi, '').trim();
+  if ((w.date || tm.time || /\bnext week\b/i.test(rest)) && !leftover) return moveTask(phrase, rest);
+  const newText = cap(rest.replace(/^["']|["']$/g, '').trim()).slice(0, 200);
+  if (!newText) return botSay('What should the new name be?');
+  withTask(phrase, false, k => {
+    lastTaskId = k.id;
+    lastAction = { label: `renamed it back to "${esc(k.text)}"`, undo: snapshotTask(k) };
+    const was = k.text; k.text = newText; save();
+    botSay(`Renamed <b>${esc(was)}</b> to <b>${esc(newText)}</b> (${taskWhen(k)}).`, [{ label: 'Undo', act: 'undo' }]);
+  });
+}
+function deleteTask(phrase) {
+  if (!findTasks(phrase.replace(/^(the|my)\s+/i, ''), false).length && findTxs(phrase).length) return withTx(phrase, deleteTx);
+  withTask(phrase, false, k => {
+    const copy = Object.assign({}, k);
+    S.tasks = S.tasks.filter(x => x.id !== k.id); save();
+    lastAction = { label: `restored "${esc(copy.text)}"`, undo: () => { S.tasks.push(copy); } };
+    botSay(`Deleted <b>${esc(copy.text)}</b> (${taskWhen(copy)}).`, [{ label: 'Undo', act: 'undo' }]);
+  });
+}
+function carryOver(s) {
+  const t = today(), ws = weekStart(t);
+  let pick, target, label;
+  if (/\bnext week\b/.test(s)) {
+    pick = k => !k.done && k.date >= ymd(ws) && k.date <= ymd(addDays(ws, 6));
+    target = k => ymd(addDays(parse(k.date), 7)); label = 'next week (same days)';
+  } else if (/\btomorrow\b/.test(s)) {
+    const d = ymd(addDays(t, 1)); pick = k => !k.done && k.date <= ymd(t) && k.date >= ymd(addDays(t, -30)); target = () => d; label = 'tomorrow';
+  } else {
+    const d = ymd(t); pick = k => !k.done && k.date < d && k.date >= ymd(addDays(t, -30)); target = () => d; label = 'today';
+  }
+  const list = S.tasks.filter(pick);
+  if (!list.length) return botSay(`There are no unfinished tasks to move to ${label}. 🎉`);
+  const before = list.map(k => [k.id, k.date]);
+  list.forEach(k => { k.date = target(k); }); save();
+  lastAction = { label: `put ${list.length} task${list.length > 1 ? 's' : ''} back where they were`, undo: () => before.forEach(([id, d]) => { const k = S.tasks.find(x => x.id === id); if (k) k.date = d; }) };
+  botSay(`Moved ${list.length} unfinished task${list.length > 1 ? 's' : ''} to ${label}:<ul>${list.map(k => `<li>${esc(k.text)}</li>`).join('')}</ul>`, [{ label: 'Undo', act: 'undo' }, { label: 'Open planner', act: 'tab', tab: 'planner' }]);
+}
+function clearDone(s) {
+  const ws = weekStart(today());
+  const inRange = /\blast week\b/.test(s) ? k => k.date >= ymd(addDays(ws, -7)) && k.date < ymd(ws)
+    : /\ball\b/.test(s) && !/\bweek\b/.test(s) ? () => true
+    : k => k.date <= ymd(addDays(today(), 7));
+  const gone = S.tasks.filter(k => k.done && inRange(k));
+  if (!gone.length) return botSay('There are no finished tasks to clear.');
+  S.tasks = S.tasks.filter(k => !gone.includes(k)); save();
+  lastAction = { label: `restored ${gone.length} finished task${gone.length > 1 ? 's' : ''}`, undo: () => { S.tasks.push(...gone); } };
+  botSay(`Cleared ${gone.length} finished task${gone.length > 1 ? 's' : ''}.`, [{ label: 'Undo', act: 'undo' }]);
+}
+function noteKey(which) { const ws = weekStart(today()); return ymd(/next/i.test(which || '') ? addDays(ws, 7) : ws); }
+function addNote(text, which) {
+  text = String(text).trim().replace(/^["']|["']$/g, ''); if (!text) return botSay('What should the goal say?');
+  const key = noteKey(which), old = S.weekNotes[key] || '';
+  S.weekNotes[key] = ((old.trim() ? old.replace(/\s+$/, '') + '\n' : '') + '• ' + cap(text)).slice(0, 2000); save();
+  lastAction = { label: 'removed that goal', undo: () => { if (old) S.weekNotes[key] = old; else delete S.weekNotes[key]; } };
+  botSay(`Added to your goals for ${/next/i.test(which || '') ? 'next' : 'this'} week: <b>${esc(cap(text))}</b>`, [{ label: 'Undo', act: 'undo' }, chip('What are my goals?')]);
+}
+function clearNotes(s) {
+  const key = noteKey(s), old = S.weekNotes[key];
+  if (!old) return botSay('There are no goals to clear for that week.');
+  delete S.weekNotes[key]; save();
+  lastAction = { label: 'restored your goals', undo: () => { S.weekNotes[key] = old; } };
+  botSay(`Cleared your goals for ${/next/.test(s) ? 'next' : 'this'} week.`, [{ label: 'Undo', act: 'undo' }]);
+}
+function showNotes(s) {
+  const key = noteKey(s), n = S.weekNotes[key];
+  const lbl = /next/.test(s) ? 'next week' : 'this week';
+  if (!n || !n.trim()) return botSay(`You haven't set any goals for ${lbl}. Try "<b>goal: finish CN8812 revision</b>".`);
+  botSay(`Your goals for ${lbl}:<br>${esc(n).replace(/\n/g, '<br>')}`);
+}
+
+/* ---- Money editing: limits, currency, categories and individual expenses/income. Every change can be undone. ---- */
+let lastTxId = null, navTo = null;
+const AMT_ONLY = /^(?:\$|cad\s?|usd\s?)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:\$|dollars?|bucks|cad)?$/i;
+const amtOnly = x => { const m = String(x).trim().match(AMT_ONLY); if (!m) return null; const v = /,\d{3}/.test(m[1]) ? Number(m[1].replace(/,/g, '')) : Number(m[1].replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : null; };
+const TX_WORDS = /\b(expenses?|purchases?|payments?|transactions?|spending|income|entry|amount|price|cost)\b/;
+const snapshotState = () => { const copy = JSON.stringify(S); return () => { S = normalize(JSON.parse(copy)); }; };
+function catByName(name) {
+  const n = String(name).toLowerCase().replace(/^(the|my)\s+/, '').replace(/\s+(category|spending)$/, '').trim();
+  if (!n) return null;
+  return S.categories.find(c => c.name.toLowerCase() === n) || S.categories.find(c => c.name.toLowerCase().startsWith(n) && n.length > 2) || (n.split(' ').length <= 3 ? findCategory(n) : null);
+}
+function txLabel(t) { const c = catById(t.cat); return `${t.type === 'income' ? '+' : ''}${money(t.amount)} ${esc(t.note || (c ? c.name : 'Income'))} (${dayName(parse(t.date))})`; }
+function findTxs(phrase) {
+  const p = phrase.toLowerCase().replace(/^(the|my)\s+/, '').replace(new RegExp(TX_WORDS.source, 'g'), ' ').replace(/\s+/g, ' ').trim();
+  const num = (p.match(/\d+(?:[.,]\d{1,2})?/) || [])[0];
+  const words = p.split(/[^a-z0-9']+/).filter(w => w.length > 1 && !STOP.has(w) && !/^\d/.test(w));
+  if (!words.length && !num) return [];
+  const t = today(), from = ymd(addDays(t, -120)), out = [];
+  for (const x of S.tx) {
+    if (x.date < from) continue;
+    const c = catById(x.cat);
+    const hay = `${x.note} ${c ? c.name : ''} ${x.type === 'income' ? 'income pay paid salary' : ''}`.toLowerCase();
+    const hit = words.filter(w => hay.includes(w)).length;
+    const numHit = num && Math.abs(Number(num.replace(',', '.')) - x.amount) < 0.005;
+    if (words.length && (!hit || hit / words.length < 0.5)) continue;
+    if (!words.length && !numHit) continue;
+    const base = Math.round(((words.length ? hit / words.length : 0) + (x.note.toLowerCase() === p ? 2 : 0) + (numHit ? 1 : 0)) * 100) / 100;
+    out.push({ k: x, base, score: base - Math.abs((parse(x.date) - t) / 864e5) * 0.002 });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function withTx(phrase, fn) {
+  phrase = phrase.replace(/^(the|my)\s+/i, '').trim();
+  if (/^(it|that|this|that one|this one)$/i.test(phrase) || /^(last|latest|recent|newest)\b/i.test(phrase)) {
+    const wantIncome = /\bincome\b/i.test(phrase), wantExp = /\b(expense|purchase|payment)\b/i.test(phrase);
+    let x = !/^(last|latest|recent|newest)/i.test(phrase) ? S.tx.find(t => t.id === lastTxId) : null;
+    if (!x) x = [...S.tx].filter(t => wantExp ? t.type === 'expense' : wantIncome ? t.type === 'income' : true).sort((a, b) => (b.created || 0) - (a.created || 0))[0];
+    if (!x) return botSay("You haven't logged anything yet.");
+    return fn(x);
+  }
+  const r = findTxs(phrase);
+  if (!r.length) return botSay(`I couldn't find an expense or income matching "<b>${esc(phrase)}</b>".`, [{ label: 'Open history', act: 'tab', tab: 'history' }]);
+  const ties = r.filter(x => x.base === r[0].base);
+  if (ties.length > 1) {
+    pendingPick = fn;
+    return botSay('A few entries match. Which one?', ties.slice(0, 5).map(x => ({ label: txLabel(x.k).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'), act: 'pick', id: x.k.id })));
+  }
+  fn(r[0].k);
+}
+function editTx(x, changes, what) {
+  lastTxId = x.id;
+  const before = Object.assign({}, x);
+  lastAction = { label: `changed it back to ${txLabel(before)}`, undo: () => { const i = S.tx.findIndex(t => t.id === before.id); if (i >= 0) S.tx[i] = before; } };
+  Object.assign(x, changes); save();
+  botSay(`Updated ${what}: <b>${txLabel(x)}</b>${x.type === 'expense' ? ` · ${esc((catById(x.cat) || { name: 'Uncategorized' }).name)}` : ''}.${statusLine()}`, [{ label: 'Undo', act: 'undo' }, { label: 'Edit', act: 'editTx', id: x.id }]);
+}
+function deleteTx(x) {
+  const copy = Object.assign({}, x);
+  S.tx = S.tx.filter(t => t.id !== x.id); save();
+  lastAction = { label: `restored ${txLabel(copy)}`, undo: () => { S.tx.push(copy); } };
+  botSay(`Deleted ${txLabel(copy)}.${statusLine()}`, [{ label: 'Undo', act: 'undo' }]);
+}
+// "change X to Y" when X might be an expense or a task
+function changeThing(x, y) {
+  const xs = x.toLowerCase(), amount = amtOnly(y);
+  const cat = y.trim().split(/\s+/).length <= 3 && !parseWhen(y, 'future').date ? catByName(y) : null;
+  const txish = TX_WORDS.test(xs) || /^(the\s+)?(last|latest)\b/.test(xs);
+  const tasks = findTasks(x.replace(new RegExp(TX_WORDS.source, 'g'), ''), false), txs = findTxs(x);
+  const txFirst = txish || (txs.length && !tasks.length);
+  const w = parseWhen(y, 'future'), tm = parseTime(w.text), isWhen = (w.date || tm.time || /\bnext week\b/i.test(y)) && !tm.text.replace(/\b(on|at|the|next week)\b/gi, '').trim();
+  if (amount !== null && (txFirst || !tasks.length)) return withTx(x, t => amount > 0 ? editTx(t, { amount }, 'the amount') : botSay('The amount has to be more than zero.'));
+  if (cat && txFirst) return withTx(x, t => t.type === 'income' ? botSay("Income doesn't have a category.") : editTx(t, { cat: cat.id }, 'the category'));
+  if (isWhen && txFirst) {
+    const p = parseWhen(y, 'past'); if (!p.date) return botSay('Which date? e.g. "yesterday" or "dec 10".');
+    return withTx(x, t => editTx(t, { date: ymd(p.date) }, 'the date'));
+  }
+  if (txFirst) return withTx(x, t => editTx(t, { note: cap(y.replace(/^["']|["']$/g, '')).slice(0, 120) }, 'the note'));
+  return renameOrMove(x, y);
+}
+
+const CURRENCIES = [['€', /\b(euros?|eur)\b|€/], ['£', /\b(pounds?|gbp|sterling)\b|£/], ['₹', /\b(rupees?|inr)\b|₹/], ['¥', /\b(yen|jpy|yuan|cny|rmb)\b|¥/], ['₦', /\b(naira|ngn)\b|₦/], ['₱', /\bphp\b|₱/], ['$', /\b(dollars?|cad|usd|aud)\b|\$/]];
+function moneyCommand(raw, s) {
+  let m;
+  // navigation
+  if ((m = s.match(/^(?:open|show|go to|switch to|take me to)\s+(?:the\s+|my\s+)?(money|dashboard|home|history|transactions|planner|calendar|settings)(?:\s+(?:tab|page|screen))?$/))) {
+    const tab = { money: 'money', dashboard: 'money', home: 'money', history: 'history', transactions: 'history', planner: 'planner', calendar: 'planner', settings: 'settings' }[m[1]];
+    navTo = tab; botSay(`Opening ${tab}.`); return true;
+  }
+  if (/^(back ?up|export)\b|^(make|save|download)\s+(a\s+)?back ?up\b/.test(s)) { exportBackup(); botSay('Saved a backup file to your device (Downloads, or Files on iPhone). It stays on your device unless you move it yourself.'); return true; }
+  if (/\b(erase|wipe|reset|delete|clear)\s+(all|everything|my data|all my data|all data)\b/.test(s)) { botSay("For safety, I can't erase everything. If you really want to, use <b>Settings → Erase all data</b>.", [{ label: 'Open Settings', act: 'tab', tab: 'settings' }]); return true; }
+
+  // categories
+  if ((m = raw.match(/^(?:add|create|new|make)\s+(?:a\s+)?(?:new\s+)?(?:spending\s+)?category\s+(?:called\s+|named\s+|for\s+)?["']?(.+?)["']?(?:\s+with\s+(?:a\s+)?(?:limit|budget)\s+(?:of\s+)?\$?(\d+(?:\.\d{1,2})?))?$/i))) {
+    const name = cap(m[1].trim()).slice(0, 40);
+    if (S.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) { botSay(`You already have a <b>${esc(name)}</b> category.`); return true; }
+    const undo = snapshotState();
+    S.categories.push({ id: uid(), name, limit: num(m[2] || 0), color: PALETTE[S.categories.length % PALETTE.length] }); save();
+    lastAction = { label: `removed the ${esc(name)} category`, undo };
+    botSay(`Added the <b>${esc(name)}</b> category${m[2] ? ` with a ${money(num(m[2]))} monthly limit` : ''}.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+  if ((m = raw.match(/^(?:rename|change)\s+(?:the\s+)?category\s+["']?(.+?)["']?\s+(?:to|into)\s+["']?(.+?)["']?$/i)) || (m = raw.match(/^(?:rename|change)\s+(?:the\s+)?["']?(.+?)["']?\s+category\s+(?:to|into)\s+["']?(.+?)["']?$/i))) {
+    const c = catByName(m[1]); if (!c) { botSay(`I couldn't find a category called "<b>${esc(m[1])}</b>".`); return true; }
+    const undo = snapshotState(), was = c.name; c.name = cap(m[2].trim()).slice(0, 40); save();
+    lastAction = { label: `renamed it back to ${esc(was)}`, undo };
+    botSay(`Renamed the category <b>${esc(was)}</b> to <b>${esc(c.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+  if ((m = s.match(/^(?:delete|remove)\s+(?:the\s+)?category\s+(.+)$/)) || (m = s.match(/^(?:delete|remove)\s+(?:the\s+)?(.+?)\s+category$/))) {
+    const c = catByName(m[1]); if (!c) { botSay(`I couldn't find a category called "<b>${esc(m[1])}</b>".`); return true; }
+    if (S.categories.length <= 1) { botSay('You need at least one category.'); return true; }
+    const used = S.tx.filter(x => x.cat === c.id).length, undo = snapshotState();
+    S.categories = S.categories.filter(x => x.id !== c.id); save();
+    lastAction = { label: `restored the ${esc(c.name)} category`, undo };
+    botSay(`Deleted the <b>${esc(c.name)}</b> category.${used ? ` Its ${used} expense${used > 1 ? 's' : ''} now show as Uncategorized.` : ''}`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+
+  // limits
+  const LIM = /^(?:set|change|update|make|put|raise|lower|increase|decrease|bump|adjust)?\s*(?:up\s+)?(?:my\s+|the\s+|a\s+)?(.*?)\s*(?:spending\s+)?(?:limit|budget|cap)\s*(?:to|at|=|is|of|:|for)?\s*(?:to\s+)?(?:\$|cad\s?)?\s*(\d[\d,]*(?:\.\d{1,2})?|none|nothing|zero|off)\s*(?:dollars|bucks)?\s*(?:a|per|\/|each)?\s*(month|week)?$/;
+  const LIM2 = /^(?:set|change|update|make|put)\s+(?:my\s+|the\s+)?(?:monthly\s+)?(?:limit|budget|cap)\s+(?:for|on)\s+(.+?)\s+(?:to|at|as)\s+(?:\$|cad\s?)?(\d[\d,]*(?:\.\d{1,2})?)()$/;
+  const OFF = /^(?:remove|clear|delete|turn off|disable|drop|reset|no)\s+(?:my\s+|the\s+)?(.*?)\s*(?:spending\s+)?(?:limit|budget|cap)$/;
+  if ((m = s.match(LIM)) || (m = s.match(LIM2)) || (m = s.match(OFF))) {
+    const scope = (m[1] || '').replace(/\b(spending|my|the)\b/g, '').replace(/\s+/g, ' ').trim();
+    const val = m[2] === undefined || /none|nothing|zero|off/.test(m[2]) ? 0 : Number(String(m[2]).replace(/,/g, ''));
+    const per = m[3] || '';
+    if (!isFinite(val) || val < 0) { botSay("That limit doesn't look right."); return true; }
+    const undo = snapshotState();
+    if (/^(monthly|month|this month|total|overall|)$/.test(scope) && per !== 'week') {
+      S.settings.monthlyLimit = val; save(); lastAction = { label: 'put your monthly limit back', undo };
+      botSay(val ? `Monthly limit set to <b>${money(val)}</b>.${statusLine()}` : 'Removed your monthly limit.', [{ label: 'Undo', act: 'undo' }, chip('How much is left?')]); return true;
+    }
+    if (/^(weekly|week|this week)$/.test(scope) || (scope === '' && per === 'week')) {
+      S.settings.weeklyLimit = val; save(); lastAction = { label: 'put your weekly limit back', undo };
+      botSay(val ? `Weekly limit set to <b>${money(val)}</b>.${statusLine()}` : 'Removed your weekly limit.', [{ label: 'Undo', act: 'undo' }, chip('How much is left?')]); return true;
+    }
+    const c = catByName(scope.replace(/\b(monthly|category)\b/g, '').trim());
+    if (!c) { botSay(`I don't have a category called "<b>${esc(scope)}</b>". Add it with "<b>add category ${esc(scope)}</b>".`); return true; }
+    c.limit = val; save(); lastAction = { label: `put the ${esc(c.name)} limit back`, undo };
+    botSay(val ? `<b>${esc(c.name)}</b> limit set to <b>${money(val)}</b> a month.` : `Removed the limit on <b>${esc(c.name)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+
+  // currency
+  if (/\bcurrency\b/.test(s) || /^(use|switch to)\s+\S+$/.test(s)) {
+    if (/^(what|which)\b/.test(s)) return false;
+    const sym = (CURRENCIES.find(([, re]) => re.test(s)) || [])[0] || ((m = raw.match(/\bto\s+(\S{1,4})$/i)) && !/^[a-z]+$/i.test(m[1]) ? m[1] : null);
+    if (!sym) { botSay('Which currency symbol? e.g. "<b>set currency to €</b>".'); return true; }
+    const undo = snapshotState(); S.settings.currency = sym; save(); lastAction = { label: 'put your currency back', undo };
+    botSay(`Currency set to <b>${esc(sym)}</b>.`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+
+  // expenses and income
+  if ((m = s.match(/^(?:delete|remove|cancel|erase|drop)\s+(.+)$/)) && (TX_WORDS.test(m[1]) || /^(the\s+)?(last|latest)\b/.test(m[1]))) { withTx(m[1], deleteTx); return true; }
+  if ((m = raw.match(/^(?:move|put|recategori[sz]e|switch)\s+(.+?)\s+(?:to|into|under)\s+(?:the\s+)?(.+?)(?:\s+category)?$/i))) {
+    const c = catByName(m[2]), w = parseWhen(m[2], 'future');
+    if (c && !w.date && (TX_WORDS.test(m[1].toLowerCase()) || (findTxs(m[1]).length && !findTasks(m[1], false).length))) {
+      withTx(m[1], t => t.type === 'income' ? botSay("Income doesn't have a category.") : editTx(t, { cat: c.id }, 'the category')); return true;
+    }
+  }
+  if (((m = raw.match(/^(?:the|my)\s+(.+?)\s+(?:was|cost|costs|is|should be)\s+(?:actually\s+|really\s+|only\s+)?(.+)$/i)) || (m = raw.match(/^(.+?)\s+(?:should be|should have been|was actually|was really|is actually|actually cost|was only)\s+(.+)$/i))) && !/^(how|what|when|where|which|who|it|that|this|there)\b/i.test(m[1])) {
+    const amount = amtOnly(m[2]);
+    if (amount !== null && amount > 0 && findTxs(m[1]).length) { withTx(m[1], t => editTx(t, { amount }, 'the amount')); return true; }
+    const p = parseWhen(m[2], 'past');
+    const c = amount === null && !p.date ? catByName(m[2]) : null;
+    if (c && findTxs(m[1]).length) { withTx(m[1], t => editTx(t, { cat: c.id }, 'the category')); return true; }
+    if (p.date && findTxs(m[1]).length && !p.text.replace(/\b(on|at)\b/g, '').trim()) { withTx(m[1], t => editTx(t, { date: ymd(p.date) }, 'the date')); return true; }
+  }
+  return false;
+}
+function listCategories() {
+  const [mf, mt] = monthRange(today());
+  botSay(`Your categories (spent this month / limit):<ul>${S.categories.map(c => `<li><b>${esc(c.name)}</b>: ${money(spentBetween(mf, mt, x => x.cat === c.id))}${c.limit ? ` / ${money(c.limit)}` : ''}</li>`).join('')}</ul>`, [{ label: 'Open Settings', act: 'tab', tab: 'settings' }]);
+}
+
+function catFromQuery(s) {
+  const c = findCategory(s.replace(/\b(today|week|month|year|left|budget)\b/g, ''));
+  return c;
+}
+function askQuery(s) {
+  const amt = parseAmount(s.replace(/\b(19|20)\d\d\b/g, ''));
+  if (/\b(afford|can i (buy|spend|get))\b/.test(s) && amt) return askAfford(amt.value);
+  if (/\b(tips?|advice|save|saving|cut back|reduce)\b/.test(s)) return askTips();
+  if (/\b(summary|overview|report|how am i doing|how'?s my|status|recap)\b/.test(s)) return askSummary();
+  if (/\b(goals?|notes?)\b/.test(s)) return showNotes(s);
+  if (/\bcategories\b/.test(s) && !/\b(spen[dt]|money|most|top|biggest)\b/.test(s)) return listCategories();
+  if (/\b(limits?|currency)\b/.test(s) && /^(what|which|show|list)/.test(s)) return botSay(`Currency: <b>${esc(S.settings.currency)}</b><br>Monthly limit: <b>${S.settings.monthlyLimit ? money(S.settings.monthlyLimit) : 'none'}</b><br>Weekly limit: <b>${S.settings.weeklyLimit ? money(S.settings.weeklyLimit) : 'none'}</b>`, [chip('What are my categories?')]);
+  if (/\b(tasks?|todo|to-do|to do|agenda|plans?|schedule|what'?s on|what is on|busy|do i have)\b/.test(s)) return askTasks(s);
+  if (/\b(left|remaining|budget|limit)\b/.test(s)) return askRemaining();
+  if (/\b(top|biggest|largest|most|breakdown|categor(y|ies)|where (does|did|do) (my )?money)\b/.test(s)) return askTop(s);
+  if (/\b(income|earn|earned|made|got paid)\b/.test(s)) {
+    const p = parsePeriod(s); const v = incomeBetween(p.from, p.to);
+    return botSay(`Income ${p.label}: <b>${money(v)}</b>. Spending in the same period: ${money(spentBetween(p.from, p.to))}.`);
+  }
+  if (/\b(spen[dt]|spending|cost|expenses?|pay|paid|bought)\b/.test(s)) return askSpent(s);
+  botSay("I'm not sure what you're asking. Try \"how much is left?\", \"what's on tomorrow?\" or type <b>help</b>.", DEFAULT_CHIPS);
+}
+function askRemaining() {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const spent = spentBetween(mf, mt), ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+  if (!lim && !wl) return botSay(`You've spent <b>${money(spent)}</b> this month and ${money(wSpent)} this week. You haven't set any limits yet, so set them in Settings and I can tell you what's left.`, [{ label: 'Open Settings', act: 'tab', tab: 'settings' }]);
+  const out = [];
+  if (lim) {
+    const left = lim - spent, dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1;
+    out.push(left >= 0 ? `<b>${money(left)}</b> left this month (${money(spent)} of ${money(lim)} spent), which is about <b>${money(left / dl)}/day</b> for the next ${dl} day${dl > 1 ? 's' : ''}.` : `You're <b>${money(-left)} over</b> your monthly limit of ${money(lim)}.`);
+  }
+  if (wl) { const left = wl - wSpent; out.push(left >= 0 ? `<b>${money(left)}</b> left this week (${money(wSpent)} of ${money(wl)}).` : `You're <b>${money(-left)} over</b> this week's limit of ${money(wl)}.`); }
+  botSay(out.join('<br>'), [chip('Can I afford 50?'), chip('Where does my money go?')]);
+}
+function askAfford(x) {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const mLeft = lim ? lim - spentBetween(mf, mt) : null;
+  const ws = weekStart(t), wLeft = wl ? wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))) : null;
+  if (mLeft === null && wLeft === null) return botSay(`I can't tell without a budget. Set a monthly or weekly limit in Settings and ask again.`);
+  const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1;
+  if (mLeft !== null && x > mLeft) return botSay(`Probably not. ${money(x)} would put you <b>${money(x - mLeft)}</b> over your monthly limit${mLeft < 0 ? ' (you are already over)' : ` (you have ${money(mLeft)} left)`}.`);
+  if (wLeft !== null && x > wLeft) return botSay(`It fits your monthly budget, but it would take you <b>${money(x - wLeft)}</b> over this week's limit. Waiting until next week would keep you on track.`);
+  const parts = [];
+  if (mLeft !== null) parts.push(`${money(mLeft - x)} left this month (about ${money((mLeft - x) / dl)}/day)`);
+  if (wLeft !== null) parts.push(`${money(wLeft - x)} left this week`);
+  const tight = mLeft !== null && (mLeft - x) / dl < (lim / dim) * 0.5;
+  botSay(`${tight ? 'Yes, but it gets tight.' : 'Yes.'} After ${money(x)} you'd still have ${parts.join(' and ')}.`);
+}
+function askSpent(s) {
+  const p = parsePeriod(s), c = catFromQuery(s);
+  const list = S.tx.filter(x => x.type === 'expense' && x.date >= p.from && x.date <= p.to && (!c || x.cat === c.id));
+  const total = list.reduce((a, x) => a + x.amount, 0);
+  let html = `You spent <b>${money(total)}</b>${c ? ` on <b>${esc(c.name)}</b>` : ''} ${p.label} (${list.length} purchase${list.length === 1 ? '' : 's'}).`;
+  if (p.kind === 'month') {
+    const t = today(), pm = new Date(t.getFullYear(), t.getMonth() - 1, 1), [a] = monthRange(pm);
+    const sameDay = ymd(new Date(pm.getFullYear(), pm.getMonth(), Math.min(t.getDate(), new Date(pm.getFullYear(), pm.getMonth() + 1, 0).getDate())));
+    const prev = spentBetween(a, sameDay, c ? x => x.cat === c.id : null);
+    if (prev > 0) { const d = total - prev; html += `<br><span class="sub">That's ${money(Math.abs(d))} ${d >= 0 ? 'more' : 'less'} than at this point last month.</span>`; }
+  }
+  const top = [...list].sort((a, b) => b.amount - a.amount).slice(0, 3);
+  if (top.length > 1) html += `<ul>${top.map(x => `<li>${money(x.amount)}: ${esc(x.note || '')} <span class="sub">${fmtDay(parse(x.date), { month: 'short', day: 'numeric' })}</span></li>`).join('')}</ul>`;
+  botSay(html, [chip('Where does my money go?'), chip('How much is left?')]);
+}
+function askTop(s) {
+  const p = parsePeriod(s), total = spentBetween(p.from, p.to);
+  if (!total) return botSay(`No spending recorded ${p.label} yet.`);
+  const known = new Set(S.categories.map(c => c.id));
+  const rows = S.categories.map(c => ({ n: c.name, v: spentBetween(p.from, p.to, x => x.cat === c.id) }));
+  const unc = spentBetween(p.from, p.to, x => !known.has(x.cat)); if (unc) rows.push({ n: 'Uncategorized', v: unc });
+  const top = rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 4);
+  botSay(`Where your money went ${p.label} (${money(total)} total):<ul>${top.map(r => `<li><b>${esc(r.n)}</b>: ${money(r.v)} (${Math.round(r.v / total * 100)}%)</li>`).join('')}</ul>`, [chip('Saving tips')]);
+}
+function tasksBetween(a, b) { return S.tasks.filter(k => k.date >= a && k.date <= b).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : (x.time || '99') < (y.time || '99') ? -1 : 1); }
+function askTasks(s) {
+  const t = today();
+  let from, to, label;
+  if (/\b(this week|week)\b/.test(s)) { const ws = weekStart(t); from = ymd(ws); to = ymd(addDays(ws, 6)); label = 'this week'; }
+  else { const w = parseWhen(s, 'future'); const d = w.date || t; from = to = ymd(d); label = dayName(d); }
+  const list = tasksBetween(from, to);
+  if (!list.length) return botSay(`Nothing planned for ${label}. Want to add something? Try "remind me to … ${label === 'today' ? 'at 5pm' : label}".`);
+  const done = list.filter(k => k.done).length;
+  const li = k => `<li>${k.done ? '✅' : '⬜️'} ${from !== to ? `<span class="sub">${fmtDay(parse(k.date), { weekday: 'short' })}</span> ` : ''}${k.time ? `<b>${fmtTime(k.time)}</b> ` : ''}${esc(k.text)}</li>`;
+  botSay(`${cap(label)}: ${done} of ${list.length} done.<ul style="list-style:none;padding-left:0">${list.map(li).join('')}</ul>`, [{ label: 'Open planner', act: 'tab', tab: 'planner' }]);
+}
+function askSummary() {
+  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt), inc = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  const ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+  const rows = S.categories.map(c => ({ n: c.name, v: spentBetween(mf, mt, x => x.cat === c.id) })).sort((a, b) => b.v - a.v);
+  const todayT = tasksBetween(ymd(t), ymd(t)), weekT = tasksBetween(ymd(ws), ymd(addDays(ws, 6)));
+  const al = computeAlerts();
+  let html = `<b>${t.toLocaleDateString(undefined, { month: 'long' })} so far</b><ul>
+    <li>Spent ${money(spent)}${lim ? ` of ${money(lim)} (${Math.round(spent / lim * 100)}%)` : ''}</li>
+    ${inc ? `<li>Income ${money(inc)} · net ${money(inc - spent)}</li>` : ''}
+    ${rows[0] && rows[0].v ? `<li>Biggest category: ${esc(rows[0].n)} (${money(rows[0].v)})</li>` : ''}
+    <li>This week: ${money(wSpent)}${S.settings.weeklyLimit ? ` of ${money(S.settings.weeklyLimit)}` : ''}</li>
+    <li>Tasks: ${todayT.filter(k => k.done).length}/${todayT.length} done today, ${weekT.filter(k => k.done).length}/${weekT.length} this week</li></ul>`;
+  if (al.length) html += al.slice(0, 2).map(a => `<div class="alert ${a.lvl}" style="margin-top:6px">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('');
+  else if (lim) html += `<span class="sub">You're on track. 👍</span>`;
+  botSay(html, [chip('Saving tips'), chip("What's on today?")]);
+}
+function askTips() {
+  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt);
+  const list = S.tx.filter(x => x.type === 'expense' && x.date >= mf && x.date <= mt);
+  if (list.length < 3) return botSay('Log a few more expenses this month and I can give you tips based on your own spending.');
+  const tips = [];
+  const rows = S.categories.map(c => ({ c, v: spentBetween(mf, mt, x => x.cat === c.id), n: list.filter(x => x.cat === c.id).length })).sort((a, b) => b.v - a.v);
+  const fixed = /rent|bill/i;
+  const flex = rows.filter(r => r.v > 0 && !fixed.test(r.c.name));
+  if (flex[0] && spent > 0) tips.push(`<b>${esc(flex[0].c.name)}</b> is your biggest flexible cost at ${money(flex[0].v)} (${Math.round(flex[0].v / spent * 100)}% of spending). Cutting it by 20% would save about <b>${money(flex[0].v * 0.2)}</b> a month.`);
+  const small = list.filter(x => x.amount < 10);
+  if (small.length >= 5) tips.push(`You made ${small.length} small purchases under ${money(10)} this month, adding up to <b>${money(small.reduce((a, x) => a + x.amount, 0))}</b>. Small buys add up fast.`);
+  const eat = rows.find(r => /eat|restaurant|takeout/i.test(r.c.name));
+  if (eat && eat.n >= 4) tips.push(`You've eaten out ${eat.n} times (avg ${money(eat.v / eat.n)}). Swapping two of those a week for home meals could save roughly <b>${money(eat.v / eat.n * 8)}</b> a month.`);
+  const lim = S.settings.monthlyLimit;
+  if (lim) {
+    const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1, left = lim - spent;
+    if (left > 0) tips.push(`To finish the month on budget, aim to keep each day under <b>${money(left / dl)}</b>.`);
+    else tips.push(`You're over budget this month. Try a no-spend day or two, and maybe set category limits in Settings so you get warned earlier.`);
+  } else tips.push('Set a monthly limit in Settings so I can warn you before you overspend.');
+  const ws = weekStart(t), wk = [0, 1, 2, 3, 4, 5, 6].map(i => spentBetween(ymd(addDays(ws, i - 7)), ymd(addDays(ws, i - 7))));
+  const wkend = wk[5] + wk[6], wkday = wk.slice(0, 5).reduce((a, b) => a + b, 0);
+  if (wkend > wkday && wkend > 0) tips.push(`Last week, you spent more over the weekend (${money(wkend)}) than on all the weekdays together (${money(wkday)}). Planning weekend plans ahead can help.`);
+  botSay(`Some ideas based on your spending:<ul>${tips.slice(0, 4).map(x => `<li>${x}</li>`).join('')}</ul>`);
+}
+
+/* Offline install (iPhone/Android): caches the app's own files only. Never touches your data. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+render();
+</script>
+</body>
+</html>
