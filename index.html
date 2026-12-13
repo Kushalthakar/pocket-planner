@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Privacy: this policy blocks every network request. The app cannot send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Pocket Planner</title>
+<style>
+:root{
+  --bg:#f4f5f2;--card:#ffffff;--ink:#1c1f1d;--muted:#6b716d;--line:#e3e5e0;
+  --accent:#0f766e;--accent-soft:#e0f0ee;--good:#15803d;--warn:#b45309;--bad:#b91c1c;
+  --warn-soft:#fdf3e3;--bad-soft:#fbe9e9;--radius:14px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121413;--card:#1b1e1c;--ink:#e9ece9;--muted:#9aa19c;--line:#2a2e2b;
+  --accent:#2dd4bf;--accent-soft:#163a36;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;
+  --warn-soft:#3a2f17;--bad-soft:#3b1d1d;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em;flex:1}
+header.top h1 span{color:var(--accent)}
+.lock{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);position:relative;border-radius:10px}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+nav.tabs svg{width:22px;height:22px}
+.dot{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--bad)}
+@media (min-width:820px){
+  nav.tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line);background:var(--bg);justify-content:center;gap:4px;padding:6px}
+  nav.tabs button{flex:0 0 auto;flex-direction:row;gap:6px;font-size:14px;padding:8px 14px}
+  nav.tabs button.on{background:var(--accent-soft)}
+  nav.tabs svg{width:18px;height:18px}
+  .dot{top:6px;right:6px}
+  main{padding-bottom:40px}
+}
+.grid{display:grid;gap:12px}
+@media (min-width:820px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good);transition:width .3s}
+.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.bar.thin{height:6px;margin:6px 0 2px}
+.alert{border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.alert b{font-weight:600}
+.monthnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.monthnav strong{flex:1;text-align:center;font-size:16px}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#062b27}}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:6px 10px;font-size:13px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:600;padding:0}
+.weekbars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:12px}
+.weekbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.weekbars span.b{width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px;opacity:.85}
+.weekbars div.today span.b{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+.weekbars small{font-size:11px;color:var(--muted)}
+.cat{padding:8px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border-bottom:0}
+.sw{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.tx:hover{background:var(--bg)}
+.tx:last-child{border-bottom:0}
+.tx .mid{flex:1;min-width:0}
+.tx .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:600;font-variant-numeric:tabular-nums}
+.amt.in{color:var(--good)}
+.daygroup{margin-top:14px}
+.daygroup h3{font-size:13px;color:var(--muted);margin:0 0 4px;font-weight:600;display:flex;justify-content:space-between}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:14px}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){.fab{color:#062b27}}
+@media (min-width:820px){.fab{bottom:28px;right:28px}}
+/* planner */
+.days{display:grid;gap:10px}
+@media (min-width:820px){.days{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){main.wide{max-width:1240px}.days{grid-template-columns:repeat(4,1fr)}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.day header b{font-size:15px}
+.chip{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted);white-space:nowrap}
+.chip.spent{color:var(--ink)}
+.tasks{list-style:none;margin:0;padding:0;flex:1}
+.tasks li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tasks li:last-child{border-bottom:0}
+.tasks li input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 18px}
+.tasks li .t{flex:1;word-break:break-word}
+.tasks li.done .t{text-decoration:line-through;color:var(--muted)}
+.tasks .time{font-size:12px;color:var(--accent);font-weight:600;margin-right:4px}
+.x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
+.addtask{display:flex;gap:6px;margin-top:8px}
+.addtask input[name=text]{flex:1;min-width:0}
+.addtask input[name=time]{width:92px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;font-size:16px}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.catedit{display:grid;grid-template-columns:28px 1fr 110px 32px;gap:8px;align-items:center;margin-bottom:8px}
+.catedit input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;border-radius:6px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:620px){.overlay{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:620px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg label{flex:1;text-align:center}
+.seg input{display:none}
+.seg span{display:block;padding:7px;border-radius:8px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.amountin{font-size:28px!important;font-weight:700;padding:10px 12px!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.banner{background:var(--bad-soft);color:var(--bad);padding:10px 14px;font-size:14px;text-align:center}
+.split{display:flex;gap:10px;flex-wrap:wrap}
+.split>*{flex:1;min-width:120px}
+.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* assistant */
+.chatlog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+@media (prefers-color-scheme:dark){.msg.me{color:#062b27}}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.bot ul{margin:6px 0 0;padding-left:18px}
+.msg .chips{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px;color:var(--accent);font-weight:600}
+.askbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:10px 0 4px}
+@media (min-width:820px){.askbar{bottom:0;padding-bottom:16px}}
+.askbar input{flex:1}
+.hint{background:var(--accent-soft);color:var(--ink);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.hint div{flex:1}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header class="top">
+  <h1>Pocket <span>Planner</span></h1>
+  <div class="lock" title="All data is stored only in this browser, on this device">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    On this device only
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="view"></main>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- storage (this browser only, no network) ---------- */
+const KEY = 'pocketplanner.v1';
+const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
+const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function defaults() {
+  return {
+    v: 1,
+    settings: { currency: '$', monthlyLimit: 0, weeklyLimit: 0 },
+    categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
+    tx: [], tasks: [], weekNotes: {}
+  };
+}
+function num(x) { const n = Number(x); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; }
+function normalize(d) {
+  const base = defaults();
+  if (!d || typeof d !== 'object') return base;
+  const s = d.settings || {};
+  const out = {
+    v: 1,
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit) },
+    categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
+      id: String(c.id || uid()), name: c.name.slice(0, 40), limit: num(c.limit), color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : PALETTE[i % PALETTE.length]
+    })) : base.categories,
+    tx: Array.isArray(d.tx) ? d.tx.filter(t => t && DATE_RE.test(t.date) && isFinite(Number(t.amount)) && Number(t.amount) > 0).map(t => ({
+      id: String(t.id || uid()), type: t.type === 'income' ? 'income' : 'expense', amount: num(t.amount),
+      cat: String(t.cat || ''), date: t.date, note: String(t.note || '').slice(0, 120), created: Number(t.created) || 0
+    })) : [],
+    tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && DATE_RE.test(t.date) && typeof t.text === 'string').map(t => ({
+      id: String(t.id || uid()), date: t.date, text: t.text.slice(0, 200), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
+    })) : [],
+    weekNotes: {}
+  };
+  if (d.weekNotes && typeof d.weekNotes === 'object') for (const k in d.weekNotes) if (DATE_RE.test(k)) out.weekNotes[k] = String(d.weekNotes[k]).slice(0, 2000);
+  if (!out.categories.length) out.categories = base.categories;
+  return out;
+}
+let storageOK = true;
+function load() {
+  try { const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : defaults(); }
+  catch (e) { storageOK = false; return defaults(); }
+}
+let S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; }
+  renderBanner();
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* ---------- helpers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const weekStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
+const monthKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+const monthRange = d => [ymd(new Date(d.getFullYear(), d.getMonth(), 1)), ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDay = (d, o) => d.toLocaleDateString(undefined, o);
+function money(n) {
+  const s = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (n < 0 ? '−' : '') + esc(S.settings.currency) + s;
+}
+const catById = id => S.categories.find(c => c.id === id);
+function spentBetween(from, to, pred) {
+  let s = 0;
+  for (const t of S.tx) if (t.type === 'expense' && t.date >= from && t.date <= to && (!pred || pred(t))) s += t.amount;
+  return Math.round(s * 100) / 100;
+}
+function incomeBetween(from, to) {
+  let s = 0; for (const t of S.tx) if (t.type === 'income' && t.date >= from && t.date <= to) s += t.amount; return s;
+}
+function barClass(p) { return p >= 1 ? 'bad' : p >= 0.8 ? 'warn' : ''; }
+function bar(p, thin) { return `<div class="bar ${thin ? 'thin' : ''} ${barClass(p)}"><i style="width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%"></i></div>`; }
+
+/* ---------- alerts ---------- */
+function computeAlerts() {
+  const t = today(), out = [];
+  const [mf, mt] = monthRange(t);
+  const lim = S.settings.monthlyLimit, spent = spentBetween(mf, mt);
+  if (lim > 0) {
+    if (spent > lim) out.push({ lvl: 'bad', msg: `<b>Over your monthly limit</b> by ${money(spent - lim)}.` });
+    else if (spent >= lim * 0.8) out.push({ lvl: 'warn', msg: `<b>${Math.round(spent / lim * 100)}% of your monthly limit used.</b> ${money(lim - spent)} left.` });
+    const dom = t.getDate(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    if (dom >= 3 && spent <= lim) {
+      // Rent and bills are one-off payments, so only day-to-day spending is projected forward
+      const fixedIds = new Set(S.categories.filter(c => /rent|bill/i.test(c.name)).map(c => c.id));
+      const fixed = spentBetween(mf, mt, x => fixedIds.has(x.cat));
+      const proj = fixed + (spent - fixed) / dom * dim;
+      if (proj > lim * 1.05) out.push({ lvl: 'warn', msg: `At this pace you'll spend about <b>${money(proj)}</b> this month, over your ${money(lim)} limit.` });
+    }
+  }
+  const wl = S.settings.weeklyLimit;
+  if (wl > 0) {
+    const ws = weekStart(t), w = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+    if (w > wl) out.push({ lvl: 'bad', msg: `<b>Over your weekly limit</b> by ${money(w - wl)}.` });
+    else if (w >= wl * 0.8) out.push({ lvl: 'warn', msg: `<b>${Math.round(w / wl * 100)}% of this week's limit used.</b> ${money(wl - w)} left.` });
+  }
+  for (const c of S.categories) if (c.limit > 0) {
+    const s = spentBetween(mf, mt, x => x.cat === c.id);
+    if (s > c.limit) out.push({ lvl: 'bad', msg: `<b>${esc(c.name)}</b> is over its limit (${money(s)} of ${money(c.limit)}).` });
+    else if (s >= c.limit * 0.8) out.push({ lvl: 'warn', msg: `<b>${esc(c.name)}</b> is at ${Math.round(s / c.limit * 100)}% of its limit.` });
+  }
+  return out;
+}
+
+/* ---------- UI state ---------- */
+const ui = { tab: 'money', month: new Date(today().getFullYear(), today().getMonth(), 1), week: weekStart(today()), histCat: 'all' };
+const ICONS = {
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  planner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
+  ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
+};
+const TABS = [['money', 'Money'], ['history', 'History'], ['ask', 'Assistant'], ['planner', 'Planner'], ['settings', 'Settings']];
+
+function renderTabs() {
+  const hasBad = computeAlerts().some(a => a.lvl === 'bad');
+  document.getElementById('tabs').innerHTML = TABS.map(([k, l]) =>
+    `<button data-act="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-label="${l}">${ICONS[k]}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
+}
+function renderBanner() {
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let hideHint = false; try { hideHint = localStorage.getItem(KEY + '.hint') === '1'; } catch (e) {}
+  const hint = (isIOS && !standalone && location.protocol === 'https:' && !hideHint) ?
+    `<div class="hint"><div><b>Install it:</b> tap Share, then <b>Add to Home Screen</b>. Use the Home Screen app from then on. It works offline and keeps its own private data.</div><button class="x" data-act="hideHint" aria-label="Dismiss">×</button></div>` : '';
+  document.getElementById('banner').innerHTML = hint + (storageOK ? '' :
+    `<div class="banner">This browser isn't letting the app save. Changes will be lost when you close it. Open the file directly in Chrome, Safari, Edge or Firefox (not a preview window).</div>`);
+}
+function render() {
+  renderTabs(); renderBanner();
+  const v = document.getElementById('view');
+  v.className = ui.tab === 'planner' ? 'wide' : '';
+  v.innerHTML = ui.tab === 'money' ? viewMoney() : ui.tab === 'history' ? viewHistory() : ui.tab === 'planner' ? viewPlanner() : ui.tab === 'ask' ? viewAsk() : viewSettings();
+  if (ui.tab === 'ask') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+  const fab = (ui.tab === 'money' || ui.tab === 'history') ? '<button class="fab" data-act="addTx" aria-label="Add expense">+</button>' : '';
+  let f = document.getElementById('fabwrap');
+  if (!f) { f = document.createElement('div'); f.id = 'fabwrap'; document.body.appendChild(f); }
+  f.innerHTML = fab;
+}
+
+/* ---------- Money tab ---------- */
+function monthNav(act) {
+  const label = ui.month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return `<div class="monthnav"><button class="iconbtn" data-act="mPrev" aria-label="Previous month">‹</button><strong>${label}</strong><button class="iconbtn" data-act="mNext" aria-label="Next month">›</button></div>`;
+}
+function txRow(t) {
+  const c = catById(t.cat);
+  const name = t.type === 'income' ? 'Income' : (c ? c.name : 'Uncategorized');
+  const color = t.type === 'income' ? 'var(--good)' : (c ? c.color : '#888');
+  return `<div class="tx" data-act="editTx" data-id="${esc(t.id)}">
+    <span class="sw" style="background:${color}"></span>
+    <div class="mid"><div>${esc(t.note || name)}</div><div class="sub">${esc(name)} · ${fmtDay(parse(t.date), { month: 'short', day: 'numeric' })}</div></div>
+    <span class="amt ${t.type === 'income' ? 'in' : ''}">${t.type === 'income' ? '+' : ''}${money(t.amount)}</span></div>`;
+}
+const sortTx = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created || 0) - (a.created || 0);
+
+function viewMoney() {
+  const t = today(), [mf, mt] = monthRange(ui.month);
+  const isCur = monthKey(ui.month) === monthKey(t);
+  const spent = spentBetween(mf, mt), income = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  let h = monthNav();
+
+  if (isCur) {
+    const al = computeAlerts();
+    if (al.length) h += `<div class="grid" style="margin-bottom:12px">${al.map(a => `<div class="alert ${a.lvl}">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('')}</div>`;
+  }
+
+  // monthly card
+  let m = `<div class="card"><h2>${isCur ? 'This month' : 'Month total'}</h2>`;
+  if (lim > 0) {
+    const left = lim - spent, p = spent / lim;
+    m += `<div class="big" style="color:${left < 0 ? 'var(--bad)' : 'inherit'}">${money(Math.abs(left))}</div>
+      <div class="sub">${left < 0 ? 'over limit' : 'left to spend'}</div>${bar(p)}
+      <div class="row between sub"><span>Spent ${money(spent)}</span><span>Limit ${money(lim)}</span></div>`;
+    if (isCur && left > 0) {
+      const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), daysLeft = dim - t.getDate() + 1;
+      m += `<hr><div class="row between"><span class="sub">Daily budget for the ${daysLeft} day${daysLeft > 1 ? 's' : ''} left</span><b>${money(left / daysLeft)}</b></div>`;
+    }
+  } else {
+    m += `<div class="big">${money(spent)}</div><div class="sub">spent</div>
+      <hr><div class="sub">No monthly limit set. <button class="linkbtn" data-act="tab" data-tab="settings">Set a limit</button> to see what's left and get warnings.</div>`;
+  }
+  if (income > 0) m += `<hr><div class="row between sub"><span>Income ${money(income)}</span><span>Net <b style="color:${income - spent >= 0 ? 'var(--good)' : 'var(--bad)'}">${money(income - spent)}</b></span></div>`;
+  m += `</div>`;
+
+  // weekly card
+  let w = '';
+  if (isCur) {
+    const ws = weekStart(t), we = addDays(ws, 6), wl = S.settings.weeklyLimit;
+    const wSpent = spentBetween(ymd(ws), ymd(we));
+    const days = [...Array(7)].map((_, i) => { const d = addDays(ws, i); return { d, v: spentBetween(ymd(d), ymd(d)) }; });
+    const max = Math.max(1, ...days.map(x => x.v));
+    const todaySpent = spentBetween(ymd(t), ymd(t));
+    w = `<div class="card"><h2>This week</h2>
+      <div class="row between"><div><div class="big">${money(wSpent)}</div><div class="sub">${wl > 0 ? `of ${money(wl)} weekly limit` : 'spent'} · today ${money(todaySpent)}</div></div></div>
+      ${wl > 0 ? bar(wSpent / wl) : ''}
+      <div class="weekbars">${days.map(x => `<div class="${ymd(x.d) === ymd(t) ? 'today' : ''}" title="${money(x.v)}"><small>${x.v ? Math.round(x.v) : ''}</small><span class="b" style="height:${(x.v / max * 60).toFixed(0)}px"></span><small>${fmtDay(x.d, { weekday: 'narrow' })}</small></div>`).join('')}</div></div>`;
+  }
+
+  // categories
+  const rows = S.categories.map(c => ({ c, s: spentBetween(mf, mt, x => x.cat === c.id) })).filter(x => x.s > 0 || x.c.limit > 0);
+  const known = new Set(S.categories.map(c => c.id));
+  const unc = spentBetween(mf, mt, x => !known.has(x.cat));
+  if (unc > 0) rows.push({ c: { name: 'Uncategorized', color: '#888', limit: 0 }, s: unc });
+  rows.sort((a, b) => b.s - a.s);
+  let cat = `<div class="card"><h2>By category</h2>`;
+  cat += rows.length ? rows.map(({ c, s }) => {
+    const share = spent > 0 ? s / spent : 0;
+    return `<div class="cat"><div class="row between"><span class="row" style="gap:8px"><span class="sw" style="background:${c.color}"></span>${esc(c.name)}</span>
+      <span class="amt">${money(s)}${c.limit > 0 ? `<span class="sub"> / ${money(c.limit)}</span>` : ''}</span></div>
+      ${c.limit > 0 ? bar(s / c.limit, true) : `<div class="bar thin"><i style="width:${(share * 100).toFixed(1)}%;background:${c.color}"></i></div>`}</div>`;
+  }).join('') : `<div class="empty">No spending yet this month.</div>`;
+  cat += `</div>`;
+
+  // recent
+  const recent = S.tx.filter(x => x.date >= mf && x.date <= mt).sort(sortTx).slice(0, 6);
+  let rec = `<div class="card"><div class="row between"><h2 style="margin:0">Recent</h2>${recent.length ? '<button class="linkbtn" data-act="tab" data-tab="history">See all</button>' : ''}</div>`;
+  rec += recent.length ? recent.map(txRow).join('') : `<div class="empty">Tap <b>+</b> to add your first expense.</div>`;
+  rec += `</div>`;
+
+  return h + `<div class="grid two">${m}${w || cat}${w ? cat : ''}${rec}</div>`;
+}
+
+/* ---------- History tab ---------- */
+function viewHistory() {
+  const [mf, mt] = monthRange(ui.month);
+  let list = S.tx.filter(x => x.date >= mf && x.date <= mt);
+  if (ui.histCat === 'income') list = list.filter(x => x.type === 'income');
+  else if (ui.histCat !== 'all') list = list.filter(x => x.type === 'expense' && x.cat === ui.histCat);
+  list.sort(sortTx);
+  const opts = `<option value="all">All transactions</option><option value="income"${ui.histCat === 'income' ? ' selected' : ''}>Income only</option>` +
+    S.categories.map(c => `<option value="${esc(c.id)}"${ui.histCat === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const total = list.reduce((a, t) => a + (t.type === 'income' ? 0 : t.amount), 0);
+  let h = monthNav() + `<div class="card"><div class="split" style="align-items:center"><select data-act="histCat">${opts}</select>
+    <div class="sub" style="text-align:right">${list.length} item${list.length === 1 ? '' : 's'}${total ? ` · spent ${money(total)}` : ''}</div></div>`;
+  if (!list.length) return h + `<div class="empty">Nothing here for this month.</div></div>`;
+  const groups = {};
+  for (const t of list) (groups[t.date] = groups[t.date] || []).push(t);
+  for (const d of Object.keys(groups)) {
+    const dayTotal = groups[d].reduce((a, t) => a + (t.type === 'expense' ? t.amount : 0), 0);
+    h += `<div class="daygroup"><h3><span>${fmtDay(parse(d), { weekday: 'short', month: 'short', day: 'numeric' })}</span><span>${dayTotal ? money(dayTotal) : ''}</span></h3>${groups[d].map(txRow).join('')}</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- Planner tab ---------- */
+function viewPlanner() {
+  const ws = ui.week, we = addDays(ws, 6), t = ymd(today()), key = ymd(ws);
+  const label = `${fmtDay(ws, { month: 'short', day: 'numeric' })} – ${fmtDay(we, { month: ws.getMonth() === we.getMonth() ? undefined : 'short', day: 'numeric' })}, ${we.getFullYear()}`;
+  const wk = S.tasks.filter(x => x.date >= key && x.date <= ymd(we));
+  const done = wk.filter(x => x.done).length;
+  const wSpent = spentBetween(key, ymd(we)), wl = S.settings.weeklyLimit;
+  const isThis = key === ymd(weekStart(today()));
+  let h = `<div class="monthnav"><button class="iconbtn" data-act="wPrev" aria-label="Previous week">‹</button><strong>${label}</strong><button class="iconbtn" data-act="wNext" aria-label="Next week">›</button></div>`;
+  h += `<div class="grid two" style="margin-bottom:12px">
+    <div class="card"><h2>Week at a glance</h2>
+      <div class="row between"><span>Tasks done</span><b>${done} / ${wk.length}</b></div><div class="bar thin"><i style="width:${wk.length ? (done / wk.length * 100).toFixed(1) : 0}%"></i></div>
+      <div class="row between" style="margin-top:10px"><span>Spent this week</span><b>${money(wSpent)}${wl > 0 ? `<span class="sub"> / ${money(wl)}</span>` : ''}</b></div>
+      ${wl > 0 ? bar(wSpent / wl, true) : ''}
+      ${isThis ? '' : '<div style="margin-top:10px"><button class="btn small" data-act="wToday">Jump to this week</button></div>'}
+    </div>
+    <div class="card"><h2>Goals & notes for the week</h2><textarea data-week="${key}" placeholder="What matters this week?">${esc(S.weekNotes[key] || '')}</textarea></div>
+  </div><div class="days">`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), ds = ymd(d);
+    const tasks = S.tasks.filter(x => x.date === ds).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : (a.created || 0) - (b.created || 0));
+    const sp = spentBetween(ds, ds);
+    h += `<section class="day ${ds === t ? 'today' : ''}"><header><div><b>${fmtDay(d, { weekday: 'long' })}</b> <span class="sub">${fmtDay(d, { month: 'short', day: 'numeric' })}</span></div>
+      ${sp ? `<span class="chip spent">${money(sp)}</span>` : ''}</header>
+      <ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Done">
+        <span class="t">${x.time ? `<span class="time">${esc(x.time)}</span>` : ''}${esc(x.text)}</span><button class="x" data-act="delTask" data-id="${esc(x.id)}" aria-label="Delete task">×</button></li>`).join('')}</ul>
+      <form class="addtask" data-date="${ds}"><input type="text" name="text" placeholder="Add a task" maxlength="200" autocomplete="off"><input type="time" name="time" aria-label="Time (optional)"><button class="btn small primary" aria-label="Add">+</button></form></section>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- Settings tab ---------- */
+function viewSettings() {
+  const s = S.settings;
+  return `<div class="grid two">
+  <div class="card"><h2>Limits</h2>
+    <form id="settingsForm">
+      <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
+      <label class="f"><span>Monthly spending limit (0 = none)</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="0"></label>
+      <label class="f"><span>Weekly spending limit (0 = none)</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="0"></label>
+      <button class="btn primary">Save limits</button>
+    </form>
+  </div>
+  <div class="card"><h2>Categories & monthly limits</h2>
+    ${S.categories.map(c => `<div class="catedit">
+      <input type="color" value="${c.color}" data-cat="${esc(c.id)}" data-field="color" aria-label="Colour">
+      <input type="text" value="${esc(c.name)}" maxlength="40" data-cat="${esc(c.id)}" data-field="name" aria-label="Name">
+      <input type="number" min="0" step="0.01" inputmode="decimal" value="${c.limit || ''}" placeholder="No limit" data-cat="${esc(c.id)}" data-field="limit" aria-label="Monthly limit">
+      <button class="x" data-act="delCat" data-id="${esc(c.id)}" aria-label="Delete category">×</button></div>`).join('')}
+    <form id="addCatForm" class="addtask" style="margin-top:4px"><input type="text" name="name" placeholder="New category" maxlength="40"><button class="btn small primary">Add</button></form>
+  </div>
+  <div class="card"><h2>Privacy & backup</h2>
+    <p class="sub" style="margin-top:0">Everything is saved only in this browser on this device. The app is blocked from making any internet connection, so nothing is sent anywhere. The assistant runs inside the app with no AI service. Your phone and computer keep separate data: to move it, export a backup on one and import it on the other.</p>
+    <div class="split"><button class="btn" data-act="export">Export backup</button>
+    <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+    <p class="sub">Clearing your browser's site data will erase the app's data, so export a backup now and then.</p>
+  </div>
+  <div class="card"><h2>Reset</h2><p class="sub" style="margin-top:0">Delete all expenses, tasks, notes and settings from this device.</p>
+    <button class="btn danger" data-act="erase">Erase all data</button></div>
+  </div>`;
+}
+
+/* ---------- Add / edit transaction ---------- */
+function openTx(id) {
+  const t = id ? S.tx.find(x => x.id === id) : null;
+  const type = t ? t.type : 'expense';
+  const lastCat = (S.tx.filter(x => x.type === 'expense').sort((a, b) => (b.created || 0) - (a.created || 0))[0] || {}).cat;
+  const cat = t ? t.cat : (catById(lastCat) ? lastCat : S.categories[0].id);
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">
+    <h2>${t ? 'Edit' : 'Add'} ${type === 'income' ? 'income' : 'expense'}</h2>
+    <form id="txForm" data-id="${t ? esc(t.id) : ''}">
+      <div class="seg"><label><input type="radio" name="type" value="expense" ${type === 'expense' ? 'checked' : ''}><span>Expense</span></label>
+      <label><input type="radio" name="type" value="income" ${type === 'income' ? 'checked' : ''}><span>Income</span></label></div>
+      <label class="f"><span>Amount (${esc(S.settings.currency)})</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required value="${t ? t.amount : ''}" placeholder="0.00"></label>
+      <label class="f" id="catField" ${type === 'income' ? 'hidden' : ''}><span>Category</span><select name="cat">${S.categories.map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="f"><span>Date</span><input type="date" name="date" required value="${t ? t.date : ymd(today())}"></label>
+      <label class="f"><span>Note (optional)</span><input type="text" name="note" maxlength="120" value="${t ? esc(t.note) : ''}" placeholder="e.g. Coffee with Sam" autocomplete="off"></label>
+      <div class="row" style="justify-content:flex-end;gap:8px">
+        ${t ? '<button type="button" class="btn danger" data-act="delTx" style="margin-right:auto">Delete</button>' : ''}
+        <button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary">Save</button></div>
+    </form></div></div>`;
+  if (!t) setTimeout(() => { const a = document.querySelector('#txForm [name=amount]'); if (a) a.focus(); }, 50);
+}
+const closeModal = () => { document.getElementById('modal').innerHTML = ''; };
+
+let toastTimer;
+function toast(msg, ms) {
+  const el = document.getElementById('toast'); el.innerHTML = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2200);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch (act) {
+    case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
+    case 'addTx': openTx(); break;
+    case 'say': askSend(el.dataset.say); break;
+    case 'undo': askUndo(); break;
+    case 'hideHint': try { localStorage.setItem(KEY + '.hint', '1'); } catch (e) {} renderBanner(); break;
+    case 'editTx': openTx(id); break;
+    case 'closeModal': closeModal(); break;
+    case 'closeBg': if (e.target === el) closeModal(); break;
+    case 'delTx': {
+      const fid = document.getElementById('txForm').dataset.id;
+      S.tx = S.tx.filter(x => x.id !== fid); save(); closeModal(); render(); toast('Deleted'); break;
+    }
+    case 'mPrev': ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() - 1, 1); render(); break;
+    case 'mNext': ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() + 1, 1); render(); break;
+    case 'wPrev': ui.week = addDays(ui.week, -7); render(); break;
+    case 'wNext': ui.week = addDays(ui.week, 7); render(); break;
+    case 'wToday': ui.week = weekStart(today()); render(); break;
+    case 'delTask': S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); break;
+    case 'delCat': {
+      if (S.categories.length <= 1) { toast('Keep at least one category'); break; }
+      const c = catById(id), used = S.tx.some(x => x.cat === id);
+      if (used && !confirm(`"${c.name}" has expenses. Delete it anyway? Those expenses will show as Uncategorized.`)) break;
+      S.categories = S.categories.filter(x => x.id !== id); save(); render(); break;
+    }
+    case 'export': {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `pocket-planner-backup-${ymd(today())}.json`; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Backup saved to your downloads'); break;
+    }
+    case 'erase':
+      if (confirm('Erase ALL data on this device? This cannot be undone.')) { S = defaults(); save(); ui.tab = 'money'; render(); toast('All data erased'); }
+      break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.act === 'toggle') {
+    const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = el.checked; save(); render(); }
+  } else if (el.dataset.act === 'histCat') { ui.histCat = el.value; render(); }
+  else if (el.dataset.cat) {
+    const c = catById(el.dataset.cat); if (!c) return;
+    if (el.dataset.field === 'name') c.name = el.value.trim().slice(0, 40) || c.name;
+    else if (el.dataset.field === 'limit') c.limit = num(el.value);
+    else if (el.dataset.field === 'color') c.color = el.value;
+    save(); toast('Saved');
+  } else if (el.dataset.act === 'import' && el.files && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || (!Array.isArray(d.tx) && !Array.isArray(d.tasks))) throw new Error('bad');
+        if (!confirm('Replace the data on this device with this backup?')) return;
+        S = normalize(d); save(); render(); toast('Backup imported');
+      } catch (err) { toast("That file isn't a Pocket Planner backup"); }
+    };
+    r.readAsText(el.files[0]); el.value = '';
+  } else if (el.name === 'type' && el.form && el.form.id === 'txForm') {
+    document.getElementById('catField').hidden = el.value === 'income';
+    document.querySelector('.sheet h2').textContent = (el.form.dataset.id ? 'Edit ' : 'Add ') + el.value;
+  }
+});
+
+let noteTimer;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.week) { clearTimeout(noteTimer); noteTimer = setTimeout(() => {
+    const v = el.value.slice(0, 2000); if (v.trim()) S.weekNotes[el.dataset.week] = v; else delete S.weekNotes[el.dataset.week]; save();
+  }, 400); }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  if (f.classList.contains('addtask') && f.dataset.date) {
+    const text = f.text.value.trim(); if (!text) { f.text.focus(); return; }
+    S.tasks.push({ id: uid(), date: f.dataset.date, text: text.slice(0, 200), time: f.time.value || '', done: false, created: Date.now() });
+    save(); render();
+    const nf = document.querySelector(`form.addtask[data-date="${f.dataset.date}"] input[name=text]`); if (nf) nf.focus();
+  } else if (f.id === 'askForm') {
+    const q = f.q.value; f.q.value = ''; askSend(q);
+    const nf = document.querySelector('#askForm input'); if (nf) nf.focus();
+  } else if (f.id === 'settingsForm') {
+    S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
+    S.settings.monthlyLimit = num(f.monthlyLimit.value);
+    S.settings.weeklyLimit = num(f.weeklyLimit.value);
+    save(); render(); toast('Limits saved');
+  } else if (f.id === 'addCatForm') {
+    const n = f.name.value.trim(); if (!n) return;
+    S.categories.push({ id: uid(), name: n.slice(0, 40), limit: 0, color: PALETTE[S.categories.length % PALETTE.length] });
+    save(); render();
+  } else if (f.id === 'txForm') {
+    const amount = num(f.amount.value);
+    if (!(amount > 0)) { toast('Enter an amount'); return; }
+    if (!DATE_RE.test(f.date.value)) { toast('Pick a date'); return; }
+    const type = f.querySelector('[name=type]:checked').value;
+    const data = { type, amount, cat: type === 'income' ? '' : f.cat.value, date: f.date.value, note: f.note.value.trim().slice(0, 120) };
+    const before = computeAlerts().map(a => a.msg).join('|');
+    if (f.dataset.id) { const t = S.tx.find(x => x.id === f.dataset.id); if (t) Object.assign(t, data); }
+    else S.tx.push(Object.assign({ id: uid(), created: Date.now() }, data));
+    save(); closeModal(); render();
+    const after = computeAlerts();
+    const fresh = after.filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
+    toast(fresh.length ? (fresh[0].lvl === 'bad' ? '⚠️ ' : '⏳ ') + fresh[0].msg : 'Saved', fresh.length ? 4500 : 1800);
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+// Refresh "today" when the app comes back into view (e.g. left open overnight)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('modal').innerHTML) render(); });
+
+/* ---------- Assistant: fixed rules that run only on this device. No AI service, no network. ---------- */
+const KW = {
+  'groceries': ['groceries','grocery','supermarket','walmart','costco','loblaws','no frills','nofrills','food basics','freshco','sobeys','farm boy','metro','produce','milk','eggs','bread','fruit','vegetables'],
+  'eating out': ['uber eats','ubereats','doordash','skip the dishes','skipthedishes','tim hortons','tims','starbucks','coffee','latte','tea','lunch','dinner','breakfast','brunch','restaurant','pizza','burger','mcdonalds','mcdonald\'s','takeout','take out','shawarma','sushi','cafe','snack','snacks','bubble tea','boba','food court'],
+  'transport': ['uber','lyft','taxi','bus','ttc','presto','gas','fuel','parking','train','go transit','subway','transit','via rail'],
+  'rent & bills': ['rent','hydro','electricity','internet','wifi','phone bill','phone plan','bill','bills','utilities','insurance','subscription'],
+  'shopping': ['amazon','clothes','clothing','shoes','shopping','mall','gift','gifts','jacket','headphones','charger'],
+  'entertainment': ['movie','movies','cinema','netflix','spotify','game','games','concert','bar','drinks','party','club','tickets'],
+  'health': ['pharmacy','shoppers','medicine','gym','doctor','dentist','vitamins','haircut','physio'],
+  'school': ['textbook','textbooks','book','books','tuition','course','school','printing','stationery','notebook','supplies']
+};
+const WEEKDAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const MONTH_RE = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (s, w) => new RegExp('(^|[^a-z0-9])' + reEsc(w) + '($|[^a-z0-9])', 'i').test(s);
+const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+const dayName = d => {
+  const t = today(), diff = Math.round((d - t) / 864e5);
+  if (diff === 0) return 'today'; if (diff === -1) return 'yesterday'; if (diff === 1) return 'tomorrow';
+  return fmtDay(d, { weekday: 'long', month: 'short', day: 'numeric' });
+};
+const fmtTime = hm => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+
+function findCategory(s) {
+  const low = s.toLowerCase();
+  const own = [...S.categories].sort((a, b) => b.name.length - a.name.length);
+  for (const c of own) if (hasWord(low, c.name.toLowerCase())) return c;
+  const pairs = [];
+  for (const k in KW) for (const w of KW[k]) pairs.push([w, k]);
+  pairs.sort((a, b) => b[0].length - a[0].length);
+  for (const [w, k] of pairs) if (hasWord(low, w)) {
+    const c = S.categories.find(x => x.name.toLowerCase() === k); if (c) return c;
+  }
+  return null;
+}
+function parseWhen(text, mode) {
+  let s = ' ' + text + ' ', d = null;
+  const t = today();
+  const take = (re, fn) => { if (d) return; const m = s.match(re); if (m) { const r = fn(m); if (r) { d = r; s = s.replace(m[0], ' '); } } };
+  const mkMD = (mo, day) => {
+    if (mo < 0 || day < 1 || day > 31) return null;
+    let x = new Date(t.getFullYear(), mo, day);
+    if (mode === 'past' && x > t) x = new Date(t.getFullYear() - 1, mo, day);
+    if (mode === 'future' && x < addDays(t, -60)) x = new Date(t.getFullYear() + 1, mo, day);
+    return x;
+  };
+  take(/\b(?:on\s+)?(\d{4})-(\d{2})-(\d{2})\b/, m => new Date(+m[1], m[2] - 1, +m[3]));
+  take(new RegExp('\\b(?:on\\s+)?' + MONTH_RE + '\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'i'), m => mkMD(MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()), +m[2]));
+  take(new RegExp('\\b(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MONTH_RE + '\\b', 'i'), m => mkMD(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), +m[1]));
+  take(/\bday after tomorrow\b/i, () => addDays(t, 2));
+  take(/\b(?:today|tonight|this morning|this afternoon|this evening)\b/i, () => t);
+  take(/\byesterday\b/i, () => addDays(t, -1));
+  take(/\b(?:tomorrow|tmrw|tmr)\b/i, () => addDays(t, 1));
+  take(/\b(?:(next|last|this|on)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b/i, m => {
+    const wd = WEEKDAYS.indexOf(m[2].slice(0, 3).toLowerCase()), w = (m[1] || '').toLowerCase();
+    if (mode === 'past') { const back = (t.getDay() - wd + 7) % 7; return addDays(t, -(w === 'last' ? (back || 7) : back)); }
+    const fwd = (wd - t.getDay() + 7) % 7; return addDays(t, w === 'next' ? (fwd || 7) : fwd);
+  });
+  return { date: d, text: s.replace(/\s+/g, ' ').trim() };
+}
+function parseTime(text) {
+  let s = ' ' + text + ' ', time = '';
+  let m = s.match(/\b(?:at\s+|@\s*)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)(?=\s|$|[,.!?])/i);
+  if (m) {
+    let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12;
+    if (h < 24) { time = pad(h) + ':' + (m[2] || '00'); s = s.replace(m[0], ' '); }
+  } else if ((m = s.match(/\b(?:at\s+|@\s*)(\d{1,2})(?::(\d{2}))?\b/i)) || (m = s.match(/\b(\d{1,2}):(\d{2})\b/))) {
+    let h = +m[1]; if (h >= 1 && h <= 6 && !m[2]) h += 12;
+    if (h < 24 && (+m[2] || 0) < 60) { time = pad(h) + ':' + (m[2] || '00'); s = s.replace(m[0], ' '); }
+  } else if ((m = s.match(/\b(?:at\s+)?noon\b/i))) { time = '12:00'; s = s.replace(m[0], ' '); }
+  return { time, text: s.replace(/\s+/g, ' ').trim() };
+}
+const AMT_RE = /(?:^|[\s(])(?:\$|cad\s?|usd\s?)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?(?:\$|dollars?|bucks|cad)?(?=$|[\s),.!?])/i;
+function parseAmount(text) {
+  const m = text.match(AMT_RE); if (!m) return null;
+  const raw = m[1];
+  const v = /^\d{1,3}(,\d{3})+/.test(raw) ? Number(raw.replace(/,/g, '')) : Number(raw.replace(',', '.'));
+  return isFinite(v) && v > 0 ? { value: Math.round(v * 100) / 100, match: m[0] } : null;
+}
+function parsePeriod(s) {
+  const t = today(), ws = weekStart(t);
+  if (/\byesterday\b/.test(s)) { const y = addDays(t, -1); return { from: ymd(y), to: ymd(y), label: 'yesterday' }; }
+  if (/\btoday\b/.test(s)) return { from: ymd(t), to: ymd(t), label: 'today' };
+  if (/\blast week\b/.test(s)) return { from: ymd(addDays(ws, -7)), to: ymd(addDays(ws, -1)), label: 'last week' };
+  if (/\bweek\b/.test(s)) return { from: ymd(ws), to: ymd(addDays(ws, 6)), label: 'this week', kind: 'week' };
+  if (/\blast month\b/.test(s)) { const m = new Date(t.getFullYear(), t.getMonth() - 1, 1); const [a, b] = monthRange(m); return { from: a, to: b, label: 'last month' }; }
+  if (/\byear\b/.test(s)) return { from: t.getFullYear() + '-01-01', to: t.getFullYear() + '-12-31', label: 'this year' };
+  const mm = s.match(new RegExp('\\b(?:in\\s+)' + MONTH_RE + '\\b', 'i')) || s.match(new RegExp('\\b(january|february|march|april|june|july|august|september|october|november|december)\\b', 'i'));
+  if (mm) {
+    const mo = MONTHS.indexOf(mm[1].slice(0, 3).toLowerCase());
+    let y = t.getFullYear(); if (mo > t.getMonth()) y--;
+    const [a, b] = monthRange(new Date(y, mo, 1));
+    return { from: a, to: b, label: new Date(y, mo, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
+  }
+  const [a, b] = monthRange(t); return { from: a, to: b, label: 'this month', kind: 'month' };
+}
+
+const chat = [];
+let lastAction = null;
+function botSay(html, chips) { chat.push({ who: 'bot', html, chips: chips || [] }); }
+const chip = (label, say) => ({ label, say });
+const DEFAULT_CHIPS = [chip('How much is left?'), chip("What's on today?"), chip('Summary'), chip('Can I afford 50?'), chip('Saving tips')];
+
+function viewAsk() {
+  if (!chat.length) botSay(`Hi! I'm your planner assistant. I work only on this device, with no internet and no AI service, so your data never leaves your phone.<br><br>Try typing things like:<ul><li><b>spent 12.50 on coffee</b></li><li><b>uber 18 yesterday</b></li><li><b>got paid 600</b></li><li><b>remind me to study MPLS tomorrow at 3pm</b></li><li><b>how much did I spend on eating out this week?</b></li></ul>`, DEFAULT_CHIPS);
+  const bubbles = chat.map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
+    c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
+  return `<div class="chatlog">${bubbles}</div>
+    <form id="askForm" class="askbar"><input type="text" name="q" placeholder="Type an expense, task or question" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
+}
+function askSend(q) {
+  q = String(q || '').trim(); if (!q) return;
+  chat.push({ who: 'me', text: q });
+  try { respond(q); } catch (e) { botSay("Sorry, I couldn't work that out. Try rephrasing it, or type <b>help</b>.", DEFAULT_CHIPS); }
+  if (chat.length > 120) chat.splice(1, chat.length - 120);
+  ui.tab = 'ask'; render();
+}
+
+function respond(raw) {
+  const s = raw.toLowerCase().replace(/[’‘]/g, "'").trim();
+  if (/^(help|\?|what can you do|commands|hi|hello|hey|yo)\b/.test(s)) return askHelp();
+  if (/^(undo|cancel that|delete (that|it|last)|remove (that|it|last))\b/.test(s)) return askUndo(true);
+  if (/^(mark\s.+\sdone|done\b|finished\b|completed?\b|i did\b|i finished\b)/.test(s)) return askComplete(s);
+  if (/^(remind me|add (a )?task|new task|add to (my )?(planner|list)|task\b|todo\b|to-do\b|to do\b|schedule\b|plan to\b|i need to\b|i have to\b|need to\b|i must\b)/.test(s)) return askAddTask(raw);
+  const isQ = /^(how|what|what's|whats|when|can|could|should|am|show|list|is|are|where|which|did|do|does|tell|give)\b/.test(s) || /\?$/.test(s) ||
+    /\b(summary|overview|report|budget|left|remaining|afford|tips?|advice|saving|agenda|breakdown)\b/.test(s);
+  if (isQ) return askQuery(s);
+  if (/\b(got paid|paycheck|pay ?cheque|salary|earned|income|received|refund|allowance)\b/.test(s)) return askAddMoney(raw, 'income');
+  if (parseAmount(s)) return askAddMoney(raw, 'expense');
+  botSay("I'm not sure what you mean. I can log expenses, add tasks and answer questions about your money and week. Type <b>help</b> for examples.", DEFAULT_CHIPS);
+}
+
+function askHelp() {
+  botSay(`Here's what I can do, all on this device:<ul>
+    <li><b>Log spending:</b> "spent 20 on lunch", "uber 15 yesterday", "rent 900 on dec 1"</li>
+    <li><b>Log income:</b> "got paid 650"</li>
+    <li><b>Add tasks:</b> "remind me to call mom friday at 6pm"</li>
+    <li><b>Finish tasks:</b> "done call mom"</li>
+    <li><b>Ask:</b> "how much is left?", "how much on eating out this month?", "can I afford 80?", "what's on tomorrow?", "where does my money go?", "summary", "saving tips"</li>
+    <li><b>Undo</b> the last thing I added</li></ul>`, DEFAULT_CHIPS);
+}
+function askUndo(fromText) {
+  if (!lastAction) { botSay('There\'s nothing to undo.'); if (!fromText) render(); return; }
+  if (lastAction.kind === 'tx') S.tx = S.tx.filter(x => x.id !== lastAction.id); else S.tasks = S.tasks.filter(x => x.id !== lastAction.id);
+  save(); botSay(`Undone: removed ${esc(lastAction.label)}.`); lastAction = null;
+  if (!fromText) render();
+}
+function cleanNote(text, amtMatch) {
+  let n = ' ' + text + ' ';
+  if (amtMatch) n = n.replace(amtMatch, ' ');
+  n = n.replace(/\b(i|i've|ive|just|spent|spend|paid|pay|bought|buy|got|get|for|on|at|the|a|an|some|my|of|dollars?|bucks|cad|expense|cost|costs|was|it|today|received|earned|income|from)\b/gi, ' ').replace(/[$]/g, ' ');
+  return cap(n.replace(/\s+/g, ' ').replace(/^[\s,.-]+|[\s,.-]+$/g, '').trim()).slice(0, 120);
+}
+function statusLine() {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const parts = [];
+  if (lim > 0) { const left = lim - spentBetween(mf, mt); parts.push(left >= 0 ? `${money(left)} left this month` : `${money(-left)} over this month`); }
+  if (wl > 0) { const ws = weekStart(t); const left = wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))); parts.push(left >= 0 ? `${money(left)} left this week` : `${money(-left)} over this week`); }
+  return parts.length ? `<br><span class="sub">${parts.join(' · ')}</span>` : '';
+}
+function askAddMoney(raw, type) {
+  const w = parseWhen(raw, 'past');
+  const amt = parseAmount(w.text);
+  if (!amt) { botSay(`How much was it? Try something like "<b>${type === 'income' ? 'got paid 500' : 'spent 12 on coffee'}</b>".`); return; }
+  const date = w.date || today();
+  if (date > today()) { botSay("That date is in the future. For future plans, add a task instead, e.g. \"remind me to pay rent on jan 1\"."); return; }
+  const before = computeAlerts().map(a => a.msg).join('|');
+  let cat = null, guessed = false;
+  if (type === 'expense') {
+    cat = findCategory(w.text);
+    if (!cat) { cat = S.categories.find(c => c.name.toLowerCase() === 'other') || S.categories[S.categories.length - 1]; guessed = true; }
+  }
+  const note = cleanNote(w.text, amt.match) || (type === 'income' ? 'Income' : cat.name);
+  const tx = { id: uid(), created: Date.now(), type, amount: amt.value, cat: cat ? cat.id : '', date: ymd(date), note };
+  S.tx.push(tx); save();
+  lastAction = { kind: 'tx', id: tx.id, label: `${money(tx.amount)} ${esc(note)}` };
+  const fresh = computeAlerts().filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
+  let html = type === 'income'
+    ? `Added income: <b>+${money(tx.amount)}</b> · ${esc(note)} (${dayName(date)}).`
+    : `Logged <b>${money(tx.amount)}</b> · ${esc(note)} under <b>${esc(cat.name)}</b> (${dayName(date)}).${guessed ? ' <span class="sub">I wasn\'t sure of the category, so tap Edit to change it.</span>' : ''}`;
+  html += statusLine();
+  if (fresh.length) html += `<div class="alert ${fresh[0].lvl}" style="margin-top:8px">${fresh[0].lvl === 'bad' ? '⚠️' : '⏳'} <div>${fresh[0].msg}</div></div>`;
+  botSay(html, [{ label: 'Undo', act: 'undo' }, { label: 'Edit', act: 'editTx', id: tx.id }, chip('How much is left?')]);
+}
+function askAddTask(raw) {
+  let text = raw.replace(/^\s*(remind me (to|that|about)?|add (a )?task( to)?|new task|add to (my )?(planner|list)|task:?|todo:?|to-do:?|to do:?|schedule|plan to|i need to|i have to|need to|i must)\s*/i, '');
+  const w = parseWhen(text, 'future'); const tm = parseTime(w.text);
+  text = tm.text.replace(/\s+(on|at|by|for)$/i, '').replace(/^(to|that)\s+/i, '').trim();
+  if (!text) { botSay('What should the task say? e.g. "remind me to buy groceries tomorrow".'); return; }
+  const date = w.date || today();
+  const task = { id: uid(), date: ymd(date), text: cap(text).slice(0, 200), time: tm.time, done: false, created: Date.now() };
+  S.tasks.push(task); save();
+  lastAction = { kind: 'task', id: task.id, label: `task "${esc(task.text)}"` };
+  botSay(`Added to your planner for <b>${dayName(date)}</b>${task.time ? ` at <b>${fmtTime(task.time)}</b>` : ''}: ${esc(task.text)}`, [{ label: 'Undo', act: 'undo' }, chip(date.getTime() === today().getTime() ? "What's on today?" : "What's on this week?")]);
+}
+function askComplete(s) {
+  const phrase = s.replace(/^(mark|done|finished|completed?|i did|i finished)\s*(with\s+)?/, '').replace(/\s+(as\s+)?done$/, '').trim();
+  const words = phrase.split(/\s+/).filter(x => x.length > 2);
+  const t = today(), from = ymd(addDays(t, -7)), to = ymd(addDays(t, 7));
+  let best = null, bestScore = 0;
+  for (const k of S.tasks) {
+    if (k.done || k.date < from || k.date > to) continue;
+    const low = k.text.toLowerCase(); let sc = words.filter(w => low.includes(w)).length;
+    if (sc && k.date === ymd(t)) sc += 0.5;
+    if (sc > bestScore) { best = k; bestScore = sc; }
+  }
+  if (!best) { botSay(`I couldn't find an open task matching "${esc(phrase)}" around this week.`, [chip("What's on today?")]); return; }
+  best.done = true; save();
+  botSay(`Nice! Marked done: <b>${esc(best.text)}</b> (${dayName(parse(best.date))}).`, [chip("What's on today?")]);
+}
+function catFromQuery(s) {
+  const c = findCategory(s.replace(/\b(today|week|month|year|left|budget)\b/g, ''));
+  return c;
+}
+function askQuery(s) {
+  const amt = parseAmount(s.replace(/\b(19|20)\d\d\b/g, ''));
+  if (/\b(afford|can i (buy|spend|get))\b/.test(s) && amt) return askAfford(amt.value);
+  if (/\b(tips?|advice|save|saving|cut back|reduce)\b/.test(s)) return askTips();
+  if (/\b(summary|overview|report|how am i doing|how'?s my|status|recap)\b/.test(s)) return askSummary();
+  if (/\b(tasks?|todo|to-do|to do|agenda|plans?|schedule|what'?s on|what is on|busy|do i have)\b/.test(s)) return askTasks(s);
+  if (/\b(left|remaining|budget|limit)\b/.test(s)) return askRemaining();
+  if (/\b(top|biggest|largest|most|breakdown|categor(y|ies)|where (does|did|do) (my )?money)\b/.test(s)) return askTop(s);
+  if (/\b(income|earn|earned|made|got paid)\b/.test(s)) {
+    const p = parsePeriod(s); const v = incomeBetween(p.from, p.to);
+    return botSay(`Income ${p.label}: <b>${money(v)}</b>. Spending in the same period: ${money(spentBetween(p.from, p.to))}.`);
+  }
+  if (/\b(spen[dt]|spending|cost|expenses?|pay|paid|bought)\b/.test(s)) return askSpent(s);
+  botSay("I'm not sure what you're asking. Try \"how much is left?\", \"what's on tomorrow?\" or type <b>help</b>.", DEFAULT_CHIPS);
+}
+function askRemaining() {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const spent = spentBetween(mf, mt), ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+  if (!lim && !wl) return botSay(`You've spent <b>${money(spent)}</b> this month and ${money(wSpent)} this week. You haven't set any limits yet, so set them in Settings and I can tell you what's left.`, [{ label: 'Open Settings', act: 'tab', tab: 'settings' }]);
+  const out = [];
+  if (lim) {
+    const left = lim - spent, dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1;
+    out.push(left >= 0 ? `<b>${money(left)}</b> left this month (${money(spent)} of ${money(lim)} spent), which is about <b>${money(left / dl)}/day</b> for the next ${dl} day${dl > 1 ? 's' : ''}.` : `You're <b>${money(-left)} over</b> your monthly limit of ${money(lim)}.`);
+  }
+  if (wl) { const left = wl - wSpent; out.push(left >= 0 ? `<b>${money(left)}</b> left this week (${money(wSpent)} of ${money(wl)}).` : `You're <b>${money(-left)} over</b> this week's limit of ${money(wl)}.`); }
+  botSay(out.join('<br>'), [chip('Can I afford 50?'), chip('Where does my money go?')]);
+}
+function askAfford(x) {
+  const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
+  const mLeft = lim ? lim - spentBetween(mf, mt) : null;
+  const ws = weekStart(t), wLeft = wl ? wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))) : null;
+  if (mLeft === null && wLeft === null) return botSay(`I can't tell without a budget. Set a monthly or weekly limit in Settings and ask again.`);
+  const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1;
+  if (mLeft !== null && x > mLeft) return botSay(`Probably not. ${money(x)} would put you <b>${money(x - mLeft)}</b> over your monthly limit${mLeft < 0 ? ' (you are already over)' : ` (you have ${money(mLeft)} left)`}.`);
+  if (wLeft !== null && x > wLeft) return botSay(`It fits your monthly budget, but it would take you <b>${money(x - wLeft)}</b> over this week's limit. Waiting until next week would keep you on track.`);
+  const parts = [];
+  if (mLeft !== null) parts.push(`${money(mLeft - x)} left this month (about ${money((mLeft - x) / dl)}/day)`);
+  if (wLeft !== null) parts.push(`${money(wLeft - x)} left this week`);
+  const tight = mLeft !== null && (mLeft - x) / dl < (lim / dim) * 0.5;
+  botSay(`${tight ? 'Yes, but it gets tight.' : 'Yes.'} After ${money(x)} you'd still have ${parts.join(' and ')}.`);
+}
+function askSpent(s) {
+  const p = parsePeriod(s), c = catFromQuery(s);
+  const list = S.tx.filter(x => x.type === 'expense' && x.date >= p.from && x.date <= p.to && (!c || x.cat === c.id));
+  const total = list.reduce((a, x) => a + x.amount, 0);
+  let html = `You spent <b>${money(total)}</b>${c ? ` on <b>${esc(c.name)}</b>` : ''} ${p.label} (${list.length} purchase${list.length === 1 ? '' : 's'}).`;
+  if (p.kind === 'month') {
+    const t = today(), pm = new Date(t.getFullYear(), t.getMonth() - 1, 1), [a] = monthRange(pm);
+    const sameDay = ymd(new Date(pm.getFullYear(), pm.getMonth(), Math.min(t.getDate(), new Date(pm.getFullYear(), pm.getMonth() + 1, 0).getDate())));
+    const prev = spentBetween(a, sameDay, c ? x => x.cat === c.id : null);
+    if (prev > 0) { const d = total - prev; html += `<br><span class="sub">That's ${money(Math.abs(d))} ${d >= 0 ? 'more' : 'less'} than at this point last month.</span>`; }
+  }
+  const top = [...list].sort((a, b) => b.amount - a.amount).slice(0, 3);
+  if (top.length > 1) html += `<ul>${top.map(x => `<li>${money(x.amount)}: ${esc(x.note || '')} <span class="sub">${fmtDay(parse(x.date), { month: 'short', day: 'numeric' })}</span></li>`).join('')}</ul>`;
+  botSay(html, [chip('Where does my money go?'), chip('How much is left?')]);
+}
+function askTop(s) {
+  const p = parsePeriod(s), total = spentBetween(p.from, p.to);
+  if (!total) return botSay(`No spending recorded ${p.label} yet.`);
+  const known = new Set(S.categories.map(c => c.id));
+  const rows = S.categories.map(c => ({ n: c.name, v: spentBetween(p.from, p.to, x => x.cat === c.id) }));
+  const unc = spentBetween(p.from, p.to, x => !known.has(x.cat)); if (unc) rows.push({ n: 'Uncategorized', v: unc });
+  const top = rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 4);
+  botSay(`Where your money went ${p.label} (${money(total)} total):<ul>${top.map(r => `<li><b>${esc(r.n)}</b>: ${money(r.v)} (${Math.round(r.v / total * 100)}%)</li>`).join('')}</ul>`, [chip('Saving tips')]);
+}
+function tasksBetween(a, b) { return S.tasks.filter(k => k.date >= a && k.date <= b).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : (x.time || '99') < (y.time || '99') ? -1 : 1); }
+function askTasks(s) {
+  const t = today();
+  let from, to, label;
+  if (/\b(this week|week)\b/.test(s)) { const ws = weekStart(t); from = ymd(ws); to = ymd(addDays(ws, 6)); label = 'this week'; }
+  else { const w = parseWhen(s, 'future'); const d = w.date || t; from = to = ymd(d); label = dayName(d); }
+  const list = tasksBetween(from, to);
+  if (!list.length) return botSay(`Nothing planned for ${label}. Want to add something? Try "remind me to … ${label === 'today' ? 'at 5pm' : label}".`);
+  const done = list.filter(k => k.done).length;
+  const li = k => `<li>${k.done ? '✅' : '⬜️'} ${from !== to ? `<span class="sub">${fmtDay(parse(k.date), { weekday: 'short' })}</span> ` : ''}${k.time ? `<b>${fmtTime(k.time)}</b> ` : ''}${esc(k.text)}</li>`;
+  botSay(`${cap(label)}: ${done} of ${list.length} done.<ul style="list-style:none;padding-left:0">${list.map(li).join('')}</ul>`, [{ label: 'Open planner', act: 'tab', tab: 'planner' }]);
+}
+function askSummary() {
+  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt), inc = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  const ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+  const rows = S.categories.map(c => ({ n: c.name, v: spentBetween(mf, mt, x => x.cat === c.id) })).sort((a, b) => b.v - a.v);
+  const todayT = tasksBetween(ymd(t), ymd(t)), weekT = tasksBetween(ymd(ws), ymd(addDays(ws, 6)));
+  const al = computeAlerts();
+  let html = `<b>${t.toLocaleDateString(undefined, { month: 'long' })} so far</b><ul>
+    <li>Spent ${money(spent)}${lim ? ` of ${money(lim)} (${Math.round(spent / lim * 100)}%)` : ''}</li>
+    ${inc ? `<li>Income ${money(inc)} · net ${money(inc - spent)}</li>` : ''}
+    ${rows[0] && rows[0].v ? `<li>Biggest category: ${esc(rows[0].n)} (${money(rows[0].v)})</li>` : ''}
+    <li>This week: ${money(wSpent)}${S.settings.weeklyLimit ? ` of ${money(S.settings.weeklyLimit)}` : ''}</li>
+    <li>Tasks: ${todayT.filter(k => k.done).length}/${todayT.length} done today, ${weekT.filter(k => k.done).length}/${weekT.length} this week</li></ul>`;
+  if (al.length) html += al.slice(0, 2).map(a => `<div class="alert ${a.lvl}" style="margin-top:6px">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('');
+  else if (lim) html += `<span class="sub">You're on track. 👍</span>`;
+  botSay(html, [chip('Saving tips'), chip("What's on today?")]);
+}
+function askTips() {
+  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt);
+  const list = S.tx.filter(x => x.type === 'expense' && x.date >= mf && x.date <= mt);
+  if (list.length < 3) return botSay('Log a few more expenses this month and I can give you tips based on your own spending.');
+  const tips = [];
+  const rows = S.categories.map(c => ({ c, v: spentBetween(mf, mt, x => x.cat === c.id), n: list.filter(x => x.cat === c.id).length })).sort((a, b) => b.v - a.v);
+  const fixed = /rent|bill/i;
+  const flex = rows.filter(r => r.v > 0 && !fixed.test(r.c.name));
+  if (flex[0] && spent > 0) tips.push(`<b>${esc(flex[0].c.name)}</b> is your biggest flexible cost at ${money(flex[0].v)} (${Math.round(flex[0].v / spent * 100)}% of spending). Cutting it by 20% would save about <b>${money(flex[0].v * 0.2)}</b> a month.`);
+  const small = list.filter(x => x.amount < 10);
+  if (small.length >= 5) tips.push(`You made ${small.length} small purchases under ${money(10)} this month, adding up to <b>${money(small.reduce((a, x) => a + x.amount, 0))}</b>. Small buys add up fast.`);
+  const eat = rows.find(r => /eat|restaurant|takeout/i.test(r.c.name));
+  if (eat && eat.n >= 4) tips.push(`You've eaten out ${eat.n} times (avg ${money(eat.v / eat.n)}). Swapping two of those a week for home meals could save roughly <b>${money(eat.v / eat.n * 8)}</b> a month.`);
+  const lim = S.settings.monthlyLimit;
+  if (lim) {
+    const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1, left = lim - spent;
+    if (left > 0) tips.push(`To finish the month on budget, aim to keep each day under <b>${money(left / dl)}</b>.`);
+    else tips.push(`You're over budget this month. Try a no-spend day or two, and maybe set category limits in Settings so you get warned earlier.`);
+  } else tips.push('Set a monthly limit in Settings so I can warn you before you overspend.');
+  const ws = weekStart(t), wk = [0, 1, 2, 3, 4, 5, 6].map(i => spentBetween(ymd(addDays(ws, i - 7)), ymd(addDays(ws, i - 7))));
+  const wkend = wk[5] + wk[6], wkday = wk.slice(0, 5).reduce((a, b) => a + b, 0);
+  if (wkend > wkday && wkend > 0) tips.push(`Last week, you spent more over the weekend (${money(wkend)}) than on all the weekdays together (${money(wkday)}). Planning weekend plans ahead can help.`);
+  botSay(`Some ideas based on your spending:<ul>${tips.slice(0, 4).map(x => `<li>${x}</li>`).join('')}</ul>`);
+}
+
+/* Offline install (iPhone/Android): caches the app's own files only. Never touches your data. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+render();
+</script>
+</body>
+</html>
