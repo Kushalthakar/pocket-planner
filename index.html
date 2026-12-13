@@ -178,6 +178,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 'use strict';
 /* ---------- storage (this browser only, no network) ---------- */
 const KEY = 'pocketplanner.v1';
+const APP_VERSION = '6';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -188,7 +189,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 function defaults() {
   return {
     v: 1,
-    settings: { currency: '$', monthlyLimit: 0, weeklyLimit: 0 },
+    settings: { currency: '$', monthlyLimit: 0, weeklyLimit: 0, saveChat: true },
     categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
     tx: [], tasks: [], weekNotes: {}, tabs: [], sections: []
   };
@@ -200,7 +201,7 @@ function normalize(d) {
   const s = d.settings || {};
   const out = {
     v: 1,
-    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit) },
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), saveChat: s.saveChat !== false },
     categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
       id: String(c.id || uid()), name: c.name.slice(0, 40), limit: num(c.limit), color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : PALETTE[i % PALETTE.length]
     })) : base.categories,
@@ -525,6 +526,12 @@ function viewSettings() {
     <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <p class="sub">Clearing your browser's site data will erase the app's data, so export a backup now and then.</p>
   </div>
+  <div class="card"><h2>Assistant chat</h2>
+    <label class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px"><span>Save chat history on this device<br><span class="sub">Off: the chat is forgotten when the app closes.</span></span>
+      <input type="checkbox" data-act="saveChat" ${S.settings.saveChat ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
+    <button class="btn" data-act="clearChat">Clear chat history</button></div>
+  <div class="card"><h2>Updates</h2><p class="sub" style="margin-top:0">Pocket Planner version <b>${APP_VERSION}</b>. Updates only download when you tap the button below. Checking connects to the site the app was installed from and sends none of your data.</p>
+    <button class="btn" data-act="checkUpdate">Check for updates</button></div>
   <div class="card"><h2>Reset</h2><p class="sub" style="margin-top:0">Delete all expenses, tasks, notes and settings from this device.</p>
     <button class="btn danger" data-act="erase">Erase all data</button></div>
   </div>`;
@@ -912,6 +919,8 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
     case 'addTx': openTx(); break;
     case 'say': askSend(el.dataset.say); break;
+    case 'clearChat': clearChat(); toast('Chat history cleared'); break;
+    case 'checkUpdate': checkForUpdate(); break;
     case 'newSection': openSectionForm(el.dataset.where); break;
     case 'secDel': { const sc = secById(el.dataset.sec); if (sc && confirm(`Delete the "${sc.name}" section and everything in it?`)) { S.sections = S.sections.filter(x => x !== sc); save(); render(); toast('Section deleted'); } break; }
     case 'secRename': { const sc = secById(el.dataset.sec); if (!sc) break; const n = prompt('Rename section', sc.name); if (n && n.trim()) { sc.name = n.trim().slice(0, 40); save(); render(); } break; }
@@ -951,6 +960,7 @@ document.addEventListener('change', e => {
   if (el.dataset.act === 'toggle') {
     const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = el.checked; save(); render(); }
   } else if (el.dataset.act === 'histCat') { ui.histCat = el.value; render(); }
+  else if (el.dataset.act === 'saveChat') { S.settings.saveChat = el.checked; save(); saveUI(); toast(el.checked ? 'Chat history will be saved on this device' : 'Chat history will not be saved'); }
   else if (el.dataset.act === 'secToggle') { const sc = secById(el.dataset.sec), it = sc && sc.items.find(i => i.id === el.dataset.id); if (it) { it.done = el.checked; save(); render(); } }
   else if (el.dataset.tabname) { const t = S.tabs.find(x => x.id === el.dataset.tabname); if (t && el.value.trim()) { t.name = el.value.trim().slice(0, 24); save(); renderTabs(); toast('Saved'); } }
   else if (el.dataset.secmove) { const sc = secById(el.dataset.secmove); if (sc) { sc.tab = el.value; save(); toast('Moved'); } }
@@ -1161,7 +1171,7 @@ function viewAsk() {
   if (!chat.length) botSay(`Hi! I'm your planner assistant. I work only on this device, with no internet and no AI service, so your data never leaves your phone.<br><br>Try typing things like:<ul><li><b>spent 12.50 on coffee</b></li><li><b>uber 18 yesterday</b></li><li><b>got paid 600</b></li><li><b>remind me to study MPLS tomorrow at 3pm</b></li><li><b>how much did I spend on eating out this week?</b></li><li><b>set monthly limit to 1500</b></li><li><b>move call mom to friday</b></li></ul>I can change anything in the app for you, and even add your own tabs and sections (lists, trackers, savings goals, notes). Every change can be undone. Type <b>help</b> to see everything.`, DEFAULT_CHIPS);
   const bubbles = chat.map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
     c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
-  return `<div class="chatlog">${bubbles}</div>
+  return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div><div class="chatlog">${bubbles}</div>
     <form id="askForm" class="askbar"><input type="text" name="q" placeholder="Type an expense, task or question" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
 }
 function askSend(q) {
@@ -1171,6 +1181,7 @@ function askSend(q) {
   try { respond(q); } catch (e) { botSay("Sorry, I couldn't work that out. Try rephrasing it, or type <b>help</b>.", DEFAULT_CHIPS); }
   if (chat.length > 120) chat.splice(1, chat.length - 120);
   ui.tab = navTo || 'ask'; navTo = null; render();
+  saveUI();
 }
 
 function respond(raw) {
@@ -1180,6 +1191,7 @@ function respond(raw) {
     .replace(/[\s,]*(please|pls|plz|thanks|thank you)[.!]*$/i, '').trim();
   const s = raw.toLowerCase();
   if (!s) return askHelp();
+  if (/^(clear|delete|erase|reset|wipe)\s+(the\s+|my\s+|this\s+)?(chat|conversation|chat history|messages)\b/.test(s)) { clearChat(); return; }
   if (/^(help|\?|what can you do|commands|hi|hello|hey|yo)\b/.test(s)) return askHelp();
   if (/^(undo|cancel that|delete (that|it|last)|remove (that|it|last))\b/.test(s)) return askUndo(true);
   if (structureCommand(raw, s)) return;
@@ -1206,7 +1218,7 @@ function askHelp() {
     <li><b>Tidy the week:</b> "move unfinished tasks to today", "carry over unfinished tasks to next week", "clear done tasks"</li>
     <li><b>Fix expenses:</b> "change coffee to 15", "move coffee to groceries", "the lunch was actually 18", "delete the last expense", "delete uber expense"</li>
     <li><b>Limits & setup:</b> "set monthly limit to 1500", "weekly budget 200", "set eating out limit to 150", "remove weekly limit", "add category pets", "rename category school to university", "set currency to €"</li>
-    <li><b>Other:</b> "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
+    <li><b>Other:</b> "clear chat", "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
     <li><b>Build your own:</b> "add a tab called Gym", "add a shopping list to the money tab", "add a savings goal for a laptop 1200", "add a tracker called study hours to the planner tab", "add a notes section called ideas to the gym tab"</li>
     <li><b>Use them:</b> "add milk, eggs and bread to shopping list", "check off milk", "remove eggs from shopping list", "save 50 to laptop", "take out 20 from laptop", "log 2 hours to study hours", "what's in my shopping list?", "how close am I to the laptop goal?"</li>
     <li><b>Change them:</b> "rename shopping list to groceries list", "set laptop target to 1500", "move shopping list to the planner tab", "clear checked items from shopping list", "delete shopping list", "rename tab gym to fitness", "delete gym tab", "what tabs do I have?"</li>
@@ -1766,10 +1778,16 @@ function restoreDrafts() {
     });
   }
 }
+function clearChat() {
+  chat.length = 0; lastAction = null; pendingPick = null;
+  for (const d in drafts) if (d.startsWith('askForm|')) delete drafts[d];
+  saveUI(); if (ui.tab === 'ask') render();
+}
 function saveUI() {
+  if (!S.settings.saveChat) for (const d in drafts) if (d.startsWith('askForm|')) delete drafts[d];
   try {
     localStorage.setItem(UI_KEY, JSON.stringify({ tab: ui.tab, month: ymd(ui.month), week: ymd(ui.week), histCat: ui.histCat, drafts, modal: currentModal,
-      scroll: window.scrollY, day: ymd(today()), chat: chat.slice(-60).map(m => ({ who: m.who, text: m.text, html: m.html, chips: (m.chips || []).filter(c => !c.act || c.act === 'tab' || c.act === 'editTx') })) }));
+      scroll: window.scrollY, day: ymd(today()), chat: !S.settings.saveChat ? [] : chat.slice(-60).map(m => ({ who: m.who, text: m.text, html: m.html, chips: (m.chips || []).filter(c => !c.act || c.act === 'tab' || c.act === 'editTx') })) }));
   } catch (e) {}
 }
 function saveUISoon() { clearTimeout(uiTimer); uiTimer = setTimeout(saveUI, 250); }
@@ -1792,7 +1810,32 @@ function loadUI() {
 loadUI();
 
 /* Offline install (iPhone/Android): caches the app's own files only. Never touches your data. */
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+// Updates are manual: a new version is only downloaded after you tap "Check for updates" in Settings.
+// When it's installed, the app saves everything and restarts (your place and drafts are kept).
+async function checkForUpdate() {
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return toast('Updates work in the installed app.');
+  if (!navigator.onLine) return toast("You're offline. Connect to the internet and try again.");
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return toast('Update not available right now.');
+    const flags = await caches.open('pp-flags'); await flags.put('./__allow_update', new Response('1'));   // lets the new version install, once
+    toast('Checking for updates…', 4000);
+    await reg.update();
+    const w = reg.installing || reg.waiting;
+    if (!w) { await caches.delete('pp-flags'); return toast("You're on the latest version."); }
+    toast('Downloading the update…', 8000);
+    w.addEventListener('statechange', () => { if (w.state === 'redundant') { caches.delete('pp-flags'); toast("The update couldn't be installed. Try again later."); } });
+  } catch (e) { caches.delete('pp-flags').catch(() => {}); toast("Couldn't check for updates. Try again later."); }
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; flush(); location.reload(); });
+}
+try {
+  const seen = localStorage.getItem(KEY + '.version');
+  if (seen && seen !== APP_VERSION) setTimeout(() => toast(`Pocket Planner updated to version ${APP_VERSION}`, 3000), 400);
+  localStorage.setItem(KEY + '.version', APP_VERSION);
+} catch (e) {}
 
 render();
 if (currentModal && currentModal.kind === 'tx' && (!currentModal.id || S.tx.some(x => x.id === currentModal.id))) openTx(currentModal.id || undefined);
