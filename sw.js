@@ -1,7 +1,7 @@
 // Pocket Planner service worker.
 // Its only job is to keep a copy of the app's own files so the app opens offline.
 // It never reads, stores or sends your expenses, tasks or notes, and it fetches nothing from other websites.
-const CACHE = 'pocket-planner-v3';
+const CACHE = 'pocket-planner-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
