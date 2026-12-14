@@ -143,6 +143,15 @@ label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;f
 .split>*{flex:1;min-width:120px}
 .muted{color:var(--muted)}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.trend{display:flex;align-items:flex-end;gap:8px;height:130px}
+.trend>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.trend .pair{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.trend .pair span{width:40%;max-width:16px;border-radius:4px 4px 1px 1px;min-height:2px}
+.trend small{font-size:11px;color:var(--muted)}.trend small.on{color:var(--ink);font-weight:700}
 /* assistant */
 .chatlog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
 .msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;word-wrap:break-word}
@@ -178,18 +187,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 'use strict';
 /* ---------- storage (this browser only, no network) ---------- */
 const KEY = 'pocketplanner.v1';
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SEC_TYPES = { checklist: 'Checklist', list: 'List', note: 'Notes', tracker: 'Tracker', savings: 'Savings goal' };
-const BUILTIN_TABS = { money: 'Money', planner: 'Planner', history: 'History' };
+const BUILTIN_TABS = { money: 'Money', planner: 'Planner', history: 'History', summary: 'Summary' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function defaults() {
   return {
     v: 1,
-    settings: { currency: '$', monthlyLimit: 0, weeklyLimit: 0, saveChat: true },
+    settings: { currency: '$', monthlyIncome: 0, monthlyLimit: 0, weeklyLimit: 0, saveChat: true },
     categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
     tx: [], tasks: [], weekNotes: {}, tabs: [], sections: []
   };
@@ -201,7 +210,7 @@ function normalize(d) {
   const s = d.settings || {};
   const out = {
     v: 1,
-    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), saveChat: s.saveChat !== false },
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyIncome: num(s.monthlyIncome), monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), saveChat: s.saveChat !== false },
     categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
       id: String(c.id || uid()), name: c.name.slice(0, 40), limit: num(c.limit), color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : PALETTE[i % PALETTE.length]
     })) : base.categories,
@@ -222,7 +231,7 @@ function normalize(d) {
 function normalizeStructure(d, out) {
   const n = new Date(), d0 = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
   out.tabs = Array.isArray(d.tabs) ? d.tabs.filter(t => t && typeof t.name === 'string').slice(0, 6).map(t => ({ id: String(t.id || 't_' + uid()), name: t.name.slice(0, 24) })) : [];
-  const valid = new Set(['money', 'planner', 'history', ...out.tabs.map(t => t.id)]);
+  const valid = new Set(['money', 'planner', 'history', 'summary', ...out.tabs.map(t => t.id)]);
   out.sections = Array.isArray(d.sections) ? d.sections.filter(x => x && typeof x.name === 'string' && SEC_TYPES[x.type]).slice(0, 60).map(x => ({
     id: String(x.id || uid()), name: x.name.slice(0, 40), type: x.type, tab: valid.has(x.tab) ? x.tab : 'money', target: num(x.target),
     unit: String(x.unit || '').slice(0, 12), text: String(x.text || '').slice(0, 5000), created: Number(x.created) || 0,
@@ -263,6 +272,19 @@ function spentBetween(from, to, pred) {
   let s = 0;
   for (const t of S.tx) if (t.type === 'expense' && t.date >= from && t.date <= to && (!pred || pred(t))) s += t.amount;
   return Math.round(s * 100) / 100;
+}
+function firstDataMonth() {
+  let first = monthKey(today());
+  for (const t of S.tx) if (t.date.slice(0, 7) < first) first = t.date.slice(0, 7);
+  return first;
+}
+function baseIncome(d) { return S.settings.monthlyIncome > 0 && monthKey(d) >= firstDataMonth() ? S.settings.monthlyIncome : 0; }
+function monthIncome(d) { const [a, b] = monthRange(d); return Math.round((baseIncome(d) + incomeBetween(a, b)) * 100) / 100; }
+function balanceAllMonths() {
+  const t = today(); let d = parse(firstDataMonth() + '-01'), total = 0;
+  while (monthKey(d) <= monthKey(t)) { const [a, b] = monthRange(d); total += monthIncome(d) - spentBetween(a, b); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+  for (const x of S.tx) if (x.date.slice(0, 7) > monthKey(t)) total += x.type === 'income' ? x.amount : -x.amount;
+  return Math.round(total * 100) / 100;
 }
 function incomeBetween(from, to) {
   let s = 0; for (const t of S.tx) if (t.type === 'income' && t.date >= from && t.date <= to) s += t.amount; return s;
@@ -307,15 +329,16 @@ const ICONS = {
   money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>',
   history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   planner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
+  summary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
   custom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
 };
-const TABS = [['money', 'Money'], ['history', 'History'], ['ask', 'Assistant'], ['planner', 'Planner'], ['settings', 'Settings']];
+const TABS = [['money', 'Money'], ['history', 'History'], ['summary', 'Summary'], ['ask', 'Assistant'], ['planner', 'Planner'], ['settings', 'Settings']];
 
 function renderTabs() {
   const hasBad = computeAlerts().some(a => a.lvl === 'bad');
-  const list = [...TABS.slice(0, 4), ...S.tabs.map(t => [t.id, esc(t.name)]), TABS[4]];
+  const list = [...TABS.slice(0, 5), ...S.tabs.map(t => [t.id, esc(t.name)]), TABS[5]];
   document.getElementById('tabs').innerHTML = list.map(([k, l]) =>
     `<button data-act="tab" data-tab="${esc(k)}" class="${ui.tab === k ? 'on' : ''}" aria-label="${l}">${ICONS[k] || ICONS.custom}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
 }
@@ -349,8 +372,8 @@ function renderView() {
   renderTabs(); renderBanner();
   const v = document.getElementById('view');
   v.className = ui.tab === 'planner' ? 'wide' : '';
-  if (!['money', 'history', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
-  v.innerHTML = ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
+  if (!['money', 'history', 'summary', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
+  v.innerHTML = ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'summary' ? viewSummary() + viewSections('summary') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
     : ui.tab === 'ask' ? viewAsk() : ui.tab === 'settings' ? viewSettings() : viewCustom(ui.tab);
   if (ui.tab === 'ask') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
   const fab = (ui.tab === 'money' || ui.tab === 'history') ? '<button class="fab" data-act="addTx" aria-label="Add expense">+</button>' : '';
@@ -378,7 +401,7 @@ const sortTx = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created
 function viewMoney() {
   const t = today(), [mf, mt] = monthRange(ui.month);
   const isCur = monthKey(ui.month) === monthKey(t);
-  const spent = spentBetween(mf, mt), income = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  const spent = spentBetween(mf, mt), income = monthIncome(ui.month), lim = S.settings.monthlyLimit;
   let h = monthNav();
 
   if (isCur) {
@@ -386,8 +409,29 @@ function viewMoney() {
     if (al.length) h += `<div class="grid" style="margin-bottom:12px">${al.map(a => `<div class="alert ${a.lvl}">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('')}</div>`;
   }
 
+  // money left (income minus expenses) and income
+  const left = income - spent, allLeft = balanceAllMonths();
+  let ml = `<div class="card"><h2>Money left ${isCur ? 'this month' : ''}</h2>`;
+  if (income > 0) {
+    ml += `<div class="big" style="color:${left < 0 ? 'var(--bad)' : 'var(--good)'}">${money(left)}</div>
+      <div class="sub">${left < 0 ? "you've spent more than you earned" : 'left from your income'}</div>${bar(spent / income)}
+      <div class="row between sub"><span>Income ${money(income)}</span><span>− Spent ${money(spent)}</span></div>`;
+    if (!S.settings.monthlyIncome) ml += `<div class="sub" style="margin-top:6px">Only extra income is counted. <button class="linkbtn" data-act="tab" data-tab="settings">Set your monthly income</button></div>`;
+    if (isCur && left > 0) { const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1; ml += `<hr><div class="row between"><span class="sub">Spread over the ${dl} day${dl > 1 ? 's' : ''} left</span><b>${money(left / dl)}/day</b></div>`; }
+  } else {
+    ml += `<div class="big">${money(-spent)}</div><div class="sub">Set your monthly income in Settings, and every expense will be taken off it automatically.</div>
+      <div style="margin-top:10px"><button class="btn small primary" data-act="tab" data-tab="settings">Set monthly income</button></div>`;
+  }
+  ml += `<hr><div class="row between sub"><span>Balance across all months</span><b style="color:${allLeft < 0 ? 'var(--bad)' : 'inherit'}">${money(allLeft)}</b></div></div>`;
+  const incList = S.tx.filter(x => x.type === 'income' && x.date >= mf && x.date <= mt).sort(sortTx), base = baseIncome(ui.month);
+  let inc = `<div class="card"><h2>Income</h2>
+    <div class="big">${money(income)}</div><div class="sub">${isCur ? 'this month' : 'for this month'}</div>
+    <div class="row between sub" style="margin-top:10px"><span>Monthly income (from Settings)</span><span>${S.settings.monthlyIncome ? money(base) : 'not set'}</span></div>
+    ${incList.length ? `<div class="row between sub"><span>Extra income this month</span><span>${money(incomeBetween(mf, mt))}</span></div><div style="margin-top:4px">${incList.map(txRow).join('')}</div>` : ''}
+    <hr><div class="row between"><button class="linkbtn" data-act="tab" data-tab="settings">Edit monthly income</button><button class="linkbtn" data-act="addIncome">+ Extra income</button></div></div>`;
+
   // monthly card
-  let m = `<div class="card"><h2>${isCur ? 'This month' : 'Month total'}</h2>`;
+  let m = `<div class="card"><h2>${lim > 0 ? 'Spending limit' : (isCur ? 'Spent this month' : 'Spent')}</h2>`;
   if (lim > 0) {
     const left = lim - spent, p = spent / lim;
     m += `<div class="big" style="color:${left < 0 ? 'var(--bad)' : 'inherit'}">${money(Math.abs(left))}</div>
@@ -401,7 +445,6 @@ function viewMoney() {
     m += `<div class="big">${money(spent)}</div><div class="sub">spent</div>
       <hr><div class="sub">No monthly limit set. <button class="linkbtn" data-act="tab" data-tab="settings">Set a limit</button> to see what's left and get warnings.</div>`;
   }
-  if (income > 0) m += `<hr><div class="row between sub"><span>Income ${money(income)}</span><span>Net <b style="color:${income - spent >= 0 ? 'var(--good)' : 'var(--bad)'}">${money(income - spent)}</b></span></div>`;
   m += `</div>`;
 
   // weekly card
@@ -439,7 +482,93 @@ function viewMoney() {
   rec += recent.length ? recent.map(txRow).join('') : `<div class="empty">Tap <b>+</b> to add your first expense.</div>`;
   rec += `</div>`;
 
-  return h + `<div class="grid two">${m}${w || cat}${w ? cat : ''}${rec}</div>`;
+  return h + `<div class="grid two">${ml}${inc}${m}${w || cat}${w ? cat : ''}${rec}</div>`;
+}
+
+/* ---------- Summary tab: monthly report ---------- */
+function viewSummary() {
+  const t = today(), m = ui.month, [mf, mt] = monthRange(m), isCur = monthKey(m) === monthKey(t);
+  const pm = new Date(m.getFullYear(), m.getMonth() - 1, 1), [pf, pt] = monthRange(pm);
+  const exp = S.tx.filter(x => x.type === 'expense' && x.date >= mf && x.date <= mt);
+  const spent = spentBetween(mf, mt), income = monthIncome(m), prevSpent = spentBetween(pf, pt), prevIncome = monthIncome(pm);
+  const left = income - spent, lim = S.settings.monthlyLimit;
+  const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  const counted = isCur ? t.getDate() : (m > t ? 0 : dim);
+  const pmName = pm.toLocaleDateString(undefined, { month: 'long' });
+  const change = (cur, prev, upIsBad) => {
+    if (!prev) return '<span class="sub">no data last month</span>';
+    const d = cur - prev, pc = Math.round(d / prev * 100), bad = upIsBad ? d > 0 : d < 0;
+    if (Math.abs(d) < 0.005) return '<span class="sub">same as last month</span>';
+    return `<span style="color:${bad ? 'var(--bad)' : 'var(--good)'};font-weight:600">${d > 0 ? '▲' : '▼'} ${Math.abs(pc)}%</span> <span class="sub">(${d > 0 ? '+' : '−'}${money(Math.abs(d))} vs ${esc(pmName)})</span>`;
+  };
+  let h = monthNav();
+
+  // overview
+  h += `<div class="grid two"><div class="card"><h2>Overview</h2>
+    <div class="stats">
+      <div class="stat"><span>Income</span><b style="color:var(--good)">${money(income)}</b></div>
+      <div class="stat"><span>Expenses</span><b>${money(spent)}</b></div>
+      <div class="stat"><span>${left < 0 ? 'Overspent' : 'Left over'}</span><b style="color:${left < 0 ? 'var(--bad)' : 'inherit'}">${money(Math.abs(left))}</b></div>
+      <div class="stat"><span>Kept of income</span><b>${income > 0 ? Math.round(left / income * 100) + '%' : '–'}</b></div>
+    </div>
+    <div style="margin-top:12px" class="row between"><span class="sub">Expenses</span>${change(spent, prevSpent, true)}</div>
+    <div class="row between" style="margin-top:4px"><span class="sub">Income</span>${change(income, prevIncome, false)}</div>
+    ${lim > 0 ? `<hr><div class="row between sub"><span>Spending limit</span><span>${money(spent)} of ${money(lim)} (${Math.round(spent / lim * 100)}%)</span></div>${bar(spent / lim, true)}` : ''}
+  </div>`;
+
+  // pattern
+  const byDay = {}; for (const x of exp) byDay[x.date] = (byDay[x.date] || 0) + x.amount;
+  const bigDay = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+  const bigTx = [...exp].sort((a, b) => b.amount - a.amount)[0];
+  let noSpend = 0; for (let d = 1; d <= counted; d++) if (!byDay[ymd(new Date(m.getFullYear(), m.getMonth(), d))]) noSpend++;
+  h += `<div class="card"><h2>Spending pattern</h2>
+    <div class="stats">
+      <div class="stat"><span>Daily average</span><b>${counted ? money(spent / counted) : '–'}</b></div>
+      <div class="stat"><span>Purchases</span><b>${exp.length}</b></div>
+      <div class="stat"><span>Average purchase</span><b>${exp.length ? money(spent / exp.length) : '–'}</b></div>
+      <div class="stat"><span>No-spend days</span><b>${counted ? `${noSpend} / ${counted}` : '–'}</b></div>
+    </div>
+    ${bigDay ? `<div class="row between" style="margin-top:12px"><span class="sub">Biggest day</span><span>${fmtDay(parse(bigDay[0]), { weekday: 'short', month: 'short', day: 'numeric' })} · <b>${money(bigDay[1])}</b></span></div>` : ''}
+    ${bigTx ? `<div class="row between" style="margin-top:4px"><span class="sub">Biggest purchase</span><span>${esc(bigTx.note || (catById(bigTx.cat) || { name: '' }).name)} · <b>${money(bigTx.amount)}</b></span></div>` : ''}
+    ${isCur && counted ? (() => { const fixedIds = new Set(S.categories.filter(c => /rent|bill/i.test(c.name)).map(c => c.id)); const fixed = spentBetween(mf, mt, x => fixedIds.has(x.cat));
+      return `<div class="row between" style="margin-top:4px"><span class="sub">At this pace, month total</span><b>${money(fixed + (spent - fixed) / counted * dim)}</b></div>`; })() : ''}
+  </div>`;
+
+  // categories
+  const known = new Set(S.categories.map(c => c.id));
+  const rows = S.categories.map(c => ({ c, v: spentBetween(mf, mt, x => x.cat === c.id), p: spentBetween(pf, pt, x => x.cat === c.id) }));
+  const unc = spentBetween(mf, mt, x => !known.has(x.cat)); if (unc) rows.push({ c: { name: 'Uncategorized', color: '#888', limit: 0 }, v: unc, p: spentBetween(pf, pt, x => !known.has(x.cat)) });
+  const shown = rows.filter(r => r.v > 0 || r.p > 0).sort((a, b) => b.v - a.v);
+  h += `<div class="card"><h2>Expenses by category</h2>${shown.length ? shown.map(r => {
+    const d = r.v - r.p;
+    return `<div class="cat"><div class="row between"><span class="row" style="gap:8px"><span class="sw" style="background:${r.c.color}"></span>${esc(r.c.name)}</span>
+      <span><b class="amt">${money(r.v)}</b> <span class="sub">${spent ? Math.round(r.v / spent * 100) : 0}%</span></span></div>
+      <div class="bar thin"><i style="width:${spent ? (r.v / spent * 100).toFixed(1) : 0}%;background:${r.c.color}"></i></div>
+      <div class="row between sub"><span>${r.c.limit ? `Limit ${money(r.c.limit)}${r.v > r.c.limit ? ' · <b style="color:var(--bad)">over</b>' : ''}` : ''}</span>
+      <span>${r.p ? `${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${d ? money(Math.abs(d)) : 'same'} vs ${esc(pmName)}` : `new this month`}</span></div></div>`;
+  }).join('') : '<div class="empty">No expenses this month.</div>'}</div>`;
+
+  // weeks of the month
+  const weeks = []; let ws = weekStart(new Date(m.getFullYear(), m.getMonth(), 1));
+  while (ymd(ws) <= mt) { const a = ymd(ws) < mf ? mf : ymd(ws), b = ymd(addDays(ws, 6)) > mt ? mt : ymd(addDays(ws, 6)); weeks.push({ a, b, v: spentBetween(a, b) }); ws = addDays(ws, 7); }
+  const wmax = Math.max(1, ...weeks.map(w => w.v));
+  h += `<div class="card"><h2>Week by week</h2>${weeks.map(w => `<div class="cat"><div class="row between"><span class="sub">${fmtDay(parse(w.a), { month: 'short', day: 'numeric' })} – ${fmtDay(parse(w.b), { day: 'numeric' })}</span><b class="amt">${money(w.v)}</b></div>
+    <div class="bar thin"><i style="width:${(w.v / wmax * 100).toFixed(1)}%;background:var(--accent)"></i></div></div>`).join('')}</div>`;
+
+  // 6-month trend
+  const months = [...Array(6)].map((_, i) => { const d = new Date(m.getFullYear(), m.getMonth() - 5 + i, 1), [a, b] = monthRange(d); return { d, e: spentBetween(a, b), i: monthIncome(d) }; });
+  const tmax = Math.max(1, ...months.map(x => Math.max(x.e, x.i)));
+  h += `<div class="card"><h2>Last 6 months</h2>
+    <div class="trend">${months.map(x => `<div title="${esc(x.d.toLocaleDateString(undefined, { month: 'long' }))}: income ${money(x.i)}, expenses ${money(x.e)}">
+      <div class="pair"><span style="height:${(x.i / tmax * 100).toFixed(0)}%;background:var(--good)"></span><span style="height:${(x.e / tmax * 100).toFixed(0)}%;background:var(--warn)"></span></div>
+      <small class="${monthKey(x.d) === monthKey(m) ? 'on' : ''}">${x.d.toLocaleDateString(undefined, { month: 'short' })}</small></div>`).join('')}</div>
+    <div class="row sub" style="gap:14px;margin-top:8px"><span class="row" style="gap:5px"><span class="sw" style="background:var(--good)"></span>Income</span><span class="row" style="gap:5px"><span class="sw" style="background:var(--warn)"></span>Expenses</span></div>
+  </div>`;
+
+  // top purchases
+  const top = [...exp].sort((a, b) => b.amount - a.amount).slice(0, 5);
+  h += `<div class="card"><h2>Top 5 purchases</h2>${top.length ? top.map(txRow).join('') : '<div class="empty">No purchases this month.</div>'}</div></div>`;
+  return h;
 }
 
 /* ---------- History tab ---------- */
@@ -499,12 +628,13 @@ function viewPlanner() {
 function viewSettings() {
   const s = S.settings;
   return `<div class="grid two">
-  <div class="card"><h2>Limits</h2>
+  <div class="card"><h2>Income & limits</h2>
     <form id="settingsForm">
       <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
+      <label class="f"><span>Monthly income (after tax)</span><input type="number" name="monthlyIncome" min="0" step="0.01" inputmode="decimal" value="${s.monthlyIncome || ''}" placeholder="e.g. 2000"></label>
       <label class="f"><span>Monthly spending limit (0 = none)</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="0"></label>
       <label class="f"><span>Weekly spending limit (0 = none)</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="0"></label>
-      <button class="btn primary">Save limits</button>
+      <button class="btn primary">Save</button>
     </form>
   </div>
   <div class="card"><h2>Categories & monthly limits</h2>
@@ -539,7 +669,7 @@ function viewSettings() {
 
 /* ---------- Custom tabs and sections (all stored on this device) ---------- */
 function tabLabel(k) { if (BUILTIN_TABS[k]) return BUILTIN_TABS[k]; const t = S.tabs.find(x => x.id === k); return t ? t.name : 'Money'; }
-function tabOptions(sel) { return [['money', 'Money'], ['planner', 'Planner'], ['history', 'History'], ...S.tabs.map(t => [t.id, t.name])].map(([k, n]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
+function tabOptions(sel) { return [['money', 'Money'], ['planner', 'Planner'], ['history', 'History'], ['summary', 'Summary'], ...S.tabs.map(t => [t.id, t.name])].map(([k, n]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
 const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
 const secById = id => S.sections.find(x => x.id === id);
 function trackerStats(sec) {
@@ -630,6 +760,7 @@ function resolveTab(p) {
   if (/^(money|dashboard|home|budget)$/.test(p)) return 'money';
   if (/^(planner|week|weekly planner|calendar)$/.test(p)) return 'planner';
   if (/^(history|transactions)$/.test(p)) return 'history';
+  if (/^(summary|report|monthly summary|overview)$/.test(p)) return 'summary';
   const t = S.tabs.find(x => x.name.toLowerCase() === p) || S.tabs.find(x => x.name.toLowerCase().startsWith(p) && p.length > 2);
   return t ? t.id : null;
 }
@@ -731,7 +862,7 @@ function describeSection(sec) {
   botSay(`<b>${esc(sec.name)}</b> ${where}<br>Saved <b>${money(saved)}</b>${tg ? ` of ${money(tg)} (${Math.round(saved / tg * 100)}%). ${saved >= tg ? 'Goal reached 🎉' : `${money(tg - saved)} to go.`}` : '.'}`);
 }
 function listStructure() {
-  const tabs = ['money', 'planner', 'history', ...S.tabs.map(t => t.id)];
+  const tabs = ['money', 'planner', 'history', 'summary', ...S.tabs.map(t => t.id)];
   botSay(`Your tabs and sections:<ul>${tabs.map(k => { const secs = S.sections.filter(x => x.tab === k); return `<li><b>${esc(tabLabel(k))}</b>${secs.length ? ': ' + secs.map(x => `${esc(x.name)} <span class="sub">(${SEC_TYPES[x.type].toLowerCase()})</span>`).join(', ') : ''}</li>`; }).join('')}</ul>Plus the built-in Assistant and Settings tabs.`,
     [chip('Add a tab called Gym'), chip('Add a savings goal for a laptop 1200')]);
 }
@@ -872,10 +1003,10 @@ function structureCommand(raw, s) {
 }
 
 /* ---------- Add / edit transaction ---------- */
-function openTx(id) {
-  currentModal = { kind: 'tx', id: id || '' }; saveUISoon();
+function openTx(id, preset) {
+  currentModal = { kind: 'tx', id: id || '', preset: preset || '' }; saveUISoon();
   const t = id ? S.tx.find(x => x.id === id) : null;
-  const type = t ? t.type : 'expense';
+  const type = t ? t.type : (preset === 'income' ? 'income' : 'expense');
   const lastCat = (S.tx.filter(x => x.type === 'expense').sort((a, b) => (b.created || 0) - (a.created || 0))[0] || {}).cat;
   const cat = t ? t.cat : (catById(lastCat) ? lastCat : S.categories[0].id);
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">
@@ -918,6 +1049,7 @@ document.addEventListener('click', e => {
   switch (act) {
     case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
     case 'addTx': openTx(); break;
+    case 'addIncome': openTx(undefined, 'income'); break;
     case 'say': askSend(el.dataset.say); break;
     case 'clearChat': clearChat(); toast('Chat history cleared'); break;
     case 'checkUpdate': checkForUpdate(); break;
@@ -1024,9 +1156,10 @@ document.addEventListener('submit', e => {
     const nf = document.querySelector('#askForm input'); if (nf) nf.focus();
   } else if (f.id === 'settingsForm') {
     S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
+    S.settings.monthlyIncome = num(f.monthlyIncome.value);
     S.settings.monthlyLimit = num(f.monthlyLimit.value);
     S.settings.weeklyLimit = num(f.weeklyLimit.value);
-    save(); render(); toast('Limits saved');
+    save(); render(); toast('Saved');
   } else if (f.id === 'addCatForm') {
     const n = f.name.value.trim(); if (!n) return;
     S.categories.push({ id: uid(), name: n.slice(0, 40), limit: 0, color: PALETTE[S.categories.length % PALETTE.length] });
@@ -1043,7 +1176,9 @@ document.addEventListener('submit', e => {
     save(); closeModal(); render();
     const after = computeAlerts();
     const fresh = after.filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
-    toast(fresh.length ? (fresh[0].lvl === 'bad' ? '⚠️ ' : '⏳ ') + fresh[0].msg : 'Saved', fresh.length ? 4500 : 1800);
+    const [lf, lt] = monthRange(parse(data.date)), inc = monthIncome(parse(data.date));
+    const leftMsg = inc > 0 ? ` · ${money(inc - spentBetween(lf, lt))} left this month` : '';
+    toast(fresh.length ? (fresh[0].lvl === 'bad' ? '⚠️ ' : '⏳ ') + fresh[0].msg : 'Saved' + leftMsg, fresh.length ? 4500 : 2600);
   }
 });
 
@@ -1217,8 +1352,9 @@ function askHelp() {
     <li><b>Change tasks:</b> "move call mom to saturday at 5pm", "change the time of gym to 7am", "rename call mom to call dad", "postpone laundry", "delete laundry"</li>
     <li><b>Tidy the week:</b> "move unfinished tasks to today", "carry over unfinished tasks to next week", "clear done tasks"</li>
     <li><b>Fix expenses:</b> "change coffee to 15", "move coffee to groceries", "the lunch was actually 18", "delete the last expense", "delete uber expense"</li>
+    <li><b>Income:</b> "my monthly income is 2000", "how much money is left?", "got paid 150 for tutoring" (extra income)</li>
     <li><b>Limits & setup:</b> "set monthly limit to 1500", "weekly budget 200", "set eating out limit to 150", "remove weekly limit", "add category pets", "rename category school to university", "set currency to €"</li>
-    <li><b>Other:</b> "clear chat", "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
+    <li><b>Other:</b> "clear chat", "open summary", "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
     <li><b>Build your own:</b> "add a tab called Gym", "add a shopping list to the money tab", "add a savings goal for a laptop 1200", "add a tracker called study hours to the planner tab", "add a notes section called ideas to the gym tab"</li>
     <li><b>Use them:</b> "add milk, eggs and bread to shopping list", "check off milk", "remove eggs from shopping list", "save 50 to laptop", "take out 20 from laptop", "log 2 hours to study hours", "what's in my shopping list?", "how close am I to the laptop goal?"</li>
     <li><b>Change them:</b> "rename shopping list to groceries list", "set laptop target to 1500", "move shopping list to the planner tab", "clear checked items from shopping list", "delete shopping list", "rename tab gym to fitness", "delete gym tab", "what tabs do I have?"</li>
@@ -1240,8 +1376,9 @@ function cleanNote(text, amtMatch) {
 }
 function statusLine() {
   const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
-  const parts = [];
-  if (lim > 0) { const left = lim - spentBetween(mf, mt); parts.push(left >= 0 ? `${money(left)} left this month` : `${money(-left)} over this month`); }
+  const parts = [], inc = monthIncome(t);
+  if (inc > 0) parts.push(`${money(inc - spentBetween(mf, mt))} of income left`);
+  if (lim > 0) { const left = lim - spentBetween(mf, mt); parts.push(left >= 0 ? `${money(left)} left in your monthly limit` : `${money(-left)} over your monthly limit`); }
   if (wl > 0) { const ws = weekStart(t); const left = wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))); parts.push(left >= 0 ? `${money(left)} left this week` : `${money(-left)} over this week`); }
   return parts.length ? `<br><span class="sub">${parts.join(' · ')}</span>` : '';
 }
@@ -1538,8 +1675,8 @@ const CURRENCIES = [['€', /\b(euros?|eur)\b|€/], ['£', /\b(pounds?|gbp|ster
 function moneyCommand(raw, s) {
   let m;
   // navigation
-  if ((m = s.match(/^(?:open|show|go to|switch to|take me to)\s+(?:the\s+|my\s+)?(money|dashboard|home|history|transactions|planner|calendar|settings)(?:\s+(?:tab|page|screen))?$/))) {
-    const tab = { money: 'money', dashboard: 'money', home: 'money', history: 'history', transactions: 'history', planner: 'planner', calendar: 'planner', settings: 'settings' }[m[1]];
+  if ((m = s.match(/^(?:open|show|go to|switch to|take me to)\s+(?:the\s+|my\s+)?(money|dashboard|home|history|transactions|summary|report|planner|calendar|settings)(?:\s+(?:tab|page|screen))?$/))) {
+    const tab = { money: 'money', dashboard: 'money', home: 'money', history: 'history', transactions: 'history', planner: 'planner', calendar: 'planner', settings: 'settings', summary: 'summary', report: 'summary' }[m[1]];
     navTo = tab; botSay(`Opening ${tab}.`); return true;
   }
   if (/^(back ?up|export)\b|^(make|save|download)\s+(a\s+)?back ?up\b/.test(s)) { exportBackup(); botSay('Saved a backup file to your device (Downloads, or Files on iPhone). It stays on your device unless you move it yourself.'); return true; }
@@ -1567,6 +1704,15 @@ function moneyCommand(raw, s) {
     S.categories = S.categories.filter(x => x.id !== c.id); save();
     lastAction = { label: `restored the ${esc(c.name)} category`, undo };
     botSay(`Deleted the <b>${esc(c.name)}</b> category.${used ? ` Its ${used} expense${used > 1 ? 's' : ''} now show as Uncategorized.` : ''}`, [{ label: 'Undo', act: 'undo' }]); return true;
+  }
+
+  // monthly income
+  if ((m = s.match(/^(?:set|change|update|make|put)?\s*(?:my\s+|the\s+)?(?:monthly\s+)?(?:income|salary|pay|take home pay|take-home pay)\s*(?:is|to|=|of|:)?\s*(?:to\s+)?(?:\$|cad\s?)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars|bucks)?\s*(?:a|per|\/|each)?\s*(?:month)?$/)) ||
+      (m = s.match(/^i\s+(?:make|earn|get(?: paid)?)\s+(?:\$|cad\s?)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars|bucks)?\s*(?:a|per|\/|each)\s*month$/)) ||
+      (m = s.match(/^(?:remove|clear|delete|reset)\s+(?:my\s+|the\s+)?(?:monthly\s+)?(income|salary)$/))) {
+    const val = /^(income|salary)$/.test(m[1]) ? 0 : Number(m[1].replace(/,/g, ''));
+    const undo = snapshotState(); S.settings.monthlyIncome = val; save(); lastAction = { label: 'put your monthly income back', undo };
+    botSay(val ? `Monthly income set to <b>${money(val)}</b>.${statusLine()}` : 'Removed your monthly income.', [{ label: 'Undo', act: 'undo' }, chip('How much money is left?')]); return true;
   }
 
   // limits
@@ -1637,11 +1783,12 @@ function askQuery(s) {
   if (/\b(goals?|notes?)\b/.test(s)) return showNotes(s);
   if (/\bcategories\b/.test(s) && !/\b(spen[dt]|money|most|top|biggest)\b/.test(s)) return listCategories();
   if (/\b(limits?|currency)\b/.test(s) && /^(what|which|show|list)/.test(s)) return botSay(`Currency: <b>${esc(S.settings.currency)}</b><br>Monthly limit: <b>${S.settings.monthlyLimit ? money(S.settings.monthlyLimit) : 'none'}</b><br>Weekly limit: <b>${S.settings.weeklyLimit ? money(S.settings.weeklyLimit) : 'none'}</b>`, [chip('What are my categories?')]);
+  if (/\b(money|balance|cash)\b/.test(s) && !/\b(spen[dt]|go|went|where)\b/.test(s)) return askRemaining();
   if (/\b(tasks?|todo|to-do|to do|agenda|plans?|schedule|what'?s on|what is on|busy|do i have)\b/.test(s)) return askTasks(s);
-  if (/\b(left|remaining|budget|limit)\b/.test(s)) return askRemaining();
+  if (/\b(left|remaining|budget|limit|balance)\b/.test(s) || /\bmoney (do i have|have i got|i have)\b/.test(s)) return askRemaining();
   if (/\b(top|biggest|largest|most|breakdown|categor(y|ies)|where (does|did|do) (my )?money)\b/.test(s)) return askTop(s);
   if (/\b(income|earn|earned|made|got paid)\b/.test(s)) {
-    const p = parsePeriod(s); const v = incomeBetween(p.from, p.to);
+    const p = parsePeriod(s); const v = p.kind === 'month' ? monthIncome(parse(p.from)) : incomeBetween(p.from, p.to);
     return botSay(`Income ${p.label}: <b>${money(v)}</b>. Spending in the same period: ${money(spentBetween(p.from, p.to))}.`);
   }
   if (/\b(spen[dt]|spending|cost|expenses?|pay|paid|bought)\b/.test(s)) return askSpent(s);
@@ -1650,13 +1797,17 @@ function askQuery(s) {
 function askRemaining() {
   const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
   const spent = spentBetween(mf, mt), ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
+  const inc = monthIncome(t);
+  const incLine = inc > 0 ? `${inc - spent >= 0 ? `You have <b>${money(inc - spent)}</b> left from this month's income` : `You've spent <b>${money(spent - inc)} more</b> than you earned this month`} (income ${money(inc)} − spent ${money(spent)}).` : '';
+  if (!lim && !wl && incLine) return botSay(incLine, [chip('Can I afford 50?'), { label: 'Open summary', act: 'tab', tab: 'summary' }]);
   if (!lim && !wl) return botSay(`You've spent <b>${money(spent)}</b> this month and ${money(wSpent)} this week. You haven't set any limits yet, so set them in Settings and I can tell you what's left.`, [{ label: 'Open Settings', act: 'tab', tab: 'settings' }]);
   const out = [];
   if (lim) {
     const left = lim - spent, dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), dl = dim - t.getDate() + 1;
-    out.push(left >= 0 ? `<b>${money(left)}</b> left this month (${money(spent)} of ${money(lim)} spent), which is about <b>${money(left / dl)}/day</b> for the next ${dl} day${dl > 1 ? 's' : ''}.` : `You're <b>${money(-left)} over</b> your monthly limit of ${money(lim)}.`);
+    out.push(left >= 0 ? `<b>${money(left)}</b> left in your spending limit this month (${money(spent)} of ${money(lim)} spent), which is about <b>${money(left / dl)}/day</b> for the next ${dl} day${dl > 1 ? 's' : ''}.` : `You're <b>${money(-left)} over</b> your monthly limit of ${money(lim)}.`);
   }
   if (wl) { const left = wl - wSpent; out.push(left >= 0 ? `<b>${money(left)}</b> left this week (${money(wSpent)} of ${money(wl)}).` : `You're <b>${money(-left)} over</b> this week's limit of ${money(wl)}.`); }
+  if (incLine) out.unshift(incLine);
   botSay(out.join('<br>'), [chip('Can I afford 50?'), chip('Where does my money go?')]);
 }
 function askAfford(x) {
@@ -1710,7 +1861,7 @@ function askTasks(s) {
   botSay(`${cap(label)}: ${done} of ${list.length} done.<ul style="list-style:none;padding-left:0">${list.map(li).join('')}</ul>`, [{ label: 'Open planner', act: 'tab', tab: 'planner' }]);
 }
 function askSummary() {
-  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt), inc = incomeBetween(mf, mt), lim = S.settings.monthlyLimit;
+  const t = today(), [mf, mt] = monthRange(t), spent = spentBetween(mf, mt), inc = monthIncome(t), lim = S.settings.monthlyLimit;
   const ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
   const rows = S.categories.map(c => ({ n: c.name, v: spentBetween(mf, mt, x => x.cat === c.id) })).sort((a, b) => b.v - a.v);
   const todayT = tasksBetween(ymd(t), ymd(t)), weekT = tasksBetween(ymd(ws), ymd(addDays(ws, 6)));
@@ -1838,7 +1989,7 @@ try {
 } catch (e) {}
 
 render();
-if (currentModal && currentModal.kind === 'tx' && (!currentModal.id || S.tx.some(x => x.id === currentModal.id))) openTx(currentModal.id || undefined);
+if (currentModal && currentModal.kind === 'tx' && (!currentModal.id || S.tx.some(x => x.id === currentModal.id))) openTx(currentModal.id || undefined, currentModal.preset);
 else if (currentModal && currentModal.kind === 'sec') openSectionForm(currentModal.where);
 else currentModal = null;
 if (pendingScroll && ui.tab !== 'ask') requestAnimationFrame(() => window.scrollTo(0, pendingScroll));
