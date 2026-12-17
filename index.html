@@ -28,7 +28,13 @@
   --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --lift:0 1px 0 rgba(23,32,58,.04),0 6px 20px -12px rgba(23,32,58,.18);
 }
-@media (prefers-color-scheme:dark){:root{
+html[data-theme=dark]{
+  --bg:#0E1322;--card:#161D31;--ink:#E7EBF5;--muted:#98A1B8;--line:#252E47;--line2:#323C5A;
+  --accent:#8399FF;--accent-ink:#0E1322;--accent-soft:#1E2850;
+  --good:#4CC796;--good-soft:#12342A;--warn:#E9B24F;--warn-soft:#382B13;--bad:#F07A72;--bad-soft:#3B1C1E;
+  --pocket:#22306A;--pocket2:#2B3B80;--lift:none;
+}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){
   --bg:#0E1322;--card:#161D31;--ink:#E7EBF5;--muted:#98A1B8;--line:#252E47;--line2:#323C5A;
   --accent:#8399FF;--accent-ink:#0E1322;--accent-soft:#1E2850;
   --good:#4CC796;--good-soft:#12342A;--warn:#E9B24F;--warn-soft:#382B13;--bad:#F07A72;--bad-soft:#3B1C1E;
@@ -36,6 +42,7 @@
 }}
 *{box-sizing:border-box}
 :root{color-scheme:light dark}
+html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -318,7 +325,8 @@ details summary{cursor:pointer;padding:6px 0}
 .pagehead{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.pagehead h1{font:700 26px/1.1 var(--display);letter-spacing:-.02em;margin:0}
 .toast.act{pointer-events:auto}
 .toastbtn{border:0;background:none;color:var(--accent-soft);font-weight:800;margin-left:10px;padding:4px 2px;text-decoration:underline}
-@media (prefers-color-scheme:dark){.toastbtn{color:var(--accent)}}
+html[data-theme=dark] .toastbtn{color:var(--accent)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .toastbtn{color:var(--accent)}}
 .col>.card{margin-top:14px}
 .col>.card:first-child{margin-top:0}
 /* assistant */
@@ -356,7 +364,19 @@ details summary{cursor:pointer;padding:6px 0}
 'use strict';
 /* ---------- storage (this browser only, no network) ---------- */
 const KEY = 'pocketplanner.v1';
-const APP_VERSION = '7.1.0';
+// Appearance: 'auto' follows the iPhone setting; 'light' or 'dark' fixes it. Kept on this phone only.
+const THEME_KEY = KEY + '.theme';
+function themeChoice() { try { const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme() {
+  const v = themeChoice(), root = document.documentElement;
+  if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+  const dark = v === 'dark' || (v === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', dark ? '#0E1322' : '#F2F4F8');
+}
+function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
+applyTheme();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
+const APP_VERSION = '7.2.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -825,6 +845,9 @@ function viewPlanner() {
 function viewSettings() {
   const s = S.settings;
   return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="money" aria-label="Back to Money">‹</button><h1>Settings</h1></div><div class="grid two">
+  <div class="card"><h2>Appearance</h2>
+    <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
+    <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>
   <div class="card"><h2>Income & limits</h2>
     <form id="settingsForm">
       <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
@@ -1247,6 +1270,7 @@ document.addEventListener('click', e => {
     case 'addTx': openTx(); break;
     case 'addIncome': openTx(undefined, 'income'); break;
     case 'say': askSend(el.dataset.say); break;
+    case 'theme': setTheme(el.dataset.theme); render(); toast(el.dataset.theme === 'auto' ? 'Matching your iPhone' : el.dataset.theme === 'dark' ? 'Dark mode on' : 'Light mode on'); break;
     case 'toastAct': { const f = toastAction; toastAction = null; document.getElementById('toast').classList.remove('show', 'act'); if (f) f(); break; }
     case 'monthSheet': monthSheet(el.dataset.month); break;
     case 'catSheet': catSheet(el.dataset.cat, el.dataset.month); break;
@@ -1532,9 +1556,13 @@ function respond(raw) {
     .replace(/^(ok|okay|hey|hi|hello)[,!\s]+(?=\S)/i, '')
     .replace(/^(please|pls|plz|can you|could you|would you|will you)\s+(please\s+)?/i, '')
     .replace(/[\s,]*(please|pls|plz|thanks|thank you)[.!]*$/i, '').trim();
-  const s = raw.toLowerCase();
+  const s = raw.toLowerCase(); let m0;
   if (!s) return askHelp();
   if (/^(clear|delete|erase|reset|wipe)\s+(the\s+|my\s+|this\s+)?(chat|conversation|chat history|messages)\b/.test(s)) { clearChat(); return; }
+  if ((m0 = s.match(/^(?:(?:switch|change|turn|set|use|go)\s+(?:to\s+|on\s+)?)?(dark|light|auto|automatic|system)\s*(?:mode|theme|appearance)?(?:\s+on)?$/))) {
+    const v = m0[1] === 'dark' ? 'dark' : m0[1] === 'light' ? 'light' : 'auto'; setTheme(v);
+    return botSay(v === 'auto' ? 'The app now matches your iPhone\'s appearance.' : `${v === 'dark' ? 'Dark' : 'Light'} mode is on.`);
+  }
   if (/^lock(\s+(the\s+)?(app|it|planner))?$/.test(s)) { setTimeout(lockApp, 300); return botSay('Locking…'); }
   if (/^(sync|sync now|sync up)$/.test(s)) { if (!cfg) return botSay('Sharing is off. Turn it on in Settings → Sharing.'); syncNow(); return botSay('Syncing with the other phone…'); }
   if (/^(help|\?|what can you do|commands|hi|hello|hey|yo)\b/.test(s)) return askHelp();
@@ -1564,7 +1592,7 @@ function askHelp() {
     <li><b>Fix expenses:</b> "change coffee to 15", "move coffee to groceries", "the lunch was actually 18", "delete the last expense", "delete uber expense"</li>
     <li><b>Income:</b> "my monthly income is 2000", "how much money is left?", "got paid 150 for tutoring" (extra income)</li>
     <li><b>Limits & setup:</b> "set monthly limit to 1500", "weekly budget 200", "set eating out limit to 150", "remove weekly limit", "add category pets", "rename category school to university", "set currency to €"</li>
-    <li><b>Other:</b> "clear chat", "open summary", "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
+    <li><b>Other:</b> "dark mode", "light mode", "automatic mode", "clear chat", "open summary", "open history", "back up my data", "what are my categories?", "what are my limits?"</li>
     <li><b>Build your own:</b> "add a tab called Gym", "add a shopping list to the money tab", "add a savings goal for a laptop 1200", "add a tracker called study hours to the planner tab", "add a notes section called ideas to the gym tab"</li>
     <li><b>Use them:</b> "add milk, eggs and bread to shopping list", "check off milk", "remove eggs from shopping list", "save 50 to laptop", "take out 20 from laptop", "log 2 hours to study hours", "what's in my shopping list?", "how close am I to the laptop goal?"</li>
     <li><b>Change them:</b> "rename shopping list to groceries list", "set laptop target to 1500", "move shopping list to the planner tab", "clear checked items from shopping list", "delete shopping list", "rename tab gym to fitness", "delete gym tab", "what tabs do I have?"</li>
