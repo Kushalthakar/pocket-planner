@@ -373,6 +373,19 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .recaplist{list-style:none;padding:0;margin:12px 0 0}.recaplist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.recaplist li span{color:var(--muted)}
 .tip{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:15px}
 .stat small{display:block;font-size:12px}
+.catrow.skipped .cname,.catrow.skipped .amt{text-decoration:line-through;color:var(--muted)}
+
+.billgroup{border-bottom:1px solid var(--line);padding:6px 0 8px}
+.billgroup:last-of-type{border-bottom:0}
+.bghead{display:flex;align-items:center;gap:12px;padding:6px 0;font-weight:650}
+.bghead .grow{flex:1;min-width:0}.bghead .amt{font-size:17px}
+.bgsum{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.bgsum small{font-size:11.5px}
+.billrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;color:var(--ink);padding:7px 0 7px 48px;min-height:48px}
+.billrow .grow{flex:1;min-width:0}.billrow .cname{font-weight:500}.billrow .amt{font-weight:500;color:var(--muted);font-size:15px}
+.billrow:active{background:var(--bg)}
+.billrow.skipped .cname,.billrow.skipped .amt{text-decoration:line-through;color:var(--muted)}
+.billtotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:600}
+.billtotal b{font:700 20px/1.1 var(--display);letter-spacing:-.02em}
 /* assistant */
 .chatlog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
 .msg{max-width:86%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.45;word-wrap:break-word}
@@ -420,7 +433,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.4.0';
+const APP_VERSION = '7.7.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -465,7 +478,8 @@ function normalize(d) {
     id: String(x.id || uid()), date: x.date, amount: num(x.amount), by: typeof x.by === 'string' ? x.by.slice(0, 40) : undefined, paid: x.paid === 'other' ? 'other' : undefined, note: String(x.note || '').slice(0, 80), created: Number(x.created) || 0 })) : [];
   out.bills = Array.isArray(d.bills) ? d.bills.filter(b => b && typeof b.name === 'string' && DATE_RE.test(b.due) && num(b.amount) > 0).map(b => ({
     id: String(b.id || uid()), name: b.name.slice(0, 40), amount: num(b.amount), freq: ['monthly', 'yearly', 'weekly'].includes(b.freq) ? b.freq : 'monthly', due: b.due,
-    cat: String(b.cat || ''), sub: !!b.sub, auto: b.auto !== false, logged: DATE_RE.test(b.logged) ? b.logged : '', by: typeof b.by === 'string' ? b.by.slice(0, 40) : undefined, created: Number(b.created) || 0 })) : [];
+    cat: String(b.cat || ''), sub: !!b.sub, auto: b.auto !== false, logged: DATE_RE.test(b.logged) ? b.logged : '',
+    once: (() => { const o = {}; if (b.once && typeof b.once === 'object') for (const k in b.once) if (DATE_RE.test(k) && b.once[k] && typeof b.once[k] === 'object') { const v = b.once[k]; o[k] = { amount: num(v.amount) || undefined, skip: v.skip ? true : undefined }; } return o; })(), by: typeof b.by === 'string' ? b.by.slice(0, 40) : undefined, created: Number(b.created) || 0 })) : [];
   out.sync = { stamps: {}, tombs: {} };
   if (d.sync && typeof d.sync === 'object') for (const f of ['stamps', 'tombs']) { const o = d.sync[f]; if (o && typeof o === 'object') for (const k in o) if (typeof o[k] === 'number' && isFinite(o[k])) out.sync[f][k] = o[k]; }
   return out;
@@ -955,6 +969,7 @@ function settleSheet() {
 
 /* ---------- bills & subscriptions ---------- */
 const FREQ = { monthly: 'Monthly', yearly: 'Yearly', weekly: 'Weekly' };
+const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 function billOccurrences(b, from, to) {
   const out = [], due = b.due; if (!DATE_RE.test(due) || to < due) return out;
   const start = from < due ? due : from, a = parse(due);
@@ -979,6 +994,8 @@ function billOccurrences(b, from, to) {
   }
   return out;
 }
+const occAmount = (b, ds) => (b.once && b.once[ds] && b.once[ds].amount) || b.amount;
+const occSkipped = (b, ds) => !!(b.once && b.once[ds] && b.once[ds].skip);
 const billMonthly = b => b.freq === 'yearly' ? b.amount / 12 : b.freq === 'weekly' ? b.amount * 52 / 12 : b.amount;
 function nextDue(b) { const n = billOccurrences(b, ymd(today()), ymd(addDays(today(), 400)))[0]; return n || null; }
 function billTxId(b, ds) { return 'b_' + b.id + '_' + ds; }
@@ -992,8 +1009,8 @@ function runBills() {
     const floor = ymd(addDays(today(), -92)); if (from < floor) from = floor;
     for (const ds of billOccurrences(b, from, t)) {
       const id = billTxId(b, ds);
-      if (!S.tx.some(x => x.id === id) && !(S.sync && S.sync.tombs['tx:' + id])) {
-        S.tx.push({ id, created: Date.now(), type: 'expense', amount: b.amount, cat: catById(b.cat) ? b.cat : S.categories[0].id, date: ds, note: b.name, by: myDeviceId(), bill: b.id });
+      if (!occSkipped(b, ds) && !S.tx.some(x => x.id === id) && !(S.sync && S.sync.tombs['tx:' + id])) {
+        S.tx.push({ id, created: Date.now(), type: 'expense', amount: occAmount(b, ds), cat: catById(b.cat) ? b.cat : S.categories[0].id, date: ds, note: b.name, by: myDeviceId(), bill: b.id });
         added.push(b);
       }
       if (b.logged !== ds) { b.logged = ds; changed = true; }
@@ -1005,15 +1022,34 @@ function runBills() {
 }
 function upcomingBills(days) {
   const from = ymd(today()), to = ymd(addDays(today(), days)), out = [];
-  for (const b of S.bills) for (const ds of billOccurrences(b, from, to)) out.push({ b, ds, logged: S.tx.some(x => x.id === billTxId(b, ds)) });
+  for (const b of S.bills) for (const ds of billOccurrences(b, from, to)) out.push({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: S.tx.some(x => x.id === billTxId(b, ds)) });
   return out.sort((a, z) => a.ds < z.ds ? -1 : a.ds > z.ds ? 1 : 0);
 }
-function billsDueOn(ds) { return S.bills.flatMap(b => billOccurrences(b, ds, ds).map(() => ({ b, ds, logged: S.tx.some(x => x.id === billTxId(b, ds)) }))); }
+function billsDueOn(ds) { return S.bills.flatMap(b => billOccurrences(b, ds, ds).map(() => ({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: S.tx.some(x => x.id === billTxId(b, ds)) }))); }
 function billsCard() {
   if (!S.bills.length) return `<div class="card"><div class="cardhead"><h2>Bills & subscriptions</h2></div><p class="sub" style="margin:0 0 10px">Add rent, phone or Netflix once. They'll be added to your expenses automatically when they're due, and show up in your planner.</p><button class="btn" data-act="billNew">Add a bill</button></div>`;
-  const up = upcomingBills(14).slice(0, 4);
-  return `<div class="card"><div class="cardhead"><h2>Upcoming bills</h2><button class="linkbtn" data-act="billsSheet">Manage</button></div>
-    ${up.length ? up.map(x => { const c = catById(x.b.cat) || UNCAT; return `<button class="catrow" data-act="billEdit" data-id="${esc(x.b.id)}">${avatarHTML(c, true)}<span class="grow"><span class="cname">${esc(x.b.name)}</span><span class="sub"> · ${dueLabel(x.ds)}${x.logged ? ' · added ✓' : ''}</span></span><b class="amt">${money(x.b.amount)}</b></button>`; }).join('') : '<p class="sub" style="margin:0">Nothing due in the next two weeks.</p>'}</div>`;
+  // One row per bill, grouped by category. Each category shows what its bills cost per month
+  // (yearly bills count as 1/12, weekly ones as 52/12), so you can see your fixed costs at a glance.
+  const up = upcomingBills(30), due30 = up.reduce((t, x) => t + (x.skipped ? 0 : x.amount), 0);
+  const rows = S.bills.map(b => { const n = nextDue(b); return { b, n, amount: n ? occAmount(b, n) : b.amount, skipped: n ? occSkipped(b, n) : false, logged: n ? S.tx.some(x => x.id === billTxId(b, n)) : false }; })
+    .sort((a, z) => (a.n || '9') < (z.n || '9') ? -1 : 1);
+  const groups = groupByCat(rows, x => x.b.cat, x => billMonthly(x.b));
+  const monthly = groups.reduce((t, g) => t + g.total, 0);
+  const per = b => b.freq === 'yearly' ? ' a year' : b.freq === 'weekly' ? ' a week' : '';
+  return `<div class="card"><div class="cardhead"><h2>Upcoming bills</h2><span class="row" style="gap:14px"><button class="linkbtn" data-act="billsSheet">All bills</button><button class="linkbtn" data-act="billNew">+ Add</button></span></div>
+    ${groups.map(g => `<div class="billgroup">
+      <div class="bghead">${avatarHTML(g.c, true)}<span class="grow">${esc(g.c.name)}<span class="sub"> · ${g.items.length} bill${g.items.length > 1 ? 's' : ''}</span></span><span class="bgsum"><b class="amt">${money(g.total)}</b><small class="sub">a month</small></span></div>
+      ${g.items.map(x => `<button class="billrow${x.skipped ? ' skipped' : ''}" ${x.n ? `data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.n}"` : `data-act="billEdit" data-id="${esc(x.b.id)}"`}><span class="grow"><span class="cname">${esc(x.b.name)}</span><span class="sub" style="display:block">${x.n ? `next ${dueLabel(x.n).replace(/^due /, '')}` : 'no upcoming date'}${x.skipped ? ' · skipped this time' : x.logged ? ' · added ✓' : ''}${x.n && x.amount !== x.b.amount && !x.skipped ? ' · changed this time' : ''}</span></span><span class="amt">${money(x.n && !x.skipped ? x.amount : x.b.amount)}${per(x.b)}</span></button>`).join('')}
+    </div>`).join('')}
+    <div class="billtotal"><span>Fixed costs per month</span><b>${money(monthly)}</b></div>
+    <div class="row between sub" style="padding:8px 14px 0"><span>Due in the next 30 days</span><b style="color:var(--ink)">${money(due30)}</b></div>
+    <p class="sub" style="margin:8px 0 0">Tap a bill to change it for one month or every month.</p></div>`;
+}
+// Groups items by category, biggest total first: [{ c, items, total }]
+function groupByCat(list, catOf, amountOf) {
+  const m = new Map();
+  for (const x of list) { const id = catOf(x), c = catById(id) || UNCAT, k = c.id; if (!m.has(k)) m.set(k, { c, items: [], total: 0 }); const g = m.get(k); g.items.push(x); g.total += amountOf(x); }
+  return [...m.values()].map(g => Object.assign(g, { total: Math.round(g.total * 100) / 100 })).sort((a, z) => z.total - a.total);
 }
 function dueLabel(ds) { const t = ymd(today()); if (ds === t) return 'due today'; if (ds === ymd(addDays(today(), 1))) return 'due tomorrow'; return 'due ' + fmtDay(parse(ds), { weekday: 'short', month: 'short', day: 'numeric' }); }
 function billsSheet() {
@@ -1022,7 +1058,10 @@ function billsSheet() {
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet tall" role="dialog" aria-modal="true">
     <div class="sheethead"><h2>Bills & subscriptions</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>
     <div class="stats" style="margin:6px 0 12px"><div class="stat"><span>All bills</span><b>${money(all)}</b><small class="sub">a month</small></div><div class="stat"><span>Subscriptions</span><b>${money(subM)}</b><small class="sub">${money(subM * 12)} a year</small></div></div>
-    ${S.bills.length ? [...S.bills].sort((a, z) => (nextDue(a) || '9') < (nextDue(z) || '9') ? -1 : 1).map(b => { const c = catById(b.cat) || UNCAT, n = nextDue(b); return `<button class="catrow" data-act="billEdit" data-id="${esc(b.id)}">${avatarHTML(c, true)}<span class="grow"><span class="cname">${esc(b.name)}</span>${b.sub ? ' <span class="goaltag ok">subscription</span>' : ''}<span class="sub" style="display:block">${FREQ[b.freq]}${n ? ' · next ' + fmtDay(parse(n), { month: 'short', day: 'numeric' }) : ''}${b.auto ? '' : ' · reminder only'}</span></span><b class="amt">${money(b.amount)}</b></button>`; }).join('') : '<div class="empty">No bills yet.</div>'}
+    ${S.bills.length ? groupByCat([...S.bills].sort((a, z) => (nextDue(a) || '9') < (nextDue(z) || '9') ? -1 : 1), b => b.cat, billMonthly).map(g => `<div class="billgroup">
+      <div class="bghead">${avatarHTML(g.c, true)}<span class="grow">${esc(g.c.name)}<span class="sub"> · ${g.items.length} bill${g.items.length > 1 ? 's' : ''}</span></span><span class="bgsum"><b class="amt">${money(g.total)}</b><small class="sub">a month</small></span></div>
+      ${g.items.map(b => { const n = nextDue(b); return `<button class="billrow" data-act="billEdit" data-id="${esc(b.id)}"><span class="grow"><span class="cname">${esc(b.name)}</span>${b.sub ? ' <span class="goaltag ok">subscription</span>' : ''}<span class="sub" style="display:block">${b.freq === 'monthly' ? `Every month on the ${ordinal(parse(b.due).getDate())}` : FREQ[b.freq]}${n ? ' · next ' + fmtDay(parse(n), { month: 'short', day: 'numeric' }) : ''}${b.auto ? '' : ' · reminder only'}</span></span><span class="amt">${money(b.amount)}</span></button>`; }).join('')}
+    </div>`).join('') : '<div class="empty">No bills yet.</div>'}
     <button class="btn primary" data-act="billNew" style="width:100%;margin-top:12px">Add a bill or subscription</button></div></div>`;
 }
 function billForm(id) {
@@ -1033,14 +1072,61 @@ function billForm(id) {
       <label class="f"><span>Name</span><input type="text" name="name" maxlength="40" required value="${b ? esc(b.name) : ''}" placeholder="e.g. Rent, Phone, Netflix" autocomplete="off"></label>
       <label class="f"><span>Amount (${esc(S.settings.currency)})</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required value="${b ? b.amount : ''}" placeholder="0.00"></label>
       <div class="split"><label class="f"><span>How often</span><select name="freq">${Object.entries(FREQ).map(([k, n]) => `<option value="${k}" ${(b ? b.freq : 'monthly') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="f"><span>${b ? 'First due date' : 'Next due date'}</span><input type="date" name="due" required value="${b ? b.due : ymd(today())}"></label></div>
+      <label class="f"><span>${b ? 'Starts on' : 'Next due date'}</span><input type="date" name="due" required value="${b ? b.due : ymd(today())}"></label></div>
+      <p class="sub" style="margin:-6px 0 12px">Repeats on the same day each time. In shorter months, it falls on the last day.</p>
       <label class="f"><span>Category</span><select name="cat">${S.categories.map(c => `<option value="${esc(c.id)}" ${(b ? b.cat : (S.categories.find(c => /rent|bill/i.test(c.name)) || S.categories[0]).id) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="check"><input type="checkbox" name="sub" ${b && b.sub ? 'checked' : ''}> It's a subscription</label>
       <label class="check"><input type="checkbox" name="auto" ${!b || b.auto ? 'checked' : ''}> Add it to my expenses automatically when it's due</label>
+      ${b ? '<p class="sub">Changes here apply to every future payment. To change just one month, tap that bill under Upcoming bills.</p>' : ''}
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${b ? '<button type="button" class="btn danger" data-act="billDel" style="margin-right:auto">Delete</button>' : ''}<button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary">Save</button></div>
       ${b ? '<p class="sub">Deleting a bill keeps the expenses it already added.</p>' : ''}
     </form></div></div>`;
 }
+
+function occSheet(id, ds) {
+  const b = S.bills.find(x => x.id === id); if (!b) return;
+  const tx = S.tx.find(x => x.id === billTxId(b, ds)), skipped = occSkipped(b, ds), amt = occAmount(b, ds);
+  const when = fmtDay(parse(ds), { weekday: 'long', month: 'long', day: 'numeric' });
+  const every = 'Change every ' + (b.freq === 'weekly' ? 'week' : b.freq === 'yearly' ? 'year' : 'month');
+  currentModal = null;
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheethead"><h2>${esc(b.name)}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>
+    <p class="sub" style="margin-top:0">${esc(when)} · repeats ${FREQ[b.freq].toLowerCase()} · usually ${money(b.amount)}</p>
+    ${tx ? `<div class="sheettotal"><span class="sub">Already added to your expenses</span><b>${money(tx.amount)}</b></div>
+      <div class="split"><button class="btn primary" data-act="editTx" data-id="${esc(tx.id)}">Change this payment</button><button class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button></div>`
+    : `<form id="occForm" data-id="${esc(b.id)}" data-day="${ds}" data-nodraft>
+      <label class="f"><span>Amount this time</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" value="${amt}" ${skipped ? 'disabled' : ''}></label>
+      <div class="split"><button class="btn primary" ${skipped ? 'disabled' : ''}>Save for this time only</button><button type="button" class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <button type="button" class="linkbtn" data-act="occSkip">${skipped ? 'Don’t skip this time' : 'Skip this time'}</button>
+        ${b.once && b.once[ds] && b.once[ds].amount ? '<button type="button" class="linkbtn" data-act="occReset">Use the usual amount</button>' : ''}</div>
+      <p class="sub">${skipped ? 'This one won’t be added to your expenses.' : b.auto ? 'It will be added to your expenses automatically on the day.' : 'This bill is a reminder only. It won’t be added automatically.'}</p></form>`}
+  </div></div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || !unlocked) return;
+  const f = document.getElementById('occForm');
+  const b = f && S.bills.find(x => x.id === f.dataset.id), ds = f && f.dataset.day;
+  if (el.dataset.act === 'occEdit') occSheet(el.dataset.id, el.dataset.day);
+  else if (el.dataset.act === 'occSkip' && b) {
+    b.once = b.once || {}; const o = b.once[ds] || {};
+    if (o.skip) delete o.skip; else o.skip = true;
+    if (!o.skip && !o.amount) delete b.once[ds]; else b.once[ds] = o;
+    save(); render(); occSheet(b.id, ds); toast(o.skip ? `Skipped ${esc(b.name)} this time` : `${esc(b.name)} is back on`);
+  } else if (el.dataset.act === 'occReset' && b) {
+    const o = b.once[ds]; delete o.amount; if (!o.skip) delete b.once[ds];
+    save(); render(); occSheet(b.id, ds); toast(`Back to ${money(b.amount)}`);
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target; if (f.id !== 'occForm') return; e.preventDefault();
+  const b = S.bills.find(x => x.id === f.dataset.id), ds = f.dataset.day, a = num(f.amount.value); if (!b) return;
+  if (!(a > 0)) return toast('Enter an amount');
+  b.once = b.once || {}; const o = b.once[ds] || {};
+  if (a === b.amount) delete o.amount; else o.amount = a;
+  if (!o.amount && !o.skip) delete b.once[ds]; else b.once[ds] = o;
+  save(); closeModal(); render(); toast(`${esc(b.name)}: ${money(a)} on ${fmtDay(parse(ds), { month: 'short', day: 'numeric' })} only`);
+});
 
 /* ---------- rollover budgets ---------- */
 // With "carry over" on, any unused part of a category's limit is added to next month's limit (up to 12 months back).
@@ -1274,7 +1360,7 @@ function viewPlanner() {
   }).join('')}</div>`;
   const sd = parse(sel), tasks = S.tasks.filter(x => x.date === sel).sort(byTime), sp = spentBetween(sel, sel), dueBills = billsDueOn(sel);
   h += `<section class="card dayview"><div class="cardhead"><h2>${sel === t ? 'Today' : fmtDay(sd, { weekday: 'long' })}<span class="sub"> ${fmtDay(sd, { month: 'long', day: 'numeric' })}</span></h2>${sp ? `<span class="chip spent">${money(sp)} spent</span>` : ''}</div>
-    ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.b.amount)} due${x.logged ? ' · <span class="sub">added to expenses ✓</span>' : x.b.auto ? ' · <span class="sub">will be added automatically</span>' : ''}</span><button class="linkbtn" data-act="billEdit" data-id="${esc(x.b.id)}">Edit</button></li>`).join('')}</ul>` : ''}
+    ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li${x.skipped ? ' class="done"' : ''}><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.amount)} due${x.skipped ? ' · <span class="sub">skipped this time</span>' : x.logged ? ' · <span class="sub">added to expenses ✓</span>' : x.b.auto ? ' · <span class="sub">will be added automatically</span>' : ''}</span><button class="linkbtn" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}">Edit</button></li>`).join('')}</ul>` : ''}
     ${tasks.length ? `<ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Mark ${esc(x.text)} done">
       <span class="t">${x.time ? `<span class="time">${esc(fmtTime(x.time))}</span>` : ''}${esc(x.text)}</span>${whoBadge(x)}<button class="x" data-act="delTask" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">×</button></li>`).join('')}</ul>`
       : dueBills.length ? '' : `<p class="empty" style="padding:10px 0">Nothing planned. Add something below.</p>`}
