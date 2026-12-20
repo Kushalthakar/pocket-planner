@@ -386,6 +386,26 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .billrow.skipped .cname,.billrow.skipped .amt{text-decoration:line-through;color:var(--muted)}
 .billtotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:600}
 .billtotal b{font:700 20px/1.1 var(--display);letter-spacing:-.02em}
+
+.alertbtn{width:100%;border:0;text-align:left;margin-bottom:12px;align-items:center}
+.alertbtn .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.alertbtn .more{font-weight:700;font-size:13px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,currentColor 15%,transparent)}
+.chev{color:var(--muted);font-size:22px;line-height:1;margin-left:2px}
+.mlist{padding:4px 16px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;color:var(--ink);padding:13px 0;min-height:64px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow:active{opacity:.7}
+.micon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:19px}
+.mrow .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtitle{font-weight:650;font-size:16px}
+.msub{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mright{font:650 15px/1.15 var(--display);text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.mright small{font:500 11.5px var(--text);color:var(--muted)}
+.mright.good{color:var(--good)}.mright.warn{color:var(--warn)}.mright.bad{color:var(--bad)}
+.detail .card{border:0;padding:0;background:none;border-radius:0}
+.detail .card .cardhead h2{display:none}
+.detail .card .cardhead{justify-content:flex-end}
+.detail .card .cardhead:empty{display:none}
 /* assistant */
 .chatlog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
 .msg{max-width:86%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.45;word-wrap:break-word}
@@ -433,7 +453,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.7.1';
+const APP_VERSION = '7.8.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -629,6 +649,7 @@ function render() {
     try { sel = [a.selectionStart, a.selectionEnd]; } catch (e) {}
   }
   renderView();
+  refreshDetail();
   restoreDrafts();
   if (fk) {
     const f = fk.form && [...document.forms].find(x => formKey(x) === fk.form);
@@ -771,19 +792,19 @@ function viewMoney() {
   const spent = spentBetween(mf, mt), income = monthIncome(ui.month), lim = S.settings.monthlyLimit, left = income - spent;
   const dim = new Date(ui.month.getFullYear(), ui.month.getMonth() + 1, 0).getDate(), dl = isCur ? dim - t.getDate() + 1 : 0;
   let h = moneySwitch() + monthNav();
+  // one short heads-up line; tap for all of them
   if (isCur) {
-    const al = computeAlerts().sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad')).slice(0, 2);
-    if (al.length) h += `<div class="alerts">${al.map(a => `<div class="alert ${a.lvl}">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('')}</div>`;
+    const al = computeAlerts().sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
+    if (al.length) h += `<button class="alert ${al[0].lvl} alertbtn" data-act="detail" data-kind="alerts"><span>${al[0].lvl === 'bad' ? '⚠️' : '⏳'}</span><span class="grow">${al[0].msg.replace(/<br>/g, ' ')}</span>${al.length > 1 ? `<span class="more">+${al.length - 1}</span>` : ''}<span class="chev">›</span></button>`;
   }
   // the pocket: money left
   h += `<div class="card pocket"><h2>Money left${isCur ? ' this month' : ` in ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`}</h2>`;
   if (income > 0) {
     h += `<div class="big" style="color:${left < 0 ? 'var(--bad)' : 'var(--good)'}">${left < 0 ? '−' : ''}${money(Math.abs(left))}</div>${bar(spent / income)}
       <div class="row between sub"><span>Income ${money(income)}</span><span>Spent ${money(spent)}</span></div>
-      ${isCur && left > 0 ? `<p class="perday">You can spend about <b>${money(left / dl)}</b> a day for the next ${dl} day${dl > 1 ? 's' : ''}.</p>` : ''}
-      ${left < 0 ? `<p class="perday">You've spent <b>${money(-left)}</b> more than you earned.</p>` : ''}`;
+      ${isCur && left > 0 ? `<p class="perday">About <b>${money(left / dl)}</b> a day for ${dl} more day${dl > 1 ? 's' : ''}</p>` : ''}`;
   } else {
-    h += `<div class="big">${money(spent)}</div><p class="perday">spent so far. Add your monthly income to see how much is left.</p>
+    h += `<div class="big">${money(spent)}</div><p class="perday">spent so far. Add your income to see what's left.</p>
       <button class="btn small primary" data-act="tab" data-tab="settings">Add monthly income</button>`;
   }
   h += `</div>`;
@@ -791,7 +812,7 @@ function viewMoney() {
   const ws = weekStart(t), we = addDays(ws, 6), wSpent = spentBetween(ymd(ws), ymd(we)), wl = S.settings.weeklyLimit;
   const tbar = p => `<span class="tbar ${barClass(p)}"><i style="width:${Math.min(100, p * 100).toFixed(1)}%"></i></span>`;
   h += `<div class="tiles">
-    <button class="tile" data-act="incomeSheet"><span>Income</span><b>${money(income)}</b><small>${S.settings.monthlyIncome || income ? 'See details' : 'Not set'}</small></button>
+    <button class="tile" data-act="incomeSheet"><span>Income</span><b>${money(income)}</b><small>${S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
     <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings"'}><span>Limit used</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
     <button class="tile" data-act="weekSheet"><span>This week</span><b>${money(wSpent)}</b><small>${wl ? `of ${money(wl)}` : 'spent'}</small>${wl ? tbar(wSpent / wl) : ''}</button>
   </div>`;
@@ -800,19 +821,76 @@ function viewMoney() {
     const qa = quickAdds();
     if (qa.length) h += `<div class="quick"><span class="qlabel">Quick add</span><div class="qrow">${qa.map((q, i) => { const c = catById(q.cat) || UNCAT; return `<button class="qchip" data-act="quickAdd" data-i="${i}"><span aria-hidden="true">${catIcon(c)}</span>${esc(q.note)} <b>${money(q.amount)}</b></button>`; }).join('')}</div></div>`;
   }
-  h += sharedCard() + savingsCard() + (isCur ? billsCard() : '');
-  // categories
-  const rows = catRows(mf, mt);
-  h += `<div class="card"><div class="cardhead"><h2>Where it went</h2>${rows.length ? '<span class="sub">Tap one to see it all</span>' : ''}</div>${rows.length ? rows.map(({ c, v }) =>
-    `<button class="catrow" data-act="catSheet" data-cat="${esc(c.id)}" data-month="${key}">${avatarHTML(c, true)}<span class="grow"><span class="row between"><span class="cname">${esc(c.name)}</span><b class="amt">${money(v)}</b></span>
-      ${catLimit(c, ui.month) ? bar(v / catLimit(c, ui.month), true) : `<span class="bar thin"><i style="width:${(spent ? v / spent * 100 : 0).toFixed(1)}%;background:${c.color}"></i></span>`}
-      <span class="sub">${spent ? Math.round(v / spent * 100) : 0}% of spending${c.limit ? ` · limit ${money(catLimit(c, ui.month))}${catLimit(c, ui.month) > c.limit ? ` (incl. ${money(catLimit(c, ui.month) - c.limit)} carried over)` : ''}` : ''}</span></span></button>`).join('') : `<div class="empty">No expenses ${isCur ? 'yet this month' : 'this month'}. Tap <b>+</b> to add one.</div>`}</div>`;
-  h += noSpendCard();
+  // everything else: one line each, tap for the details
+  h += `<div class="card mlist">${moneyRows(isCur, mf, mt, spent)}</div>`;
   // recent
-  const recent = S.tx.filter(x => x.date >= mf && x.date <= mt).sort(sortTx).slice(0, 5);
-  if (recent.length) h += `<div class="card"><div class="cardhead"><h2>Recent</h2><button class="linkbtn" data-act="tab" data-tab="history">See all</button></div>${recent.map(txRow).join('')}</div>`;
+  const recent = S.tx.filter(x => x.date >= mf && x.date <= mt).sort(sortTx).slice(0, 3);
+  h += `<div class="card"><div class="cardhead"><h2>Recent</h2>${recent.length ? '<button class="linkbtn" data-act="tab" data-tab="history">See all</button>' : ''}</div>${recent.length ? recent.map(txRow).join('') : `<p class="sub" style="margin:0">No expenses ${isCur ? 'yet this month' : 'this month'}. Tap <b>+</b> to add one.</p>`}</div>`;
   return `<div class="col">${h}</div>`;
 }
+function shortDue(ds) { const t = ymd(today()); return ds === t ? 'today' : ds === ymd(addDays(today(), 1)) ? 'tomorrow' : fmtDay(parse(ds), { month: 'short', day: 'numeric' }); }
+function mrow(act, kind, icon, title, sub, right, tone) {
+  return `<button class="mrow" data-act="${act}"${kind ? ` data-kind="${kind}"` : ''}><span class="micon" aria-hidden="true">${icon}</span><span class="grow"><span class="mtitle">${title}</span><span class="msub">${sub}</span></span>${right ? `<span class="mright ${tone || ''}">${right}</span>` : ''}<span class="chev" aria-hidden="true">›</span></button>`;
+}
+function moneyRows(isCur, mf, mt, spent) {
+  let h = '';
+  // where it went
+  const cr = catRows(mf, mt), top = cr[0];
+  h += mrow('detail', 'cats', '📊', 'Where it went', top ? `Most on ${esc(top.c.name)} (${Math.round(top.v / Math.max(spent, 1) * 100)}%)` : 'No expenses yet', spent ? `${money(spent)}<small>spent</small>` : '');
+  // bills
+  if (isCur) {
+    if (S.bills.length) {
+      const nx = upcomingBills(30).filter(x => !x.skipped)[0], monthly = S.bills.reduce((t, b) => t + billMonthly(b), 0);
+      h += mrow('detail', 'bills', '💳', 'Upcoming bills', nx ? `Next: ${esc(nx.b.name)}, ${shortDue(nx.ds)}` : 'Nothing due soon', `${money(monthly)}<small>a month</small>`);
+    } else h += mrow('billNew', '', '💳', 'Bills & subscriptions', 'Add rent, phone or Netflix once', 'Add');
+  }
+  // savings
+  const g = S.settings.savingsGoal, p = savingsPlan(g, ui.month);
+  if (!p.income) h += mrow('detail', 'savings', '🎯', 'Savings goal', 'Add your income first', '');
+  else if (!g) h += mrow('detail', 'savings', '🎯', 'Savings goal', 'Choose how much to save each month', 'Set');
+  else if (p.canSpend >= 0) h += mrow('detail', 'savings', '🎯', `Saving ${money(g)}`, `Can spend ${money(p.canSpend)} more`, !p.isCur ? '' : p.projSave >= g ? 'On track' : `${money(p.short)} short`, !p.isCur ? '' : p.projSave >= g ? 'good' : 'warn');
+  else h += mrow('detail', 'savings', '🎯', `Saving ${money(g)}`, `${money(-p.canSpend)} over your plan`, 'Over', 'bad');
+  // shared costs
+  if (S.tx.some(t => owedAmount(t)) || S.settlements.length) {
+    const b = splitBalance();
+    h += mrow('splitList', '', '⇄', 'Shared costs', balanceLine(b).replace(/<[^>]+>/g, ''), Math.abs(b) < 0.005 ? 'Settled' : money(Math.abs(b)), Math.abs(b) < 0.005 ? 'good' : b > 0 ? 'good' : 'bad');
+  }
+  // no-spend
+  const st = noSpendStats(ui.month), ng = S.settings.noSpendGoal;
+  h += mrow('detail', 'nospend', '🌱', 'No-spend days', `${st.count}${ng ? ` of ${ng}` : ''} this month${isCur && st.streak ? ` · 🔥 ${st.streak}-day streak` : ''}`, '');
+  return h;
+}
+function catsCard() {
+  const [mf, mt] = monthRange(ui.month), key = monthKey(ui.month), spent = spentBetween(mf, mt), rows = catRows(mf, mt);
+  return `<div class="card"><div class="cardhead"><h2>Where it went</h2></div>${rows.length ? `<p class="sub" style="margin:0 0 4px">Tap a category to see every expense in it.</p>` + rows.map(({ c, v }) =>
+    `<button class="catrow" data-act="catSheet" data-cat="${esc(c.id)}" data-month="${key}">${avatarHTML(c, true)}<span class="grow"><span class="row between"><span class="cname">${esc(c.name)}</span><b class="amt">${money(v)}</b></span>
+      ${catLimit(c, ui.month) ? bar(v / catLimit(c, ui.month), true) : `<span class="bar thin"><i style="width:${(spent ? v / spent * 100 : 0).toFixed(1)}%;background:${c.color}"></i></span>`}
+      <span class="sub">${spent ? Math.round(v / spent * 100) : 0}% of spending${c.limit ? ` · limit ${money(catLimit(c, ui.month))}${catLimit(c, ui.month) > c.limit ? ` (incl. ${money(catLimit(c, ui.month) - c.limit)} carried over)` : ''}` : ''}</span></span></button>`).join('') : '<div class="empty">No expenses this month.</div>'}
+    <div class="billtotal"><span>Total spent</span><b>${money(spent)}</b></div></div>`;
+}
+/* ---------- detail pop-ups for the Money tab rows ---------- */
+function detailContent(kind) {
+  if (kind === 'bills') return ['Upcoming bills', billsCard()];
+  if (kind === 'savings') return [S.settings.savingsGoal && !ui.editGoal ? `Saving ${money(S.settings.savingsGoal).replace(/<[^>]+>/g, '')} a month` : 'Savings goal', savingsCard()];
+  if (kind === 'cats') return [`Where it went · ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`, catsCard()];
+  if (kind === 'nospend') return ['No-spend days', noSpendCard()];
+  if (kind === 'alerts') { const al = computeAlerts(); return ['Heads up', al.length ? `<div class="alerts">${al.map(a => `<div class="alert ${a.lvl}">${a.lvl === 'bad' ? '⚠️' : '⏳'} <div>${a.msg}</div></div>`).join('')}</div>` : '<div class="empty">All good. Nothing needs your attention.</div>']; }
+  return ['', ''];
+}
+function openDetail(kind) {
+  currentModal = null;
+  const [title, body] = detailContent(kind);
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet tall detail" id="detailSheet" data-kind="${kind}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheethead"><h2>${esc(title)}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div><div id="detailBody">${body}</div></div></div>`;
+}
+function refreshDetail() {
+  const d = document.getElementById('detailSheet'); if (!d) return;
+  const [title, body] = detailContent(d.dataset.kind), b = document.getElementById('detailBody'), sc = d.scrollTop;
+  const a = document.activeElement, keep = a && d.contains(a) && a.name && a.form ? [a.form.id, a.name, a.value] : null;
+  b.innerHTML = body; d.querySelector('.sheethead h2').textContent = title; d.scrollTop = sc;
+  if (keep) { const el = document.querySelector(`#detailBody #${keep[0]} [name="${keep[1]}"]`); if (el) { el.value = keep[2]; el.focus({ preventScroll: true }); } }
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="detail"]'); if (el && unlocked) openDetail(el.dataset.kind); });
 
 /* ---------- Savings goal: how much you can still spend and still save your target ---------- */
 function fixedIdsSet() { return new Set(S.categories.filter(c => /rent|bill|tuition|insurance/i.test(c.name)).map(c => c.id)); }
@@ -950,7 +1028,8 @@ function splitListSheet() {
   const list = S.tx.filter(t => owedAmount(t));
   const b = splitBalance();
   openListSheet('Shared costs', list, {
-    head: `<div class="sheettotal"><span class="sub">Balance</span><b style="font-size:24px">${balanceLine(b)}</b><span class="sub">${list.length} shared expense${list.length === 1 ? '' : 's'}${S.settlements.length ? ` · ${S.settlements.length} payment${S.settlements.length > 1 ? 's' : ''} between you` : ''}</span></div>`,
+    head: `<div class="sheettotal"><span class="sub">Balance</span><b style="font-size:24px">${balanceLine(b)}</b><span class="sub">${list.length} shared expense${list.length === 1 ? '' : 's'}${S.settlements.length ? ` · ${S.settlements.length} payment${S.settlements.length > 1 ? 's' : ''} between you` : ''}</span></div>
+      ${Math.abs(b) >= 0.005 ? '<button class="btn primary" data-act="settleUp" style="width:100%;margin:4px 0 8px">Settle up</button>' : ''}`,
     empty: 'No shared expenses yet. When you add an expense, choose who paid and whether it’s shared.',
     foot: S.settlements.length ? `<div class="daygroup"><h3><span>Payments between you</span></h3>${[...S.settlements].sort((a, z) => a.date < z.date ? 1 : -1).map(x => `<div class="tx"><span class="avatar" style="background:var(--accent-soft);color:var(--accent)" aria-hidden="true">⇄</span><div class="mid"><div>${payerIsMe(x) ? `You paid ${esc(otherName())}` : `${esc(otherName())} paid you`}</div><div class="sub">${fmtDay(parse(x.date), { month: 'short', day: 'numeric' })}${x.note ? ' · ' + esc(x.note) : ''}</div></div><span class="amt">${money(x.amount)}</span><button class="x" data-act="delSettle" data-id="${esc(x.id)}" aria-label="Delete this payment">×</button></div>`).join('')}</div>` : ''
   });
