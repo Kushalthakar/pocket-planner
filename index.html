@@ -423,6 +423,18 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .srow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 @media (max-width:420px){.syncbadge .bt{display:none}.syncbadge{padding:0;width:34px;height:34px;justify-content:center}.lock{gap:5px}.lock .iconbtn{width:38px;height:38px}header.top h1{font-size:19px}}
+/* grouped form */
+.fgroup{margin-bottom:14px}
+.fgroup h2{font-size:17px;margin:0 0 12px}
+.fgroup .f:last-of-type{margin-bottom:6px}
+.fhint{font-size:14px;color:var(--muted);margin:4px 0 0;line-height:1.45}
+.fhint:empty{display:none}
+.btn.wide{width:100%;min-height:50px;font-size:17px;margin-bottom:16px}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;width:100%;min-height:48px;text-align:left;display:block}
+input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left}
+.wline{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.wline span:first-child{flex:1}
+.wline span:last-child{white-space:nowrap}
 /* settings list */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .settings{max-width:620px}
@@ -497,7 +509,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.10.0';
+const APP_VERSION = '7.10.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -547,7 +559,7 @@ function normalize(d) {
   out.envelopes = Array.isArray(d.envelopes) ? d.envelopes.filter(x => x && typeof x.name === 'string').slice(0, 20).map(x => ({
     id: String(x.id || uid()), name: x.name.slice(0, 30), amount: num(x.amount), cats: Array.isArray(x.cats) ? x.cats.map(String).slice(0, 40) : [], icon: typeof x.icon === 'string' ? x.icon.slice(0, 8) : '', created: Number(x.created) || 0 })) : [];
   out.wishes = Array.isArray(d.wishes) ? d.wishes.filter(x => x && typeof x.name === 'string').slice(0, 100).map(x => ({
-    id: String(x.id || uid()), name: x.name.slice(0, 60), price: num(x.price), saved: num(x.saved), done: DATE_RE.test(x.done) ? x.done : '', by: typeof x.by === 'string' ? x.by.slice(0, 40) : undefined, created: Number(x.created) || 0 })) : [];
+    id: String(x.id || uid()), name: x.name.slice(0, 60), price: num(x.price), saved: num(x.saved), goal: /^\d{4}-(0[1-9]|1[0-2])$/.test(x.goal) ? x.goal : '', done: DATE_RE.test(x.done) ? x.done : '', by: typeof x.by === 'string' ? x.by.slice(0, 40) : undefined, created: Number(x.created) || 0 })) : [];
   out.sync = { stamps: {}, tombs: {} };
   if (d.sync && typeof d.sync === 'object') for (const f of ['stamps', 'tombs']) { const o = d.sync[f]; if (o && typeof o === 'object') for (const k in o) if (typeof o[k] === 'number' && isFinite(o[k])) out.sync[f][k] = o[k]; }
   return out;
@@ -627,7 +639,7 @@ function firstDataMonth() {
   for (const t of S.tx) if (t.date.slice(0, 7) < first) first = t.date.slice(0, 7);
   return first;
 }
-const PAY_FREQS = { monthly: 'Once a month', semimonthly: 'Twice a month (1st and 15th)', biweekly: 'Every 2 weeks', weekly: 'Every week' };
+const PAY_FREQS = { monthly: 'Once a month', semimonthly: 'Twice a month, on the 1st and 15th', biweekly: 'Every 2 weeks', weekly: 'Every week' };
 const PAYS_PER_YEAR = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
 function payOn() { const s = S.settings; return s.payFreq !== 'monthly' && s.payAmount > 0 && (s.payFreq === 'semimonthly' || DATE_RE.test(s.payDate)); }
 function payPeriod(d) {
@@ -966,7 +978,7 @@ function moneyRows(isCur, mf, mt, spent) {
   } else if (isCur) h += mrow('detail', 'env', '✉️', 'Envelopes', 'Split your income into pots', 'Set up');
   // wish list
   const wl = S.wishes.filter(w => !w.done);
-  if (wl.length) { const nx = wishPlan().sort((a, b) => a.weeks - b.weeks)[0]; h += mrow('detail', 'wish', '⭐', 'Wish list', nx ? `${esc(nx.w.name)}: ${weeksText(nx.weeks)}` : `${wl.length} things`, `${wl.length}<small>${wl.length === 1 ? 'thing' : 'things'}</small>`); }
+  if (wl.length) { const nx = wishPlan().sort((a, b) => a.sortKey - b.sortKey)[0]; h += mrow('detail', 'wish', '⭐', 'Wish list', nx ? `${esc(nx.w.name)}: ${nx.w.goal && nx.months > 0 ? `${money(nx.perMonth)} a month` : wishLine(nx).toLowerCase()}` : `${wl.length} things`, `${wl.length}<small>${wl.length === 1 ? 'thing' : 'things'}</small>`); }
   else if (isCur) h += mrow('detail', 'wish', '⭐', 'Wish list', 'Things you want to save up for', 'Add');
   // no-spend
   const st = noSpendStats(ui.month), ng = S.settings.noSpendGoal;
@@ -1028,7 +1040,21 @@ function weeklySaving() {
 }
 function wishPlan() {
   const r = weeklySaving();
-  return S.wishes.filter(w => !w.done).map(w => { const need = Math.max(0, w.price - w.saved); return { w, need, weeks: need <= 0 ? 0 : r > 0 ? Math.ceil(need / r) : Infinity }; });
+  const t = today(), nowM = t.getFullYear() * 12 + t.getMonth();
+  return S.wishes.filter(w => !w.done).map(w => {
+    const need = Math.max(0, w.price - w.saved), weeks = need <= 0 ? 0 : r > 0 ? Math.ceil(need / r) : Infinity;
+    let months = 0, perMonth = 0;
+    if (w.goal) { const [y, m] = w.goal.split('-').map(Number); months = y * 12 + m - 1 - nowM + 1; perMonth = months > 0 ? need / months : need; }
+    return { w, need, weeks, months, perMonth, sortKey: w.goal ? months * 4.345 : weeks };
+  });
+}
+function goalName(g) { const [y, m] = g.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); }
+function wishLine(x) {
+  if (x.need <= 0) return 'Ready to buy';
+  if (!x.w.goal) return weeksText(x.weeks).replace(/^a/, 'A');
+  if (x.months <= 0) return `${goalName(x.w.goal)} has passed. Tap to pick a new month`;
+  const r = weeklySaving() * 52 / 12;
+  return `Save ${money(x.perMonth)} a month to buy it by ${goalName(x.w.goal)}${r > 0 && x.perMonth > r ? ' (more than you usually save)' : ''}`;
 }
 function weeksText(n) { return n === 0 ? 'ready to buy' : !isFinite(n) ? 'set a savings goal to see when' : n === 1 ? 'about 1 week of saving' : n < 9 ? `about ${n} weeks of saving` : `about ${Math.round(n / 4.345)} months of saving`; }
 function wishCard() {
@@ -1036,8 +1062,8 @@ function wishCard() {
   let h = `<div class="cardhead"><h2>Wish list</h2><button class="linkbtn" data-act="wishEdit">+ Add</button></div>`;
   if (!plan.length && !done.length) return h + `<p class="sub" style="margin-top:0">Add things you'd like to buy. You'll see how many weeks of saving each one takes${r ? '' : ' once you set a savings goal'}.</p><button class="btn primary" data-act="wishEdit">Add something</button>`;
   h += `<p class="sub" style="margin-top:0">${r > 0 ? `Based on saving about ${money(r)} a week${S.settings.savingsGoal ? ' (your savings goal)' : ' (what you saved in recent months)'}.` : 'Set a savings goal to see how long each one takes.'}</p>`;
-  h += plan.sort((a, b) => a.weeks - b.weeks).map(({ w, weeks }) => `<button class="envrow" data-act="wishEdit" data-id="${esc(w.id)}"><div class="row between"><b>${esc(w.name)}</b><b>${money(w.price)}</b></div>
-    ${w.saved > 0 ? bar(w.saved / Math.max(w.price, 0.01)) : ''}<div class="row between sub"><span>${weeks === 0 ? '✅ Ready to buy' : weeksText(weeks).replace(/^a/, 'A')}</span><span>${w.saved > 0 ? `${money(w.saved)} put aside` : ''}</span></div></button>`).join('');
+  h += plan.sort((a, b) => a.sortKey - b.sortKey).map(x => `<button class="envrow" data-act="wishEdit" data-id="${esc(x.w.id)}"><div class="row between"><b>${esc(x.w.name)}</b><b>${money(x.w.price)}</b></div>
+    ${x.w.saved > 0 ? bar(x.w.saved / Math.max(x.w.price, 0.01)) : ''}<div class="wline sub"><span>${x.need <= 0 ? '✅ ' : x.w.goal ? '📅 ' : ''}${wishLine(x)}</span>${x.w.saved > 0 ? `<span>${money(x.w.saved)} put aside</span>` : ''}</div></button>`).join('');
   if (done.length) h += `<details class="wdone"><summary>Bought (${done.length})</summary>${done.map(w => `<div class="row between sub" style="padding:6px 0"><span>${esc(w.name)}</span><span>${money(w.price)} · ${fmtDay(parse(w.done), { month: 'short', day: 'numeric' })}</span></div>`).join('')}</details>`;
   return h;
 }
@@ -1048,6 +1074,8 @@ function wishForm(id) {
       <label class="f"><span>What is it?</span><input type="text" name="name" maxlength="60" required value="${w ? esc(w.name) : ''}" placeholder="e.g. AirPods"></label>
       <div class="split"><label class="f"><span>Price</span><input type="number" name="price" min="0" step="0.01" inputmode="decimal" required value="${w ? w.price : ''}"></label>
       <label class="f"><span>Put aside so far</span><input type="number" name="saved" min="0" step="0.01" inputmode="decimal" value="${w && w.saved ? w.saved : ''}" placeholder="0"></label></div>
+      <label class="f"><span>Buy by (optional)</span><input type="month" name="goal" value="${w && w.goal ? w.goal : ''}" min="${ymd(today()).slice(0, 7)}"></label>
+      <p class="fhint">Pick a month and you'll see how much to put aside each month. Leave it empty to see how long it takes at your usual saving.</p>
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">${w ? '<button type="button" class="btn danger" data-act="wishDel" style="margin-right:auto">Delete</button><button type="button" class="btn" data-act="wishBought">Bought it</button>' : '<button type="button" class="btn" data-act="closeModal">Cancel</button>'}<button class="btn primary">Save</button></div>
     </form></div></div>`;
 }
@@ -1537,7 +1565,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.act === 'payFreq') { const v = el.value, g = id => document.getElementById(id); if (g('fMonthly')) g('fMonthly').hidden = v !== 'monthly'; if (g('fPay')) g('fPay').hidden = v === 'monthly'; if (g('fPayDate')) g('fPayDate').hidden = v === 'semimonthly'; }
+  if (el.dataset.act === 'payFreq') { const v = el.value, g = id => document.getElementById(id); if (g('fMonthly')) g('fMonthly').hidden = v !== 'monthly'; if (g('fPay')) g('fPay').hidden = v === 'monthly'; if (g('fPayDate')) g('fPayDate').hidden = v === 'semimonthly'; payEstimate(); }
   if (el.name === 'split' && el.form && el.form.id === 'txForm') { const f = document.getElementById('splitAmtField'); if (f) f.hidden = el.value !== 'custom'; }
   if (el.name === 'type' && el.form && el.form.id === 'txForm') { const f = document.getElementById('splitField'); if (f) f.hidden = el.value === 'income'; }
   if (el.dataset.cat && el.dataset.field === 'roll') { const c = catById(el.dataset.cat); if (c) { c.roll = el.checked ? 'carry' : ''; save(); toast(el.checked ? 'Unused budget will carry over' : 'Unused budget stays as savings'); } }
@@ -1676,21 +1704,32 @@ function settingsPage(p) {
     case 'look': return `<div class="card"><h2 class="vh">Appearance</h2>
     <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
     <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>`;
-    case 'income': return `<div class="card"><h2 class="vh">Income & limits</h2>
-    <form id="settingsForm">
+    case 'income': {
+      const freq = s.payFreq, est = s.payAmount ? money(s.payAmount * PAYS_PER_YEAR[freq] / 12) : '';
+      return `<form id="settingsForm">
+    <div class="card fgroup"><h2>Your pay</h2>
+      <label class="f"><span>How often you're paid</span><select name="payFreq" data-act="payFreq">${Object.entries(PAY_FREQS).map(([v, n]) => `<option value="${v}" ${freq === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="f" id="fMonthly" ${freq !== 'monthly' ? 'hidden' : ''}><span>Monthly income, after tax</span><input type="number" name="monthlyIncome" min="0" step="0.01" inputmode="decimal" value="${s.monthlyIncome || ''}" placeholder="e.g. 2000"></label>
+      <div id="fPay" ${freq === 'monthly' ? 'hidden' : ''}>
+        <label class="f"><span>Each paycheque, after tax</span><input type="number" name="payAmount" min="0" step="0.01" inputmode="decimal" value="${s.payAmount || ''}" placeholder="e.g. 1100"></label>
+        <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of a recent payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
+        <p class="fhint" id="payEst">${est ? `That's about <b>${est}</b> a month.` : ''}</p>
+        <p class="fhint">The Money tab shows what's left until your next payday.</p>
+      </div>
+    </div>
+    <div class="card fgroup"><h2>Limits and goals</h2>
+      <label class="f"><span>Monthly spending limit</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="None"></label>
+      <label class="f"><span>Weekly spending limit</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="None"></label>
+      <label class="f"><span>Monthly savings goal</span><input type="number" name="savingsGoal" min="0" step="1" inputmode="decimal" value="${s.savingsGoal || ''}" placeholder="None"></label>
+      <p class="fhint">Leave a box empty if you don't want that limit or goal.</p>
+    </div>
+    <div class="card fgroup"><h2>Other</h2>
       <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
-      <label class="f"><span>Other person's name (for shared costs${cfg ? ', used until their phone joins' : ''})</span><input type="text" name="partnerName" maxlength="30" value="${esc(s.partnerName || '')}" placeholder="e.g. Sam" autocomplete="off"></label>
-      <label class="f"><span>Monthly savings goal (0 = none)</span><input type="number" name="savingsGoal" min="0" step="1" inputmode="decimal" value="${s.savingsGoal || ''}" placeholder="e.g. 400"></label>
-      <label class="f"><span>How often you're paid</span><select name="payFreq" data-act="payFreq">${Object.entries(PAY_FREQS).map(([v, n]) => `<option value="${v}" ${s.payFreq === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="f" id="fMonthly" ${s.payFreq !== 'monthly' ? 'hidden' : ''}><span>Monthly income (after tax)</span><input type="number" name="monthlyIncome" min="0" step="0.01" inputmode="decimal" value="${s.monthlyIncome || ''}" placeholder="e.g. 2000"></label>
-      <div id="fPay" ${s.payFreq === 'monthly' ? 'hidden' : ''}><div class="split"><label class="f"><span>Each paycheque (after tax)</span><input type="number" name="payAmount" min="0" step="0.01" inputmode="decimal" value="${s.payAmount || ''}" placeholder="e.g. 1100"></label>
-        <label class="f" id="fPayDate" ${s.payFreq === 'semimonthly' ? 'hidden' : ''}><span>A recent payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label></div>
-        <p class="sub" style="margin-top:0">The Money tab will show what's left until your next payday.${s.payFreq !== 'monthly' && s.payAmount ? ` For monthly views this counts as about ${money(s.monthlyIncome)} a month.` : ''}</p></div>
-      <label class="f"><span>Monthly spending limit (0 = none)</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="0"></label>
-      <label class="f"><span>Weekly spending limit (0 = none)</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="0"></label>
-      <button class="btn primary">Save</button>
-    </form>
-  </div>`;
+      <label class="f"><span>Other person's name, for shared costs${cfg ? ' (used until their phone joins)' : ''}</span><input type="text" name="partnerName" maxlength="30" value="${esc(s.partnerName || '')}" placeholder="e.g. Sam" autocomplete="off"></label>
+    </div>
+    <button class="btn primary wide">Save</button>
+  </form>`;
+    }
     case 'cats': return `<div class="card"><h2 class="vh">Categories & monthly limits</h2>
     ${S.categories.map(c => `<div class="catedit">
       <input type="color" value="${c.color}" data-cat="${esc(c.id)}" data-field="color" aria-label="Colour">
@@ -1737,7 +1776,7 @@ function viewSettings() {
   const shareRight = !cfg ? ['Off', ''] : [esc(syncLabel()), ['token', 'repo', 'key', 'full'].includes(syncState.status) ? 'bad' : 'good'];
   return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="money" aria-label="Back to Money">‹</button><h1>Settings</h1></div><div class="settings">
   ${group('Money', [
-    mrow('spage', 'income', '💰', 'Income & limits', payOn() ? `${money(s.payAmount)} ${PAY_FREQS[s.payFreq].toLowerCase().replace(/ \(.*/, '')}${lim ? ` · ${money(lim)} limit` : ''}` : inc ? `${money(inc)} income${lim ? ` · ${money(lim)} limit` : ''}` : 'Add your monthly income', ''),
+    mrow('spage', 'income', '💰', 'Income & limits', payOn() ? `${money(s.payAmount)} ${PAY_FREQS[s.payFreq].toLowerCase().replace(/,.*/, '')}${lim ? ` · ${money(lim)} limit` : ''}` : inc ? `${money(inc)} income${lim ? ` · ${money(lim)} limit` : ''}` : 'Add your monthly income', ''),
     mrow('spage', 'cats', '🏷️', 'Categories', `${plural(S.categories.length, 'category').replace('categorys', 'categories')}${withLim ? ` · ${withLim} with limits` : ''}`, ''),
     mrow('billsSheet', '', '💳', 'Bills & subscriptions', S.bills.length ? `${plural(S.bills.length, 'bill')} · ${money(billM)} a month` : 'Add rent, phone, streaming…', ''),
     mrow('spage', 'tabs', '🗂️', 'Tabs & sections', `${plural(S.tabs.length, 'tab')} · ${plural(S.sections.length, 'section')}`, '')])}
@@ -2246,7 +2285,12 @@ document.addEventListener('input', e => {
 });
 let histTimer;
 document.addEventListener('change', e => rememberDraft(e.target));
-document.addEventListener('input', e => { if (e.target.id === 'searchQ') { ui.searchQ = e.target.value; const r = document.getElementById('searchRes'); if (r) r.innerHTML = searchResults(e.target.value); } });
+function payEstimate() {
+  const f = document.getElementById('settingsForm'), o = document.getElementById('payEst'); if (!f || !o || !f.payAmount) return;
+  const a = num(f.payAmount.value), v = f.payFreq.value;
+  o.innerHTML = a > 0 && PAYS_PER_YEAR[v] ? `That's about <b>${money(a * PAYS_PER_YEAR[v] / 12)}</b> a month.` : '';
+}
+document.addEventListener('input', e => { if (e.target.name === 'payAmount') payEstimate(); if (e.target.id === 'searchQ') { ui.searchQ = e.target.value; const r = document.getElementById('searchRes'); if (r) r.innerHTML = searchResults(e.target.value); } });
 
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
@@ -2279,7 +2323,8 @@ document.addEventListener('submit', e => {
   } else if (f.id === 'wishForm') {
     const name = f.name.value.trim(); if (!name) return;
     let w = S.wishes.find(x => x.id === f.dataset.id);
-    if (!w) { w = { id: uid(), name, price: num(f.price.value), saved: num(f.saved.value), done: '', by: myDeviceId(), created: Date.now() }; S.wishes.push(w); } else Object.assign(w, { name, price: num(f.price.value), saved: num(f.saved.value) });
+    const goal = /^\d{4}-\d{2}$/.test(f.goal.value) ? f.goal.value : '';
+    if (!w) { w = { id: uid(), name, price: num(f.price.value), saved: num(f.saved.value), goal, done: '', by: myDeviceId(), created: Date.now() }; S.wishes.push(w); } else Object.assign(w, { name, price: num(f.price.value), saved: num(f.saved.value), goal });
     save(); closeModal(); render(); toast(`${esc(name)} saved`);
   } else if (f.id === 'settingsForm') {
     S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
@@ -2551,7 +2596,7 @@ function wishEnvCommand(raw, s) {
   if (/^(?:show|what'?s|what is|see|open|list)?\s*(?:on\s+|in\s+)?(?:my\s+|the\s+)?wish\s*list\??$/.test(s) || /^how long (?:until|till|before) i can (?:buy|afford|get)\b/.test(s)) {
     const pl = wishPlan();
     if (!pl.length) { botSay('Your wish list is empty. Try "add AirPods 249 to my wish list".'); return true; }
-    botSay(`Your wish list:<ul>${pl.sort((a, b) => a.weeks - b.weeks).map(x => `<li><b>${esc(x.w.name)}</b> ${money(x.w.price)}: ${weeksText(x.weeks)}</li>`).join('')}</ul>`);
+    botSay(`Your wish list:<ul>${pl.sort((a, b) => a.sortKey - b.sortKey).map(x => `<li><b>${esc(x.w.name)}</b> ${money(x.w.price)}: ${wishLine(x).replace(/^[A-Z]/, c => c.toLowerCase())}</li>`).join('')}</ul>`);
     return true;
   }
   if (/^(?:show|what'?s|what is|how are|how'?s)?\s*(?:left\s+in\s+)?(?:my\s+|the\s+)?envelopes?\??$/.test(s) || (m = s.match(/^(?:how much (?:is |do i have )?)?(?:left|remaining)\s+in\s+(?:my\s+|the\s+)?(.+?)\s+envelope\??$/))) {
