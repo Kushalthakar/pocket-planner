@@ -391,6 +391,17 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .alertbtn .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .alertbtn .more{font-weight:700;font-size:13px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,currentColor 15%,transparent)}
 .chev{color:var(--muted);font-size:22px;line-height:1;margin-left:2px}
+/* settings list */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.settings{max-width:620px}
+.sgroup{margin-bottom:18px}
+.slabel{font-size:14px;font-weight:600;line-height:1.2;color:var(--muted);margin:0 4px 8px;letter-spacing:0}
+.settings .mrow{min-height:58px;padding:11px 0}
+.spage{max-width:620px}.spage .card{margin-bottom:14px}
+.center{text-align:center}
+/* swipe-to-close */
+.sheet{overscroll-behavior:contain}
+.sheet.dragging{transition:none!important;animation:none!important}
 .mlist{padding:4px 16px}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;color:var(--ink);padding:13px 0;min-height:64px;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}
@@ -425,7 +436,7 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 <div id="banner"></div>
 <header class="top">
   <h1><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v7a8 8 0 0 1-16 0z"/><path d="M8 9.5c1.2 1.3 2.5 2 4 2s2.8-.7 4-2"/></svg></span>Pocket Planner</h1>
-  <div class="lock"><button id="syncBadge" class="syncbadge" data-act="tab" data-tab="settings">Private</button>
+  <div class="lock"><button id="syncBadge" class="syncbadge" data-act="tab" data-tab="settings" data-page="sharing">Private</button>
     <button class="iconbtn lockbtn" data-act="tab" data-tab="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="iconbtn lockbtn" data-act="lockNow" aria-label="Lock the app" title="Lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
 </header>
@@ -453,7 +464,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.8.0';
+const APP_VERSION = '7.9.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -761,7 +772,7 @@ function incomeSheet() {
     head: `<div class="sheettotal"><span class="sub">Total income</span><b style="color:var(--good)">${money(monthIncome(ui.month))}</b>
       <span class="sub">Monthly income ${S.settings.monthlyIncome ? money(base) : 'not set'}${list.length ? ` + extra ${money(incomeBetween(a, b))}` : ''}</span></div>`,
     empty: 'No extra income this month.',
-    foot: `<div class="split" style="margin-top:14px"><button class="btn" data-act="tab" data-tab="settings">Change monthly income</button><button class="btn primary" data-act="addIncome">Add extra income</button></div>`
+    foot: `<div class="split" style="margin-top:14px"><button class="btn" data-act="tab" data-tab="settings" data-page="income">Change monthly income</button><button class="btn primary" data-act="addIncome">Add extra income</button></div>`
   });
 }
 
@@ -805,7 +816,7 @@ function viewMoney() {
       ${isCur && left > 0 ? `<p class="perday">About <b>${money(left / dl)}</b> a day for ${dl} more day${dl > 1 ? 's' : ''}</p>` : ''}`;
   } else {
     h += `<div class="big">${money(spent)}</div><p class="perday">spent so far. Add your income to see what's left.</p>
-      <button class="btn small primary" data-act="tab" data-tab="settings">Add monthly income</button>`;
+      <button class="btn small primary" data-act="tab" data-tab="settings" data-page="income">Add monthly income</button>`;
   }
   h += `</div>`;
   // three tiles
@@ -813,7 +824,7 @@ function viewMoney() {
   const tbar = p => `<span class="tbar ${barClass(p)}"><i style="width:${Math.min(100, p * 100).toFixed(1)}%"></i></span>`;
   h += `<div class="tiles">
     <button class="tile" data-act="incomeSheet"><span>Income</span><b>${money(income)}</b><small>${S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
-    <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings"'}><span>Limit used</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
+    <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings" data-page="income"'}><span>Limit used</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
     <button class="tile" data-act="weekSheet"><span>This week</span><b>${money(wSpent)}</b><small>${wl ? `of ${money(wl)}` : 'spent'}</small>${wl ? tbar(wSpent / wl) : ''}</button>
   </div>`;
   // quick add
@@ -1451,13 +1462,15 @@ function viewPlanner() {
 }
 
 /* ---------- Settings tab ---------- */
-function viewSettings() {
+const SETTINGS_PAGES = { income: 'Income & limits', cats: 'Categories', tabs: 'Tabs & sections', sharing: 'Sharing', security: 'Lock & security', look: 'Appearance', chat: 'Assistant chat', backup: 'Backup', updates: 'Updates', reset: 'Erase all data' };
+const LOCK_LABELS = { 0: 'Locks right away', 1: 'Locks after 1 minute', 5: 'Locks after 5 minutes', 15: 'Locks after 15 minutes' };
+function settingsPage(p) {
   const s = S.settings;
-  return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="money" aria-label="Back to Money">‹</button><h1>Settings</h1></div><div class="grid two">
-  <div class="card"><h2>Appearance</h2>
+  switch (p) {
+    case 'look': return `<div class="card"><h2 class="vh">Appearance</h2>
     <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
-    <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>
-  <div class="card"><h2>Income & limits</h2>
+    <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>`;
+    case 'income': return `<div class="card"><h2 class="vh">Income & limits</h2>
     <form id="settingsForm">
       <label class="f"><span>Currency symbol</span><input type="text" name="currency" maxlength="4" value="${esc(s.currency)}"></label>
       <label class="f"><span>Other person's name (for shared costs${cfg ? ', used until their phone joins' : ''})</span><input type="text" name="partnerName" maxlength="30" value="${esc(s.partnerName || '')}" placeholder="e.g. Sam" autocomplete="off"></label>
@@ -1467,8 +1480,8 @@ function viewSettings() {
       <label class="f"><span>Weekly spending limit (0 = none)</span><input type="number" name="weeklyLimit" min="0" step="0.01" inputmode="decimal" value="${s.weeklyLimit || ''}" placeholder="0"></label>
       <button class="btn primary">Save</button>
     </form>
-  </div>
-  <div class="card"><h2>Categories & monthly limits</h2>
+  </div>`;
+    case 'cats': return `<div class="card"><h2 class="vh">Categories & monthly limits</h2>
     ${S.categories.map(c => `<div class="catedit">
       <input type="color" value="${c.color}" data-cat="${esc(c.id)}" data-field="color" aria-label="Colour">
       <input type="text" value="${esc(c.name)}" maxlength="40" data-cat="${esc(c.id)}" data-field="name" aria-label="Name">
@@ -1477,27 +1490,57 @@ function viewSettings() {
       ${c.limit ? `<label class="rollrow"><input type="checkbox" data-cat="${esc(c.id)}" data-field="roll" ${c.roll === 'carry' ? 'checked' : ''}> Carry unused budget to next month${c.roll === 'carry' && catLimit(c) > c.limit ? ` (this month: ${money(catLimit(c))})` : ''}</label>` : ''}</div>`).join('')}
     <p class="sub" style="margin:4px 0 8px">Without carry-over, unused budget simply stays as savings.</p>
     <form id="addCatForm" class="addtask" style="margin-top:4px"><input type="text" name="name" placeholder="New category" maxlength="40"><button class="btn small primary">Add</button></form>
-  </div>
-  <div class="card"><h2>Your tabs & sections</h2>
+  </div>`;
+    case 'tabs': return `<div class="card"><h2 class="vh">Your tabs & sections</h2>
     ${S.tabs.map(t => `<div class="catedit" style="grid-template-columns:1fr 32px"><input type="text" value="${esc(t.name)}" maxlength="24" data-tabname="${esc(t.id)}" aria-label="Tab name"><button class="x" data-act="tabDel" data-id="${esc(t.id)}" aria-label="Delete tab">×</button></div>`).join('')}
     <form id="addTabForm" class="addtask" style="margin-bottom:10px"><input type="text" name="name" placeholder="New tab name" maxlength="24"><button class="btn small primary">Add tab</button></form>
     ${S.sections.length ? S.sections.map(x => `<div class="catedit" style="grid-template-columns:1fr 118px 32px"><span>${esc(x.name)} <span class="sub">${SEC_TYPES[x.type]}</span></span><select data-secmove="${esc(x.id)}" aria-label="Tab">${tabOptions(x.tab)}</select><button class="x" data-act="secDel" data-sec="${esc(x.id)}" aria-label="Delete section">×</button></div>`).join('') : '<div class="sub">No sections yet. Use "+ Add section" at the bottom of any tab.</div>'}
-  </div>
-  ${securityCards()}
-  <div class="card"><h2>Privacy & backup</h2>
+  </div>`;
+    case 'sharing': return securityCards('share');
+    case 'security': return securityCards('lock');
+    case 'chat': return `<div class="card"><h2 class="vh">Assistant chat</h2>
+    <label class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px"><span>Save chat history on this device<br><span class="sub">Off: the chat is forgotten when the app closes.</span></span>
+      <input type="checkbox" data-act="saveChat" ${S.settings.saveChat ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
+    <button class="btn" data-act="clearChat">Clear chat history</button></div>`;
+    case 'backup': return `<div class="card"><h2 class="vh">Privacy & backup</h2>
     <p class="sub" style="margin-top:0">Your data is encrypted on this phone. The app can only connect to GitHub, and only when sharing is on, to pass encrypted data to the other phone. The assistant runs inside the app with no AI service. Backups are encrypted too: to open one, you need the passcode you had when you made it.</p>
     <div class="split"><button class="btn" data-act="export">Export backup</button>
     <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
     <p class="sub">Clearing your browser's site data will erase the app's data, so export a backup now and then.</p>
-  </div>
-  <div class="card"><h2>Assistant chat</h2>
-    <label class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px"><span>Save chat history on this device<br><span class="sub">Off: the chat is forgotten when the app closes.</span></span>
-      <input type="checkbox" data-act="saveChat" ${S.settings.saveChat ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
-    <button class="btn" data-act="clearChat">Clear chat history</button></div>
-  <div class="card"><h2>Updates</h2><p class="sub" style="margin-top:0">Pocket Planner version <b>${APP_VERSION}</b>. Updates only download when you tap the button below. Checking connects to the site the app was installed from and sends none of your data.</p>
-    <button class="btn" data-act="checkUpdate">Check for updates</button></div>
-  <div class="card"><h2>Reset</h2><p class="sub" style="margin-top:0">Delete all expenses, tasks, notes and settings from this device.</p>
-    <button class="btn danger" data-act="erase">Erase all data</button></div>
+  </div>`;
+    case 'updates': return `<div class="card"><h2 class="vh">Updates</h2><p class="sub" style="margin-top:0">Pocket Planner version <b>${APP_VERSION}</b>. Updates only download when you tap the button below. Checking connects to the site the app was installed from and sends none of your data.</p>
+    <button class="btn" data-act="checkUpdate">Check for updates</button></div>`;
+    case 'reset': return `<div class="card"><h2 class="vh">Reset</h2><p class="sub" style="margin-top:0">Delete all expenses, tasks, notes and settings from this device.</p>
+    <button class="btn danger" data-act="erase">Erase all data</button></div>`;
+  }
+  return '';
+}
+function viewSettings() {
+  const p = ui.spage && SETTINGS_PAGES[ui.spage] ? ui.spage : null;
+  if (p) return `<div class="pagehead"><button class="iconbtn" data-act="spage" data-kind="" aria-label="Back to Settings">‹</button><h1>${SETTINGS_PAGES[p]}</h1></div><div class="spage">${settingsPage(p)}</div>`;
+  const s = S.settings, inc = s.monthlyIncome || 0, lim = s.monthlyLimit || 0;
+  const withLim = S.categories.filter(c => c.limit).length;
+  const billM = S.bills.reduce((t, b) => t + billMonthly(b), 0);
+  const la = lsGet(LOCK_AFTER_KEY) ?? '5', th = themeChoice();
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const group = (label, rows) => `<section class="sgroup"><h2 class="slabel">${label}</h2><div class="card mlist">${rows.join('')}</div></section>`;
+  const shareRight = !cfg ? ['Off', ''] : [esc(syncLabel()), ['token', 'repo', 'key', 'full'].includes(syncState.status) ? 'bad' : 'good'];
+  return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="money" aria-label="Back to Money">‹</button><h1>Settings</h1></div><div class="settings">
+  ${group('Money', [
+    mrow('spage', 'income', '💰', 'Income & limits', inc ? `${money(inc)} income${lim ? ` · ${money(lim)} limit` : ''}` : 'Add your monthly income', ''),
+    mrow('spage', 'cats', '🏷️', 'Categories', `${plural(S.categories.length, 'category').replace('categorys', 'categories')}${withLim ? ` · ${withLim} with limits` : ''}`, ''),
+    mrow('billsSheet', '', '💳', 'Bills & subscriptions', S.bills.length ? `${plural(S.bills.length, 'bill')} · ${money(billM)} a month` : 'Add rent, phone, streaming…', ''),
+    mrow('spage', 'tabs', '🗂️', 'Tabs & sections', `${plural(S.tabs.length, 'tab')} · ${plural(S.sections.length, 'section')}`, '')])}
+  ${group('Sharing & privacy', [
+    mrow('spage', 'sharing', '👥', 'Sharing', cfg ? 'With one other phone' : 'Share with one other person', shareRight[0], shareRight[1]),
+    mrow('spage', 'security', '🔒', 'Lock & security', LOCK_LABELS[la] || 'Passcode lock', ''),
+    mrow('spage', 'backup', '📦', 'Backup', 'Export or import an encrypted copy', '')])}
+  ${group('App', [
+    mrow('spage', 'look', '🌗', 'Appearance', th === 'auto' ? 'Automatic' : th === 'light' ? 'Light' : 'Dark', ''),
+    mrow('spage', 'chat', '💬', 'Assistant chat', s.saveChat ? 'History saved on this phone' : 'History not saved', ''),
+    mrow('spage', 'updates', '⬇️', 'Updates', `Version ${APP_VERSION}`, '')])}
+  <div class="card mlist">${mrow('spage', 'reset', '🗑️', '<span class="badtxt">Erase all data</span>', 'Delete everything on this phone', '')}</div>
+  <p class="sub center">Your data is encrypted and stays on your phone.</p>
   </div>`;
 }
 
@@ -1880,7 +1923,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, id = el.dataset.id;
   switch (act) {
-    case 'tab': if (document.getElementById('modal').innerHTML && el.closest('#modal')) closeModal(); ui.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
+    case 'tab': if (document.getElementById('modal').innerHTML && el.closest('#modal')) closeModal(); ui.tab = el.dataset.tab; if (ui.tab === 'settings') ui.spage = el.dataset.page || null; render(); window.scrollTo(0, 0); break;
+    case 'spage': ui.spage = el.dataset.kind || null; render(); window.scrollTo(0, 0); saveUISoon(); break;
     case 'addTx': openTx(); break;
     case 'addIncome': openTx(undefined, 'income'); break;
     case 'say': askSend(el.dataset.say); break;
@@ -2038,6 +2082,52 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+/* ---------- swipe down to close pop-ups ---------- */
+(() => {
+  let d = null;
+  const scrolled = (el, sh) => { for (let n = el; n && n !== sh.parentElement; n = n.parentElement) if (n.scrollTop > 0) return true; return false; };
+  document.addEventListener('touchstart', e => {
+    d = null;
+    if (e.touches.length !== 1) return;
+    const sh = e.target.closest && e.target.closest('#modal .sheet'); if (!sh) return;
+    if (e.target.closest('input,textarea,select,video,canvas,[data-noswipe]')) return;
+    const t = e.touches[0];
+    d = { sh, ov: sh.parentElement, x0: t.clientX, y0: t.clientY, on: false, dy: 0, pts: [[Date.now(), t.clientY]], blocked: scrolled(e.target, sh) };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!d) return;
+    const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+    if (!d.on) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || d.blocked || d.sh.scrollTop > 0) { d = null; return; }
+      d.on = true; d.sh.classList.add('dragging');
+      const a = document.activeElement; if (a && a.blur && d.sh.contains(a)) a.blur();
+    }
+    if (e.cancelable) e.preventDefault();
+    d.dy = Math.max(0, t.clientY - d.y0);
+    d.pts.push([Date.now(), t.clientY]); if (d.pts.length > 6) d.pts.shift();
+    d.sh.style.transform = `translateY(${d.dy}px)`;
+    d.ov.style.background = `rgba(14,19,34,${(0.5 * Math.max(0, 1 - d.dy / (d.sh.offsetHeight || 400))).toFixed(3)})`;
+  }, { passive: false });
+  const end = () => {
+    if (!d) return; const g = d; d = null; if (!g.on) return;
+    const [ta, ya] = g.pts[0], [tb, yb] = g.pts[g.pts.length - 1], v = tb > ta ? (yb - ya) / (tb - ta) : 0;
+    const h = g.sh.offsetHeight || 400, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    g.sh.classList.remove('dragging');
+    if (g.dy > Math.min(140, h * 0.3) || (v > 0.45 && g.dy > 40)) {
+      if (reduce) { closeModal(); return; }
+      g.sh.style.transition = 'transform .2s ease-in'; g.ov.style.transition = 'background .2s ease-in';
+      g.sh.style.transform = 'translateY(100%)'; g.ov.style.background = 'rgba(14,19,34,0)';
+      setTimeout(() => { if (g.sh.isConnected) closeModal(); }, 200);
+    } else {
+      g.sh.style.transition = reduce ? 'none' : 'transform .25s cubic-bezier(.2,.8,.2,1)'; g.ov.style.transition = 'background .25s';
+      g.sh.style.transform = ''; g.ov.style.background = '';
+      setTimeout(() => { g.sh.style.transition = ''; g.ov.style.transition = ''; }, 260);
+    }
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
+
 // Refresh "today" when the app comes back into view (e.g. left open overnight)
 // Leaving the app: save everything right away. Coming back: leave the screen alone (only redraw if the date changed).
 function flush() {
@@ -2870,7 +2960,7 @@ function saveUI() {
   if (!unlocked) return;
   if (!S.settings.saveChat) for (const d in drafts) if (d.startsWith('askForm|')) delete drafts[d];
   try {
-    queueWrite(UIENC_KEY, JSON.stringify({ tab: ui.tab, planDay: ui.planDay || '', histQ: ui.histQ || '', month: ymd(ui.month), week: ymd(ui.week), histCat: ui.histCat, drafts, modal: currentModal,
+    queueWrite(UIENC_KEY, JSON.stringify({ tab: ui.tab, spage: ui.spage || '', planDay: ui.planDay || '', histQ: ui.histQ || '', month: ymd(ui.month), week: ymd(ui.week), histCat: ui.histCat, drafts, modal: currentModal,
       scroll: window.scrollY, day: ymd(today()), chat: !S.settings.saveChat ? [] : chat.slice(-60).map(m => ({ who: m.who, text: m.text, html: m.html, chips: (m.chips || []).filter(c => !c.act || c.act === 'tab' || c.act === 'editTx') })) }));
   } catch (e) {}
 }
@@ -2878,6 +2968,7 @@ function saveUISoon() { clearTimeout(uiTimer); uiTimer = setTimeout(saveUI, 250)
 function applyUI(u) {
   if (!u || typeof u !== 'object') return;
   if (typeof u.tab === 'string') ui.tab = u.tab;
+  if (typeof u.spage === 'string') ui.spage = u.spage || null;
   if (typeof u.histQ === 'string') ui.histQ = u.histQ.slice(0, 100);
   if (typeof u.planDay === 'string' && DATE_RE.test(u.planDay)) ui.planDay = u.planDay;
   if (typeof u.histCat === 'string') ui.histCat = u.histCat;
@@ -3524,18 +3615,18 @@ function renderSyncBadge() {
 setInterval(renderSyncBadge, 30000);
 function sharingBanner() {
   if (!unlocked || !cfg) return '';
-  if (['token', 'repo', 'key'].includes(syncState.status)) return `<div class="banner">${esc(syncState.msg)} <button class="linkbtn" data-act="tab" data-tab="settings">Open Settings</button></div>`;
+  if (['token', 'repo', 'key'].includes(syncState.status)) return `<div class="banner">${esc(syncState.msg)} <button class="linkbtn" data-act="tab" data-tab="settings" data-page="sharing">Open Sharing</button></div>`;
   const others = remoteCache ? otherDevices(remoteCache.devices) : [];
   if (others.length > 1) return `<div class="banner">Warning: ${others.length + 1} phones are using this shared planner. If you don't recognise one, change the sharing key in Settings → Sharing.</div>`;
   return '';
 }
-function securityCards() {
+function securityCards(part) {
   const la = lsGet(LOCK_AFTER_KEY) ?? '5';
   const devs = remoteCache ? Object.entries(remoteCache.devices || {}) : [];
-  const share = !cfg ? `<div class="card"><h2>Sharing (2 phones)</h2>
+  const share = !cfg ? `<div class="card"><h2 class="vh">Sharing (2 phones)</h2>
       <p class="sub" style="margin-top:0">Share this planner with one other person. Both of you can view, add, edit and delete, and changes show up within seconds when you're online. Everything is encrypted on your phones before it is sent to a <b>private</b> repository on your GitHub, so GitHub can't read it. Each phone keeps working offline.</p>
       <div class="split"><button class="btn primary" data-act="shareStart">Start sharing</button><button class="btn" data-act="shareJoin">Join with code</button></div></div>`
-    : `<div class="card"><h2>Sharing (2 phones)</h2>
+    : `<div class="card"><h2 class="vh">Sharing (2 phones)</h2>
       <div class="row between"><span>Status</span><b class="${['token', 'repo', 'key', 'full'].includes(syncState.status) ? 'badtxt' : ''}">${esc(syncLabel())}</b></div>
       ${syncState.msg && syncState.status !== 'ok' ? `<p class="sub">${esc(syncState.msg)}</p>` : ''}
       ${syncState.status === 'key' ? '<div style="margin:8px 0"><button class="btn primary" data-act="shareJoin">Join with the new code</button></div>' : ''}
@@ -3545,11 +3636,12 @@ function securityCards() {
       <div class="split" style="margin-top:8px"><button class="btn" data-act="syncNow">Sync now</button><button class="btn" data-act="pairShow">Show pairing code</button></div>
       <div class="split" style="margin-top:8px"><button class="btn" data-act="shareToken">New access token</button><button class="btn" data-act="shareRekey">Change sharing key</button></div>
       <div style="margin-top:8px"><button class="btn danger" data-act="shareStop">Stop sharing on this phone</button></div></div>`;
-  return share + `<div class="card"><h2>Lock & security</h2>
+  const lock = `<div class="card"><h2 class="vh">Lock & security</h2>
     <label class="f"><span>Lock the app after leaving it for</span><select data-act="lockAfter">
       ${[['0', 'Immediately'], ['1', '1 minute'], ['5', '5 minutes'], ['15', '15 minutes']].map(([v, n]) => `<option value="${v}" ${la === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="split"><button class="btn" data-act="lockNow">Lock now</button><button class="btn" data-act="passChange">Change passcode</button></div>
     <p class="sub">Your data on this phone is encrypted with your passcode (AES-256). ${cfg ? 'Shared data is encrypted with a separate sharing key that only your two phones have.' : ''}</p></div>`;
+  return part === 'share' ? share : part === 'lock' ? lock : share + lock;
 }
 
 /* ---------- events for security and sharing ---------- */
