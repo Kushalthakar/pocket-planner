@@ -509,7 +509,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.10.1';
+const APP_VERSION = '7.10.2';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -663,7 +663,34 @@ function pocketTone(spent, budget, left) {
   if (budget > 0 && spent / budget >= 0.8) return ['warn', 'Getting close'];
   return ['good', 'On track'];
 }
-function baseIncome(d) { return S.settings.monthlyIncome > 0 && monthKey(d) >= firstDataMonth() ? S.settings.monthlyIncome : 0; }
+// paydays that fall inside the month of d, for a pay schedule (freq, anchor 'YYYY-MM-DD')
+function paydaysIn(d, freq, anchor) {
+  const y = d.getFullYear(), m = d.getMonth();
+  if (freq === 'semimonthly') return [new Date(y, m, 1), new Date(y, m, 15)];
+  if (!DATE_RE.test(anchor || '')) return null;
+  const len = freq === 'weekly' ? 7 : 14, a = parse(anchor), first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+  const k = Math.ceil(Math.round((first - a) / 864e5) / len); let p = addDays(a, k * len); const out = [];
+  while (p <= last) { out.push(p); p = addDays(p, len); }
+  return out;
+}
+const TYPICAL_PAYS = { weekly: 4, biweekly: 2, semimonthly: 2 };
+function payMonthNote(freq, amount, anchor) {
+  if (!(amount > 0) || !TYPICAL_PAYS[freq]) return '';
+  const n = TYPICAL_PAYS[freq], t = today();
+  if (freq === 'semimonthly') return `That's <b>${money(amount * 2)}</b> a month (2 paycheques).`;
+  if (!DATE_RE.test(anchor || '')) return `That's <b>${money(amount * n)}</b> in most months (${n} paycheques). Add a recent payday to see which months get an extra one.`;
+  const extra = [];
+  for (let k = 0; k < 12; k++) { const d = new Date(t.getFullYear(), t.getMonth() + k, 1), c = paydaysIn(d, freq, anchor).length; if (c > n) extra.push(d); }
+  const names = extra.map(d => d.toLocaleDateString(undefined, { month: 'long', year: d.getFullYear() === t.getFullYear() ? undefined : 'numeric' }));
+  const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  return `That's <b>${money(amount * n)}</b> in most months (${n} paycheques).${extra.length ? ` In ${list} you get ${n + 1}, so <b>${money(amount * (n + 1))}</b>.` : ''}`;
+}
+function baseIncome(d) {
+  if (monthKey(d) < firstDataMonth()) return 0;
+  const s = S.settings;
+  if (s.payFreq !== 'monthly' && s.payAmount > 0) { const p = paydaysIn(d, s.payFreq, s.payDate); if (p) return Math.round(p.length * s.payAmount * 100) / 100; }
+  return s.monthlyIncome > 0 ? s.monthlyIncome : 0;
+}
 function monthIncome(d) { const [a, b] = monthRange(d); return Math.round((baseIncome(d) + incomeBetween(a, b)) * 100) / 100; }
 function balanceAllMonths() {
   const t = today(); let d = parse(firstDataMonth() + '-01'), total = 0;
@@ -864,7 +891,7 @@ function incomeSheet() {
   const [a, b] = monthRange(ui.month), list = S.tx.filter(x => x.type === 'income' && x.date >= a && x.date <= b), base = baseIncome(ui.month);
   openListSheet(`Income · ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`, list, {
     head: `<div class="sheettotal"><span class="sub">Total income</span><b style="color:var(--good)">${money(monthIncome(ui.month))}</b>
-      <span class="sub">Monthly income ${S.settings.monthlyIncome ? money(base) : 'not set'}${list.length ? ` + extra ${money(incomeBetween(a, b))}` : ''}</span></div>`,
+      <span class="sub">${payOn() && paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate) ? `${paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate).length} paycheques ${money(base)}` : `Monthly income ${S.settings.monthlyIncome ? money(base) : 'not set'}`}${list.length ? ` + extra ${money(incomeBetween(a, b))}` : ''}</span></div>`,
     empty: 'No extra income this month.',
     foot: `<div class="split" style="margin-top:14px"><button class="btn" data-act="tab" data-tab="settings" data-page="income">Change monthly income</button><button class="btn primary" data-act="addIncome">Add extra income</button></div>`
   });
@@ -1705,7 +1732,7 @@ function settingsPage(p) {
     <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
     <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>`;
     case 'income': {
-      const freq = s.payFreq, est = s.payAmount ? money(s.payAmount * PAYS_PER_YEAR[freq] / 12) : '';
+      const freq = s.payFreq;
       return `<form id="settingsForm">
     <div class="card fgroup"><h2>Your pay</h2>
       <label class="f"><span>How often you're paid</span><select name="payFreq" data-act="payFreq">${Object.entries(PAY_FREQS).map(([v, n]) => `<option value="${v}" ${freq === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -1713,7 +1740,7 @@ function settingsPage(p) {
       <div id="fPay" ${freq === 'monthly' ? 'hidden' : ''}>
         <label class="f"><span>Each paycheque, after tax</span><input type="number" name="payAmount" min="0" step="0.01" inputmode="decimal" value="${s.payAmount || ''}" placeholder="e.g. 1100"></label>
         <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of a recent payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
-        <p class="fhint" id="payEst">${est ? `That's about <b>${est}</b> a month.` : ''}</p>
+        <p class="fhint" id="payEst">${payMonthNote(freq, s.payAmount, s.payDate)}</p>
         <p class="fhint">The Money tab shows what's left until your next payday.</p>
       </div>
     </div>
@@ -2287,10 +2314,9 @@ let histTimer;
 document.addEventListener('change', e => rememberDraft(e.target));
 function payEstimate() {
   const f = document.getElementById('settingsForm'), o = document.getElementById('payEst'); if (!f || !o || !f.payAmount) return;
-  const a = num(f.payAmount.value), v = f.payFreq.value;
-  o.innerHTML = a > 0 && PAYS_PER_YEAR[v] ? `That's about <b>${money(a * PAYS_PER_YEAR[v] / 12)}</b> a month.` : '';
+  o.innerHTML = payMonthNote(f.payFreq.value, num(f.payAmount.value), f.payDate.value);
 }
-document.addEventListener('input', e => { if (e.target.name === 'payAmount') payEstimate(); if (e.target.id === 'searchQ') { ui.searchQ = e.target.value; const r = document.getElementById('searchRes'); if (r) r.innerHTML = searchResults(e.target.value); } });
+document.addEventListener('input', e => { if (e.target.name === 'payAmount' || e.target.name === 'payDate') payEstimate(); if (e.target.id === 'searchQ') { ui.searchQ = e.target.value; const r = document.getElementById('searchRes'); if (r) r.innerHTML = searchResults(e.target.value); } });
 
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
@@ -2330,7 +2356,7 @@ document.addEventListener('submit', e => {
     S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
     S.settings.payFreq = PAY_FREQS[f.payFreq.value] ? f.payFreq.value : 'monthly';
     S.settings.payAmount = num(f.payAmount.value); S.settings.payDate = DATE_RE.test(f.payDate.value) ? f.payDate.value : '';
-    if (S.settings.payFreq !== 'monthly' && S.settings.payAmount > 0) S.settings.monthlyIncome = Math.round(S.settings.payAmount * PAYS_PER_YEAR[S.settings.payFreq] / 12 * 100) / 100;
+    if (S.settings.payFreq !== 'monthly' && S.settings.payAmount > 0) S.settings.monthlyIncome = Math.round(S.settings.payAmount * TYPICAL_PAYS[S.settings.payFreq] * 100) / 100;
     else S.settings.monthlyIncome = num(f.monthlyIncome.value);
     if (S.settings.payFreq !== 'monthly' && S.settings.payFreq !== 'semimonthly' && !S.settings.payDate) toast('Add a recent payday so I know when each paycheque starts');
     S.settings.savingsGoal = num(f.savingsGoal.value);
@@ -3042,7 +3068,7 @@ function moneyCommand(raw, s) {
       (m = s.match(/^i\s+(?:make|earn|get(?: paid)?)\s+(?:\$|cad\s?)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars|bucks)?\s*(?:a|per|\/|each)\s*month$/)) ||
       (m = s.match(/^(?:remove|clear|delete|reset)\s+(?:my\s+|the\s+)?(?:monthly\s+)?(income|salary)$/))) {
     const val = /^(income|salary)$/.test(m[1]) ? 0 : Number(m[1].replace(/,/g, ''));
-    const undo = snapshotState(); S.settings.monthlyIncome = val; save(); lastAction = { label: 'put your monthly income back', undo };
+    const undo = snapshotState(); S.settings.monthlyIncome = val; S.settings.payFreq = 'monthly'; save(); lastAction = { label: 'put your monthly income back', undo };
     botSay(val ? `Monthly income set to <b>${money(val)}</b>.${statusLine()}` : 'Removed your monthly income.', [{ label: 'Undo', act: 'undo' }, chip('How much money is left?')]); return true;
   }
 
