@@ -423,6 +423,17 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .srow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 @media (max-width:420px){.syncbadge .bt{display:none}.syncbadge{padding:0;width:34px;height:34px;justify-content:center}.lock{gap:5px}.lock .iconbtn{width:38px;height:38px}header.top h1{font-size:19px}}
+/* the pocket card's sum */
+.pperiod{position:relative;z-index:1;margin:0 0 10px;font-size:14px;color:rgba(255,255,255,.75)}
+.sumlines{position:relative;z-index:1;margin-top:12px;border-radius:14px;background:rgba(255,255,255,.1);padding:4px 12px}
+.sl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 0;border:0;background:none;color:rgba(255,255,255,.88);font-size:15px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
+.sl b{font-weight:650;color:#fff;white-space:nowrap}
+.sl.tap span::after{content:" ›";opacity:.6}
+.sl.total{border-bottom:0;padding-top:10px;font-weight:700;color:#fff;font-size:16px}
+.card.pocket .perday{color:rgba(255,255,255,.85)}.card.pocket .perday b{color:#fff}
+/* bills still to pay, inside the pocket card */
+.billsline{position:relative;z-index:1;display:block;width:100%;text-align:left;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.13);color:#fff;font-size:14px;font-weight:550;line-height:1.35}
+.warntxt{color:var(--warn)}
 /* grouped form */
 .fgroup{margin-bottom:14px}
 .fgroup h2{font-size:17px;margin:0 0 12px}
@@ -509,7 +520,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.10.2';
+const APP_VERSION = '7.11.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -532,7 +543,7 @@ function normalize(d) {
   const s = d.settings || {};
   const out = {
     v: 1,
-    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyIncome: num(s.monthlyIncome), payFreq: ['weekly', 'biweekly', 'semimonthly'].includes(s.payFreq) ? s.payFreq : 'monthly', payAmount: num(s.payAmount), payDate: DATE_RE.test(s.payDate) ? s.payDate : '', savingsGoal: num(s.savingsGoal), monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), noSpendGoal: Math.min(31, Math.round(num(s.noSpendGoal))), partnerName: typeof s.partnerName === 'string' ? s.partnerName.slice(0, 30) : '', saveChat: s.saveChat !== false },
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyIncome: num(s.monthlyIncome), billsManual: !!s.billsManual, payFreq: ['weekly', 'biweekly', 'semimonthly'].includes(s.payFreq) ? s.payFreq : 'monthly', payAmount: num(s.payAmount), payDate: DATE_RE.test(s.payDate) ? s.payDate : '', savingsGoal: num(s.savingsGoal), monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), noSpendGoal: Math.min(31, Math.round(num(s.noSpendGoal))), partnerName: typeof s.partnerName === 'string' ? s.partnerName.slice(0, 30) : '', saveChat: s.saveChat !== false },
     categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
       id: String(c.id || uid()), name: c.name.slice(0, 40), limit: num(c.limit), roll: c.roll === 'carry' ? 'carry' : undefined, color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : PALETTE[i % PALETTE.length]
     })) : base.categories,
@@ -540,7 +551,7 @@ function normalize(d) {
       id: String(t.id || uid()), type: t.type === 'income' ? 'income' : 'expense', amount: num(t.amount), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined,
       cat: String(t.cat || ''), date: t.date, note: String(t.note || '').slice(0, 120), created: Number(t.created) || 0,
       paid: t.paid === 'other' ? 'other' : undefined, split: ['half', 'all', 'custom'].includes(t.split) ? t.split : undefined,
-      splitAmt: t.split === 'custom' ? num(t.splitAmt) : undefined, bill: typeof t.bill === 'string' ? t.bill.slice(0, 40) : undefined
+      splitAmt: t.split === 'custom' ? num(t.splitAmt) : undefined, bill: typeof t.bill === 'string' ? t.bill.slice(0, 40) : undefined, occ: DATE_RE.test(t.occ || '') ? t.occ : undefined
     })) : [],
     tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && DATE_RE.test(t.date) && typeof t.text === 'string').map(t => ({
       id: String(t.id || uid()), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined, date: t.date, text: t.text.slice(0, 200), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
@@ -658,6 +669,31 @@ function payStatus() {
   const income = S.settings.payAmount + extra, left = income - spent, dl = Math.round((pp.next - t) / 864e5);
   return { ...pp, spent, income, left, dl };
 }
+// The Money tab's main card, laid out as a sum: income − spent − bills still to pay = free to spend.
+function pocketCard(o) {
+  const toPay = o.bills.reduce((t, x) => t + x.amount, 0), free = Math.round((o.income - o.spent - toPay) * 100) / 100;
+  const used = (o.spent + toPay) / Math.max(o.income, 0.01);
+  const [tone, word] = free < 0 ? ['bad', 'Short'] : used >= 0.85 ? ['warn', 'Running low'] : ['good', 'On track'];
+  const neg = v => v ? '−' + money(v) : money(0);
+  return `<div class="card pocket ${tone}">
+    <div class="row between"><h2>${o.past ? 'Left over' : 'Free to spend'}</h2>${o.past ? '' : `<span class="ptag">${word}</span>`}</div>
+    <div class="big">${moneyBig(free, 'pocket')}</div>
+    <p class="pperiod">${o.period}</p>
+    ${bar(used)}
+    <div class="sumlines">
+      <div class="sl"><span>${o.incomeLabel}</span><b>${money(o.income)}</b></div>
+      <${o.spentAct ? `button class="sl tap" ${o.spentAct}` : 'div class="sl"'}><span>Spent so far</span><b>${neg(o.spent)}</b></${o.spentAct ? 'button' : 'div'}>
+      ${o.past ? '' : `<button class="sl tap" data-act="detail" data-kind="bills"><span>Bills still to pay${o.bills.length ? ` (${o.bills.length})` : ''}</span><b>${neg(toPay)}</b></button>`}
+      <div class="sl total"><span>${o.past ? 'Left over' : 'Free to spend'}</span><b>${free < 0 ? '−' : ''}${money(Math.abs(free))}</b></div>
+    </div>
+    ${!o.past ? `<p class="perday">${free > 0 ? `That's about <b>${money(free / o.days)}</b> a day for ${o.days} day${o.days === 1 ? '' : 's'}, ${o.until}.` : `You're ${money(-free)} short ${o.until}.`}</p>` : ''}
+  </div>`;
+}
+function billsLine(list, left) {
+  if (!list.length) return '';
+  const s = list.reduce((t, x) => t + x.amount, 0);
+  return `<button class="billsline" data-act="detail" data-kind="bills">💳 ${money(s)} in bills still to pay · ${money(left - s)} after bills <span aria-hidden="true">›</span></button>`;
+}
 function pocketTone(spent, budget, left) {
   if (left < 0 || (budget > 0 && spent >= budget)) return ['bad', 'Over budget'];
   if (budget > 0 && spent / budget >= 0.8) return ['warn', 'Getting close'];
@@ -738,7 +774,7 @@ function computeAlerts() {
     if (s > L) out.push({ lvl: 'bad', msg: `<b>${esc(c.name)}</b> is over its limit (${money(s)} of ${money(L)}).` });
     else if (s >= L * 0.8) out.push({ lvl: 'warn', msg: `<b>${esc(c.name)}</b> is at ${Math.round(s / L * 100)}% of its limit.` });
   }
-  for (const x of upcomingBills(1)) if (!x.b.auto || x.ds > ymd(t)) out.push({ lvl: 'warn', msg: `<b>${esc(x.b.name)}</b> ${money(x.b.amount)} is ${dueLabel(x.ds)}.` });
+  for (const x of unpaidBills(mf, ymd(addDays(t, 1)))) out.push(x.ds < ymd(t) ? { lvl: 'bad', msg: `<b>${esc(x.b.name)}</b> ${money(x.amount)} was due ${shortDue(x.ds)} and isn't marked paid.` } : { lvl: 'warn', msg: `<b>${esc(x.b.name)}</b> ${money(x.amount)} is ${dueLabel(x.ds)}.` });
   return out;
 }
 
@@ -933,31 +969,29 @@ function viewMoney() {
   const pay = isCur && payOn(), pv = pay && ui.pview !== 'month';
   if (pay) h += `<div class="pview" role="radiogroup" aria-label="Show money left for">${[['pay', 'This paycheque'], ['month', 'This month']].map(([v, n]) => `<button role="radio" aria-checked="${(v === 'pay') === pv}" class="${(v === 'pay') === pv ? 'on' : ''}" data-act="pview" data-kind="${v}">${n}</button>`).join('')}</div>`;
   if (pv) {
-    const ps = payStatus(), [tone, word] = pocketTone(ps.spent, Math.max(ps.income, 0.01), ps.left);
-    h += `<div class="card pocket ${tone}"><div class="row between"><h2>Money left this paycheque</h2><span class="ptag">${word}</span></div>
-      <div class="big">${moneyBig(ps.left, 'pocket')}</div>${bar(ps.spent / Math.max(ps.income, 0.01))}
-      <div class="row between sub"><span>Paid ${money(ps.income)}</span><span>Spent ${money(ps.spent)}</span></div>
-      <p class="perday">${ps.left > 0 ? `About <b>${money(ps.left / Math.max(ps.dl, 1))}</b> a day until payday, ` : 'Next payday '}${fmtDay(ps.next, { weekday: 'short', month: 'short', day: 'numeric' })}${ps.left > 0 ? ` (${ps.dl} day${ps.dl === 1 ? '' : 's'})` : ''}</p></div>`;
+    const ps = payStatus(), ms = monthRange(t)[0];
+    h += pocketCard({ period: `This paycheque · ${fmtDay(parse(ps.from), { month: 'short', day: 'numeric' })} to ${fmtDay(parse(ps.to), { month: 'short', day: 'numeric' })}`,
+      income: ps.income, incomeLabel: ps.income > S.settings.payAmount ? 'Paycheque + extra income' : 'Paycheque', spent: ps.spent,
+      bills: unpaidBills(ms < ps.from ? ms : ps.from, ps.to), days: Math.max(ps.dl, 1),
+      until: `until payday, ${fmtDay(ps.next, { weekday: 'short', month: 'short', day: 'numeric' })}` });
+  } else if (income > 0) {
+    const mname = ui.month.toLocaleDateString(undefined, { month: 'long' });
+    h += pocketCard({ period: isCur ? `This month · ${mname}` : `${mname} ${ui.month.getFullYear()}`, past: !isCur,
+      income, incomeLabel: payOn() && paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate) ? `Income (${paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate).length} paycheques${income > baseIncome(ui.month) ? ' + extra' : ''})` : 'Income', spent, spentAct: `data-act="monthSheet" data-month="${key}"`,
+      bills: isCur ? unpaidBills(mf, mt) : [], days: dl, until: `until the end of ${mname}` });
   } else {
-    const [tone, word] = income > 0 ? pocketTone(spent, lim || income, left) : ['good', ''];
-    h += `<div class="card pocket ${tone}"><div class="row between"><h2>Money left${isCur ? ' this month' : ` in ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`}</h2>${income > 0 && isCur ? `<span class="ptag">${word}</span>` : ''}</div>`;
-    if (income > 0) {
-      h += `<div class="big">${moneyBig(left, 'pocket')}</div>${bar(spent / income)}
-        <div class="row between sub"><span>Income ${money(income)}</span><span>Spent ${money(spent)}</span></div>
-        ${isCur && left > 0 ? `<p class="perday">About <b>${money(left / dl)}</b> a day for ${dl} more day${dl > 1 ? 's' : ''}</p>` : ''}`;
-    } else {
-      h += `<div class="big">${moneyBig(spent, 'pocket')}</div><p class="perday">spent so far. Add your income to see what's left.</p>
-        <button class="btn small primary" data-act="tab" data-tab="settings" data-page="income">Add monthly income</button>`;
-    }
-    h += `</div>`;
+    h += `<div class="card pocket good"><div class="row between"><h2>Spent ${isCur ? 'this month' : `in ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`}</h2></div>
+      <div class="big">${moneyBig(spent, 'pocket')}</div><p class="perday">Add your income to see what's free to spend.</p>
+      <button class="btn small primary" data-act="tab" data-tab="settings" data-page="income">Add your income</button></div>`;
   }
+
   // three tiles
   const ws = weekStart(t), we = addDays(ws, 6), wSpent = spentBetween(ymd(ws), ymd(we)), wl = S.settings.weeklyLimit;
   const tbar = p => `<span class="tbar ${barClass(p)}"><i style="width:${Math.min(100, p * 100).toFixed(1)}%"></i></span>`;
   h += `<div class="tiles">
-    <button class="tile" data-act="incomeSheet"><span>Income</span><b>${moneyBig(income, 'tinc')}</b><small>${S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
-    <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings" data-page="income"'}><span>Limit used</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
-    <button class="tile" data-act="weekSheet"><span>This week</span><b>${moneyBig(wSpent, 'twk')}</b><small>${wl ? `of ${money(wl)}` : 'spent'}</small>${wl ? tbar(wSpent / wl) : ''}</button>
+    <button class="tile" data-act="incomeSheet"><span>${ui.month.toLocaleDateString(undefined, { month: 'short' })} income</span><b>${moneyBig(income, 'tinc')}</b><small>${S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
+    <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings" data-page="income"'}><span>Monthly limit</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
+    <button class="tile" data-act="weekSheet"><span>Spent this week</span><b>${moneyBig(wSpent, 'twk')}</b><small>${wl ? `of ${money(wl)}` : 'spent'}</small>${wl ? tbar(wSpent / wl) : ''}</button>
   </div>`;
   // quick add
   if (isCur) {
@@ -983,8 +1017,8 @@ function moneyRows(isCur, mf, mt, spent) {
   // bills
   if (isCur) {
     if (S.bills.length) {
-      const nx = upcomingBills(30).filter(x => !x.skipped)[0], monthly = S.bills.reduce((t, b) => t + billMonthly(b), 0);
-      h += mrow('detail', 'bills', '💳', 'Upcoming bills', nx ? `Next: ${esc(nx.b.name)}, ${shortDue(nx.ds)}` : 'Nothing due soon', `${money(monthly)}<small>a month</small>`);
+      const tp = billsToPayMonth(), tpSum = tp.reduce((s, x) => s + x.amount, 0), late = tp.filter(x => x.ds < ymd(today())).length, nx = upcomingBills(30).filter(x => !x.skipped && !x.logged)[0];
+      h += mrow('detail', 'bills', '💳', 'Upcoming bills', late ? `${late} not paid yet, past due` : tp.length ? `${tp.length} to pay this month · next ${esc(tp[0].b.name)}, ${shortDue(tp[0].ds)}` : nx ? `All paid this month · next ${esc(nx.b.name)}, ${shortDue(nx.ds)}` : 'All paid this month', tpSum ? `${money(tpSum)}<small>to pay</small>` : 'Paid ✓', late ? 'bad' : tpSum ? '' : 'good');
     } else h += mrow('billNew', '', '💳', 'Bills & subscriptions', 'Add rent, phone or Netflix once', 'Add');
   }
   // savings
@@ -1349,39 +1383,51 @@ const occSkipped = (b, ds) => !!(b.once && b.once[ds] && b.once[ds].skip);
 const billMonthly = b => b.freq === 'yearly' ? b.amount / 12 : b.freq === 'weekly' ? b.amount * 52 / 12 : b.amount;
 function nextDue(b) { const n = billOccurrences(b, ymd(today()), ymd(addDays(today(), 400)))[0]; return n || null; }
 function billTxId(b, ds) { return 'b_' + b.id + '_' + ds; }
-// Adds bills that came due to your expenses. Ids are fixed per bill and date, so two phones never add the same bill twice.
+// A bill counts as paid when it has a payment marked from the bill, or when you logged an
+// expense yourself whose note has the bill's name (same month; within 3 days for weekly bills).
+function occPaidTx(b, ds) {
+  const t = S.tx.find(x => x.type === 'expense' && ((x.bill === b.id && x.occ === ds) || x.id === billTxId(b, ds)));
+  if (t) return t;
+  const name = b.name.trim().toLowerCase(); if (name.length < 2) return null;
+  const [lo, hi] = b.freq === 'weekly' ? [ymd(addDays(parse(ds), -3)), ymd(addDays(parse(ds), 3))] : monthRange(parse(ds));
+  return S.tx.find(x => x.type === 'expense' && !x.bill && x.date >= lo && x.date <= hi && (x.note || '').toLowerCase().includes(name)) || null;
+}
+// every non-skipped occurrence between two dates, with whether it's paid
+function billOccs(from, to) {
+  const out = [];
+  for (const b of S.bills) for (const ds of billOccurrences(b, from, to)) { if (occSkipped(b, ds)) continue; const tx = occPaidTx(b, ds); out.push({ b, ds, tx, paid: !!tx, amount: tx ? tx.amount : occAmount(b, ds) }); }
+  return out.sort((a, z) => a.ds < z.ds ? -1 : a.ds > z.ds ? 1 : 0);
+}
+function unpaidBills(from, to) { return billOccs(from, to).filter(x => !x.paid); }
+function billsToPayMonth(d) { const [a, b] = monthRange(d || today()); return unpaidBills(a, b); }
+// the occurrence to show for a bill: the oldest unpaid one this month, otherwise the next one
+function billCurrent(b) {
+  const ms = monthRange(today())[0];
+  for (const ds of billOccurrences(b, ms, ymd(addDays(today(), 400)))) if (!occSkipped(b, ds) && !occPaidTx(b, ds)) return ds;
+  return null;
+}
+// Bills used to be added to expenses automatically. Now they only count once they're marked paid.
+// One time only: auto-added bill expenses from this month on are taken back off, so they show as "to pay".
 function runBills() {
-  if (!unlocked || !S.bills.length) return;
-  const t = ymd(today()), added = []; let changed = false;
-  for (const b of S.bills) {
-    if (!b.auto) continue;
-    let from = b.logged ? ymd(addDays(parse(b.logged), 1)) : b.due;
-    const floor = ymd(addDays(today(), -92)); if (from < floor) from = floor;
-    for (const ds of billOccurrences(b, from, t)) {
-      const id = billTxId(b, ds);
-      if (!occSkipped(b, ds) && !S.tx.some(x => x.id === id) && !(S.sync && S.sync.tombs['tx:' + id])) {
-        S.tx.push({ id, created: Date.now(), type: 'expense', amount: occAmount(b, ds), cat: catById(b.cat) ? b.cat : S.categories[0].id, date: ds, note: b.name, by: myDeviceId(), bill: b.id });
-        added.push(b);
-      }
-      if (b.logged !== ds) { b.logged = ds; changed = true; }
-    }
-  }
-  if (added.length) { save(); render(); const groups = {}; for (const b of added) groups[b.id] = groups[b.id] ? { b, n: groups[b.id].n + 1 } : { b, n: 1 };
-    toast(`Added ${added.length === 1 ? 'a bill' : added.length + ' bills'}: ${Object.values(groups).slice(0, 3).map(g => `${esc(g.b.name)}${g.n > 1 ? ' ×' + g.n : ''}`).join(', ')}`, 4500); }
-  else if (changed) save();
+  if (!unlocked || S.settings.billsManual) return;
+  const ms = monthRange(today())[0], gone = S.tx.filter(x => x.bill && /^b_/.test(x.id) && x.date >= ms);
+  S.settings.billsManual = true;
+  if (gone.length) { S.tx = S.tx.filter(x => !gone.includes(x)); }
+  save(); render();
+  if (gone.length) toast(`Bills now count only once you mark them paid. ${gone.length === 1 ? '1 bill' : gone.length + ' bills'} moved back to "to pay".`, 8000);
 }
 function upcomingBills(days) {
   const from = ymd(today()), to = ymd(addDays(today(), days)), out = [];
-  for (const b of S.bills) for (const ds of billOccurrences(b, from, to)) out.push({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: S.tx.some(x => x.id === billTxId(b, ds)) });
+  for (const b of S.bills) for (const ds of billOccurrences(b, from, to)) out.push({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: !!occPaidTx(b, ds) });
   return out.sort((a, z) => a.ds < z.ds ? -1 : a.ds > z.ds ? 1 : 0);
 }
-function billsDueOn(ds) { return S.bills.flatMap(b => billOccurrences(b, ds, ds).map(() => ({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: S.tx.some(x => x.id === billTxId(b, ds)) }))); }
+function billsDueOn(ds) { return S.bills.flatMap(b => billOccurrences(b, ds, ds).map(() => ({ b, ds, amount: occAmount(b, ds), skipped: occSkipped(b, ds), logged: !!occPaidTx(b, ds) }))); }
 function billsCard() {
-  if (!S.bills.length) return `<div class="card"><div class="cardhead"><h2>Bills & subscriptions</h2></div><p class="sub" style="margin:0 0 10px">Add rent, phone or Netflix once. They'll be added to your expenses automatically when they're due, and show up in your planner.</p><button class="btn" data-act="billNew">Add a bill</button></div>`;
+  if (!S.bills.length) return `<div class="card"><div class="cardhead"><h2>Bills & subscriptions</h2></div><p class="sub" style="margin:0 0 10px">Add rent, phone or Netflix once. You'll see what's still to pay each month, and they show up in your planner. Nothing comes off your money until you mark a bill paid.</p><button class="btn" data-act="billNew">Add a bill</button></div>`;
   // One row per bill, grouped by category. Each category shows what its bills cost per month
   // (yearly bills count as 1/12, weekly ones as 52/12), so you can see your fixed costs at a glance.
-  const up = upcomingBills(30), due30 = up.reduce((t, x) => t + (x.skipped ? 0 : x.amount), 0);
-  const rows = S.bills.map(b => { const n = nextDue(b); return { b, n, amount: n ? occAmount(b, n) : b.amount, skipped: n ? occSkipped(b, n) : false, logged: n ? S.tx.some(x => x.id === billTxId(b, n)) : false }; })
+  const t = ymd(today()), [ms, me] = monthRange(today()), occ = billOccs(ms, me), toPay = occ.filter(x => !x.paid).reduce((s, x) => s + x.amount, 0), paidM = occ.filter(x => x.paid).reduce((s, x) => s + x.amount, 0);
+  const rows = S.bills.map(b => { const n = billCurrent(b), paidNow = occ.some(x => x.b === b && x.paid); return { b, n, amount: n ? occAmount(b, n) : b.amount, skipped: false, paidNow }; })
     .sort((a, z) => (a.n || '9') < (z.n || '9') ? -1 : 1);
   const groups = groupByCat(rows, x => x.b.cat, x => billMonthly(x.b));
   const monthly = groups.reduce((t, g) => t + g.total, 0);
@@ -1389,11 +1435,12 @@ function billsCard() {
   return `<div class="card"><div class="cardhead"><h2>Upcoming bills</h2><span class="row" style="gap:14px"><button class="linkbtn" data-act="billsSheet">All bills</button><button class="linkbtn" data-act="billNew">+ Add</button></span></div>
     ${groups.map(g => `<div class="billgroup">
       <div class="bghead">${avatarHTML(g.c, true)}<span class="grow">${esc(g.c.name)}<span class="sub"> · ${g.items.length} bill${g.items.length > 1 ? 's' : ''}</span></span><span class="bgsum"><b class="amt">${money(g.total)}</b><small class="sub">a month</small></span></div>
-      ${g.items.map(x => `<button class="billrow${x.skipped ? ' skipped' : ''}" ${x.n ? `data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.n}"` : `data-act="billEdit" data-id="${esc(x.b.id)}"`}><span class="grow"><span class="cname">${esc(x.b.name)}</span><span class="sub" style="display:block">${x.n ? `next ${dueLabel(x.n).replace(/^due /, '')}` : 'no upcoming date'}${x.skipped ? ' · skipped this time' : x.logged ? ' · added ✓' : ''}${x.n && x.amount !== x.b.amount && !x.skipped ? ' · changed this time' : ''}</span></span><span class="amt">${money(x.n && !x.skipped ? x.amount : x.b.amount)}${per(x.b)}</span></button>`).join('')}
+      ${g.items.map(x => `<button class="billrow${x.skipped ? ' skipped' : ''}" ${x.n ? `data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.n}"` : `data-act="billEdit" data-id="${esc(x.b.id)}"`}><span class="grow"><span class="cname">${esc(x.b.name)}</span><span class="sub" style="display:block">${!x.n ? 'no upcoming date' : x.n < t ? `<span class="badtxt">was due ${shortDue(x.n)} · not paid</span>` : x.n === t ? '<span class="warntxt">due today · not paid</span>' : `${x.paidNow ? 'paid this month ✓ · ' : ''}next ${dueLabel(x.n).replace(/^due /, '')}`}${x.n && x.amount !== x.b.amount ? ' · changed this time' : ''}</span></span><span class="amt">${money(x.n && !x.skipped ? x.amount : x.b.amount)}${per(x.b)}</span></button>`).join('')}
     </div>`).join('')}
     <div class="billtotal"><span>Fixed costs per month</span><b>${money(monthly)}</b></div>
-    <div class="row between sub" style="padding:8px 14px 0"><span>Due in the next 30 days</span><b style="color:var(--ink)">${money(due30)}</b></div>
-    <p class="sub" style="margin:8px 0 0">Tap a bill to change it for one month or every month.</p></div>`;
+    <div class="row between sub" style="padding:8px 14px 0"><span>Still to pay this month</span><b style="color:${toPay ? 'var(--ink)' : 'var(--good)'}">${toPay ? money(toPay) : 'All paid ✓'}</b></div>
+    ${paidM ? `<div class="row between sub" style="padding:4px 14px 0"><span>Paid this month</span><b style="color:var(--ink)">${money(paidM)}</b></div>` : ''}
+    <p class="sub" style="margin:8px 0 0">Tap a bill to mark it paid, or to change it for one month or every month. Bills only come off your money once they're paid.</p></div>`;
 }
 // Groups items by category, biggest total first: [{ c, items, total }]
 function groupByCat(list, catOf, amountOf) {
@@ -1410,7 +1457,7 @@ function billsSheet() {
     <div class="stats" style="margin:6px 0 12px"><div class="stat"><span>All bills</span><b>${money(all)}</b><small class="sub">a month</small></div><div class="stat"><span>Subscriptions</span><b>${money(subM)}</b><small class="sub">${money(subM * 12)} a year</small></div></div>
     ${S.bills.length ? groupByCat([...S.bills].sort((a, z) => (nextDue(a) || '9') < (nextDue(z) || '9') ? -1 : 1), b => b.cat, billMonthly).map(g => `<div class="billgroup">
       <div class="bghead">${avatarHTML(g.c, true)}<span class="grow">${esc(g.c.name)}<span class="sub"> · ${g.items.length} bill${g.items.length > 1 ? 's' : ''}</span></span><span class="bgsum"><b class="amt">${money(g.total)}</b><small class="sub">a month</small></span></div>
-      ${g.items.map(b => { const n = nextDue(b); return `<button class="billrow" data-act="billEdit" data-id="${esc(b.id)}"><span class="grow"><span class="cname">${esc(b.name)}</span>${b.sub ? ' <span class="goaltag ok">subscription</span>' : ''}<span class="sub" style="display:block">${b.freq === 'monthly' ? `Every month on the ${ordinal(parse(b.due).getDate())}` : FREQ[b.freq]}${n ? ' · next ' + fmtDay(parse(n), { month: 'short', day: 'numeric' }) : ''}${b.auto ? '' : ' · reminder only'}</span></span><span class="amt">${money(b.amount)}</span></button>`; }).join('')}
+      ${g.items.map(b => { const n = nextDue(b); return `<button class="billrow" data-act="billEdit" data-id="${esc(b.id)}"><span class="grow"><span class="cname">${esc(b.name)}</span>${b.sub ? ' <span class="goaltag ok">subscription</span>' : ''}<span class="sub" style="display:block">${b.freq === 'monthly' ? `Every month on the ${ordinal(parse(b.due).getDate())}` : FREQ[b.freq]}${n ? ' · next ' + fmtDay(parse(n), { month: 'short', day: 'numeric' }) : ''}</span></span><span class="amt">${money(b.amount)}</span></button>`; }).join('')}
     </div>`).join('') : '<div class="empty">No bills yet.</div>'}
     <button class="btn primary" data-act="billNew" style="width:100%;margin-top:12px">Add a bill or subscription</button></div></div>`;
 }
@@ -1426,31 +1473,34 @@ function billForm(id) {
       <p class="sub" style="margin:-6px 0 12px">Repeats on the same day each time. In shorter months, it falls on the last day.</p>
       <label class="f"><span>Category</span><select name="cat">${S.categories.map(c => `<option value="${esc(c.id)}" ${(b ? b.cat : (S.categories.find(c => /rent|bill/i.test(c.name)) || S.categories[0]).id) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="check"><input type="checkbox" name="sub" ${b && b.sub ? 'checked' : ''}> It's a subscription</label>
-      <label class="check"><input type="checkbox" name="auto" ${!b || b.auto ? 'checked' : ''}> Add it to my expenses automatically when it's due</label>
+      <p class="sub" style="margin:4px 0 0">It won't come off your money until you mark it paid.</p>
       ${b ? '<p class="sub">Changes here apply to every future payment. To change just one month, tap that bill under Upcoming bills.</p>' : ''}
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${b ? '<button type="button" class="btn danger" data-act="billDel" style="margin-right:auto">Delete</button>' : ''}<button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary">Save</button></div>
-      ${b ? '<p class="sub">Deleting a bill keeps the expenses it already added.</p>' : ''}
+      ${b ? '<p class="sub">Deleting a bill keeps the payments you already marked.</p>' : ''}
     </form></div></div>`;
 }
 
 function occSheet(id, ds) {
   const b = S.bills.find(x => x.id === id); if (!b) return;
-  const tx = S.tx.find(x => x.id === billTxId(b, ds)), skipped = occSkipped(b, ds), amt = occAmount(b, ds);
+  const tx = occPaidTx(b, ds), skipped = occSkipped(b, ds), amt = occAmount(b, ds), t = ymd(today());
   const when = fmtDay(parse(ds), { weekday: 'long', month: 'long', day: 'numeric' });
   const every = 'Change every ' + (b.freq === 'weekly' ? 'week' : b.freq === 'yearly' ? 'year' : 'month');
   currentModal = null;
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true">
     <div class="sheethead"><h2>${esc(b.name)}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>
-    <p class="sub" style="margin-top:0">${esc(when)} · repeats ${FREQ[b.freq].toLowerCase()} · usually ${money(b.amount)}</p>
-    ${tx ? `<div class="sheettotal"><span class="sub">Already added to your expenses</span><b>${money(tx.amount)}</b></div>
-      <div class="split"><button class="btn primary" data-act="editTx" data-id="${esc(tx.id)}">Change this payment</button><button class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button></div>`
+    <p class="sub" style="margin-top:0">Due ${esc(when)} · repeats ${FREQ[b.freq].toLowerCase()} · usually ${money(b.amount)}</p>
+    ${tx ? `<div class="sheettotal"><span class="sub">Paid ✓ on ${fmtDay(parse(tx.date), { month: 'short', day: 'numeric' })}</span><b style="color:var(--good)">${money(tx.amount)}</b>${tx.bill ? '' : `<span class="sub">Matched to your expense "${esc(tx.note || '')}"</span>`}</div>
+      <div class="split"><button class="btn" data-act="editTx" data-id="${esc(tx.id)}">Change payment</button>${tx.bill ? `<button class="btn" data-act="occUnpay" data-id="${esc(b.id)}" data-day="${ds}">Mark as not paid</button>` : `<button class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button>`}</div>`
     : `<form id="occForm" data-id="${esc(b.id)}" data-day="${ds}" data-nodraft>
-      <label class="f"><span>Amount this time</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" value="${amt}" ${skipped ? 'disabled' : ''}></label>
-      <div class="split"><button class="btn primary" ${skipped ? 'disabled' : ''}>Save for this time only</button><button type="button" class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button></div>
+      ${skipped ? '' : `<div class="sheettotal"><span class="sub">${ds < t ? 'Not paid yet · it was due ' + shortDue(ds) : ds === t ? 'Due today · not paid yet' : 'Not paid yet'}</span><b>${money(amt)}</b></div>`}
+      <div class="split"><label class="f"><span>Amount</span><input class="amountin" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" value="${amt}" ${skipped ? 'disabled' : ''}></label>
+      <label class="f"><span>Paid on</span><input type="date" name="paid" value="${t}" ${skipped ? 'disabled' : ''}></label></div>
+      <button class="btn primary wide" data-mode="pay" ${skipped ? 'disabled' : ''}>Mark as paid</button>
+      <div class="split"><button class="btn" data-mode="amount" ${skipped ? 'disabled' : ''}>Save amount only</button><button type="button" class="btn" data-act="billEdit" data-id="${esc(b.id)}">${every}</button></div>
       <div class="row" style="justify-content:space-between;margin-top:12px">
         <button type="button" class="linkbtn" data-act="occSkip">${skipped ? 'Don’t skip this time' : 'Skip this time'}</button>
         ${b.once && b.once[ds] && b.once[ds].amount ? '<button type="button" class="linkbtn" data-act="occReset">Use the usual amount</button>' : ''}</div>
-      <p class="sub">${skipped ? 'This one won’t be added to your expenses.' : b.auto ? 'It will be added to your expenses automatically on the day.' : 'This bill is a reminder only. It won’t be added automatically.'}</p></form>`}
+      <p class="sub">${skipped ? 'Skipped. It won’t count as a bill to pay.' : 'Marking it paid adds it to your expenses. Logging an expense yourself with the bill’s name in the note works too.'}</p></form>`}
   </div></div>`;
 }
 document.addEventListener('click', e => {
@@ -1463,6 +1513,9 @@ document.addEventListener('click', e => {
     if (o.skip) delete o.skip; else o.skip = true;
     if (!o.skip && !o.amount) delete b.once[ds]; else b.once[ds] = o;
     save(); render(); occSheet(b.id, ds); toast(o.skip ? `Skipped ${esc(b.name)} this time` : `${esc(b.name)} is back on`);
+  } else if (el.dataset.act === 'occUnpay') {
+    const bb = S.bills.find(x => x.id === el.dataset.id), d = el.dataset.day, tx = bb && occPaidTx(bb, d);
+    if (tx && tx.bill) { S.tx = S.tx.filter(x => x !== tx); save(); render(); occSheet(bb.id, d); toast(`${esc(bb.name)} marked as not paid`); }
   } else if (el.dataset.act === 'occReset' && b) {
     const o = b.once[ds]; delete o.amount; if (!o.skip) delete b.once[ds];
     save(); render(); occSheet(b.id, ds); toast(`Back to ${money(b.amount)}`);
@@ -1472,6 +1525,12 @@ document.addEventListener('submit', e => {
   const f = e.target; if (f.id !== 'occForm') return; e.preventDefault();
   const b = S.bills.find(x => x.id === f.dataset.id), ds = f.dataset.day, a = num(f.amount.value); if (!b) return;
   if (!(a > 0)) return toast('Enter an amount');
+  if (e.submitter && e.submitter.dataset.mode === 'pay') {
+    const d = DATE_RE.test(f.paid.value) ? f.paid.value : ymd(today());
+    const nt = { id: uid(), created: Date.now(), type: 'expense', amount: a, cat: catById(b.cat) ? b.cat : S.categories[0].id, date: d, note: b.name, by: myDeviceId(), bill: b.id, occ: ds };
+    S.tx.push(nt); save(); closeModal(); render();
+    toast(`${esc(b.name)} paid: ${money(a)}`, 6000, 'Undo', () => { S.tx = S.tx.filter(x => x.id !== nt.id); save(); render(); toast(`${esc(b.name)} marked as not paid`); }); return;
+  }
   b.once = b.once || {}; const o = b.once[ds] || {};
   if (a === b.amount) delete o.amount; else o.amount = a;
   if (!o.amount && !o.skip) delete b.once[ds]; else b.once[ds] = o;
@@ -1609,7 +1668,7 @@ document.addEventListener('submit', e => {
     e.preventDefault();
     const amount = num(f.amount.value), name = f.name.value.trim().slice(0, 40);
     if (!name) return toast('Give the bill a name'); if (!(amount > 0)) return toast('Enter an amount'); if (!DATE_RE.test(f.due.value)) return toast('Pick a due date');
-    const data = { name, amount, freq: FREQ[f.freq.value] ? f.freq.value : 'monthly', due: f.due.value, cat: f.cat.value, sub: f.sub.checked, auto: f.auto.checked };
+    const data = { name, amount, freq: FREQ[f.freq.value] ? f.freq.value : 'monthly', due: f.due.value, cat: f.cat.value, sub: f.sub.checked, auto: false };
     const ex = f.dataset.id && S.bills.find(x => x.id === f.dataset.id);
     if (ex) { if (ex.due !== data.due || ex.freq !== data.freq) data.logged = ex.logged && ex.logged >= data.due ? ex.logged : ''; Object.assign(ex, data); }
     else S.bills.push(Object.assign({ id: uid(), created: Date.now(), by: myDeviceId(), logged: '' }, data));
@@ -1711,7 +1770,7 @@ function viewPlanner() {
   }).join('')}</div>`;
   const sd = parse(sel), tasks = S.tasks.filter(x => x.date === sel).sort(byTime), sp = spentBetween(sel, sel), dueBills = billsDueOn(sel);
   h += `<section class="card dayview"><div class="cardhead"><h2>${sel === t ? 'Today' : fmtDay(sd, { weekday: 'long' })}<span class="sub"> ${fmtDay(sd, { month: 'long', day: 'numeric' })}</span></h2>${sp ? `<span class="chip spent">${money(sp)} spent</span>` : ''}</div>
-    ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li${x.skipped ? ' class="done"' : ''}><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.amount)} due${x.skipped ? ' · <span class="sub">skipped this time</span>' : x.logged ? ' · <span class="sub">added to expenses ✓</span>' : x.b.auto ? ' · <span class="sub">will be added automatically</span>' : ''}</span><button class="linkbtn" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}">Edit</button></li>`).join('')}</ul>` : ''}
+    ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li${x.skipped ? ' class="done"' : ''}><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.amount)} due${x.skipped ? ' · <span class="sub">skipped this time</span>' : x.logged ? ' · <span class="sub">paid ✓</span>' : x.ds <= ymd(today()) ? ' · <span class="sub">not paid yet</span>' : ''}</span><button class="linkbtn" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}">Edit</button></li>`).join('')}</ul>` : ''}
     ${tasks.length ? `<ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Mark ${esc(x.text)} done">
       <span class="t">${x.time ? `<span class="time">${esc(fmtTime(x.time))}</span>` : ''}${esc(x.text)}</span>${whoBadge(x)}<button class="x" data-act="delTask" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">×</button></li>`).join('')}</ul>`
       : dueBills.length ? '' : `<p class="empty" style="padding:10px 0">Nothing planned. Add something below.</p>`}
