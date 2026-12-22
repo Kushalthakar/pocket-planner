@@ -535,7 +535,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '8.0.0';
+const APP_VERSION = '8.1.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -548,7 +548,7 @@ function defaults() {
     v: 1,
     settings: { currency: '$', monthlyIncome: 0, payFreq: 'monthly', payAmount: 0, payDate: '', savingsGoal: 0, monthlyLimit: 0, weeklyLimit: 0, noSpendGoal: 0, partnerName: '', saveChat: true },
     categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
-    tx: [], tasks: [], weekNotes: {}, tabs: [], sections: [], settlements: [], bills: [], envelopes: [], wishes: [], sync: { stamps: {}, tombs: {} }
+    tx: [], tasks: [], weekNotes: {}, tabs: [], sections: [], settlements: [], bills: [], envelopes: [], wishes: [], cards: [], sync: { stamps: {}, tombs: {} }
   };
 }
 function num(x) { const n = Number(x); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; }
@@ -586,6 +586,10 @@ function normalize(d) {
     once: (() => { const o = {}; if (b.once && typeof b.once === 'object') for (const k in b.once) if (DATE_RE.test(k) && b.once[k] && typeof b.once[k] === 'object') { const v = b.once[k]; o[k] = { amount: num(v.amount) || undefined, skip: v.skip ? true : undefined }; } return o; })(), by: typeof b.by === 'string' ? b.by.slice(0, 40) : undefined, created: Number(b.created) || 0 })) : [];
   out.envelopes = Array.isArray(d.envelopes) ? d.envelopes.filter(x => x && typeof x.name === 'string').slice(0, 20).map(x => ({
     id: String(x.id || uid()), name: x.name.slice(0, 30), amount: num(x.amount), cats: Array.isArray(x.cats) ? x.cats.map(String).slice(0, 40) : [], icon: typeof x.icon === 'string' ? x.icon.slice(0, 8) : '', created: Number(x.created) || 0 })) : [];
+  out.cards = Array.isArray(d.cards) ? d.cards.filter(x => x && typeof x.name === 'string').slice(0, 20).map(x => ({
+    id: String(x.id || uid()), name: x.name.slice(0, 40), owed: num(x.owed), due: DATE_RE.test(x.due || '') ? x.due : '', monthly: x.monthly !== false,
+    pays: Array.isArray(x.pays) ? x.pays.filter(p => p && DATE_RE.test(p.date || '') && num(p.amount) > 0).slice(-60).map(p => ({ date: p.date, amount: num(p.amount), at: Number(p.at) || 0, by: typeof p.by === 'string' ? p.by.slice(0, 40) : undefined })) : [],
+    created: Number(x.created) || 0 })) : [];
   out.wishes = Array.isArray(d.wishes) ? d.wishes.filter(x => x && typeof x.name === 'string').slice(0, 100).map(x => ({
     id: String(x.id || uid()), name: x.name.slice(0, 60), price: num(x.price), saved: num(x.saved), goal: /^\d{4}-(0[1-9]|1[0-2])$/.test(x.goal) ? x.goal : '', done: DATE_RE.test(x.done) ? x.done : '', by: typeof x.by === 'string' ? x.by.slice(0, 40) : undefined, created: Number(x.created) || 0 })) : [];
   out.sync = { stamps: {}, tombs: {} };
@@ -669,6 +673,7 @@ function firstDataMonth() {
 }
 // optional parts of the app: [name, what it does, on by default]
 const FEATURES = {
+  cards: ['Credit cards', 'What you owe on each card and when it is due. It comes off what is free to spend until you pay it.', true],
   envelopes: ['Envelopes', 'Split your income into pots like Food or Fun, and see what is left in each.', true],
   wishes: ['Wish list', 'Things you want to buy, and how long it takes to save for them.', true],
   savings: ['Savings goal', 'Save a set amount each month and see if you are on track.', true],
@@ -784,16 +789,25 @@ function balanceNow() {
     if (!(x.date > b.date || (x.date === b.date && (x.created || 0) > b.at))) continue;
     if (x.type === 'income') inc += x.amount; else out += x.amount;
   }
+  let cards = 0;
+  for (const c of S.cards) for (const p of c.pays) if (p.date <= td && (p.date > b.date || (p.date === b.date && p.at > b.at))) cards += p.amount;
   const r = v => Math.round(v * 100) / 100;
-  return { start: b.amount, date: b.date, pay: r(pay), inc: r(inc), out: r(out), now: r(b.amount + pay + inc - out) };
+  return { start: b.amount, date: b.date, pay: r(pay), inc: r(inc), out: r(out), cards: r(cards), now: r(b.amount + pay + inc - out - cards) };
 }
 // "Free to spend": money you have now, minus bills due before your next payday (or before the month ends)
+function cardsOwed() { return feat('cards') ? S.cards.filter(c => c.owed > 0).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1) : []; }
+function cardDueText(c) {
+  if (!c.due) return 'no due date';
+  const td = ymd(today()), d = Math.round((parse(c.due) - parse(td)) / 864e5);
+  return d < 0 ? `was due ${shortDue(c.due)}` : d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : `due ${shortDue(c.due)}`;
+}
 function freeStatus() {
   const bal = balanceNow(); if (!bal) return null;
   const t = today(), np = nextPayday(), end = np ? ymd(addDays(np, -1)) : monthRange(t)[1], from = monthRange(t)[0];
   const bills = unpaidBills(from < bal.date ? from : from, end), billSum = Math.round(bills.reduce((a, x) => a + x.amount, 0) * 100) / 100;
   const days = Math.max(1, Math.round(((np || parse(monthRange(t)[1])) - t) / 864e5) + (np ? 0 : 1));
-  return { bal, np, end, bills, billSum, free: Math.round((bal.now - billSum) * 100) / 100, days };
+  const cards = cardsOwed(), cardSum = Math.round(cards.reduce((a, c) => a + c.owed, 0) * 100) / 100;
+  return { bal, np, end, bills, billSum, cards, cardSum, free: Math.round((bal.now - billSum - cardSum) * 100) / 100, days };
 }
 function payMonthNote(freq, amount, anchor) {
   if (!(amount > 0) || !TYPICAL_PAYS[freq]) return '';
@@ -828,6 +842,7 @@ function bar(p, thin) { return `<div class="bar ${thin ? 'thin' : ''} ${barClass
 /* ---------- alerts ---------- */
 function computeAlerts() {
   const t = today(), out = [];
+  for (const c of cardsOwed()) if (c.due) { const d = Math.round((parse(c.due) - t) / 864e5); if (d < 0) out.push({ lvl: 'bad', msg: `<b>${esc(c.name)}</b> ${money(c.owed)} was due ${shortDue(c.due)} and isn't marked paid.` }); else if (d <= 3) out.push({ lvl: 'warn', msg: `<b>${esc(c.name)}</b> payment of ${money(c.owed)} is ${cardDueText(c)}.` }); }
   const [mf, mt] = monthRange(t);
   const lim = feat('limits') ? S.settings.monthlyLimit : 0, spent = spentBetween(mf, mt);
   if (lim > 0) {
@@ -1016,6 +1031,7 @@ function balanceSheet(edit) {
       ${b.pay ? `<div class="row between"><span>+ Paycheques since then</span><b>+${money(b.pay)}</b></div>` : ''}
       ${b.inc ? `<div class="row between"><span>+ Other money in</span><b>+${money(b.inc)}</b></div>` : ''}
       <div class="row between"><span>− Spent since then, bills included</span><b>−${money(b.out)}</b></div>
+      ${b.cards ? `<div class="row between"><span>− Credit card payments</span><b>−${money(b.cards)}</b></div>` : ''}
       <div class="row between total"><span>Money you have now</span><b>${money(b.now)}</b></div></div>` : '';
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Money you have">
     <div class="sheethead"><h2>${b && !edit ? 'Money you have' : 'Update your balance'}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>
@@ -1076,6 +1092,7 @@ function viewMoney() {
       <p class="perday" style="font-size:13px">Use the amount your banking app shows. If today is payday and your pay is already in, include it.</p></div>`;
   } else {
     const n = fs.bills.length, lines = [['Money you have', fs.bal.now, 'data-act="balanceSheet"'], [fs.np ? `Bills before ${sd(fs.np)}${n ? ` (${n})` : ''}` : `Bills still to pay this month${n ? ` (${n})` : ''}`, -fs.billSum, 'data-act="detail" data-kind="bills"']];
+    if (fs.cards.length) lines.push([`Credit cards to pay (${fs.cards.length})`, -fs.cardSum, 'data-act="detail" data-kind="cards"']);
     h += pocketCard({ title: 'Free to spend', period: fs.np ? `Until payday, ${wd(fs.np)}` : `Until the end of ${t.toLocaleDateString(undefined, { month: 'long' })}`, lines,
       note: total => `${total > 0 ? `About <b>${money(total / fs.days)}</b> a day for ${fs.days} day${fs.days === 1 ? '' : 's'}.` : total < 0 ? `You're <b>${money(-total)}</b> short${fs.np ? ' until payday' : ''}.` : ''}${fs.np ? ` Your ${money(payAmt())} pay is added on ${sd(fs.np)}.` : payAmt() ? '' : ' Add your pay in Settings so paydays are counted.'}` });
   }
@@ -1095,8 +1112,13 @@ function moneyRows(isCur, mf, mt, spent) {
   const td = ymd(today());
   if (S.bills.length) {
     const tp = billsToPayMonth(), tpSum = tp.reduce((s, x) => s + x.amount, 0), late = tp.filter(x => x.ds < td).length, nx = upcomingBills(30).filter(x => !x.skipped && !x.logged)[0];
-    h += mrow('detail', 'bills', '💳', 'Bills to pay', late ? `${late} past due, not paid yet` : tp.length ? `${tp.length} left this month · next ${esc(tp[0].b.name)}, ${shortDue(tp[0].ds)}` : nx ? `All paid this month · next ${esc(nx.b.name)}, ${shortDue(nx.ds)}` : 'All paid this month', tpSum ? `${money(tpSum)}<small>this month</small>` : 'Paid ✓', late ? 'bad' : tpSum ? '' : 'good');
-  } else h += mrow('billNew', '', '💳', 'Bills to pay', 'Add rent, phone or Netflix once', 'Add');
+    h += mrow('detail', 'bills', '🧾', 'Bills to pay', late ? `${late} past due, not paid yet` : tp.length ? `${tp.length} left this month · next ${esc(tp[0].b.name)}, ${shortDue(tp[0].ds)}` : nx ? `All paid this month · next ${esc(nx.b.name)}, ${shortDue(nx.ds)}` : 'All paid this month', tpSum ? `${money(tpSum)}<small>this month</small>` : 'Paid ✓', late ? 'bad' : tpSum ? '' : 'good');
+  } else h += mrow('billNew', '', '🧾', 'Bills to pay', 'Add rent, phone or Netflix once', 'Add');
+  if (feat('cards')) {
+    const co = cardsOwed(), sum = co.reduce((a, c) => a + c.owed, 0), late = co.filter(c => c.due && c.due < td).length;
+    if (S.cards.length) h += mrow('detail', 'cards', '💳', 'Credit cards', late ? `${late} past due` : co.length ? `${esc(co[0].name)} ${money(co[0].owed)}, ${cardDueText(co[0])}` : 'Nothing to pay right now', sum ? `${money(sum)}<small>to pay</small>` : 'Paid ✓', late ? 'bad' : sum ? '' : 'good');
+    else h += mrow('cardEdit', '', '💳', 'Credit cards', 'Add a card to track what you owe', 'Add');
+  }
   if (feat('envelopes')) {
     if (S.envelopes.length) {
       const es = envStats(mf, mt), tl = es.reduce((t, e) => t + e.left, 0), low = es.filter(e => e.e.amount > 0).sort((a, b) => a.left / a.e.amount - b.left / b.e.amount)[0];
@@ -1147,6 +1169,37 @@ function catsCard() {
     <div class="billtotal"><span>Total spent</span><b>${money(spent)}</b></div></div>`;
 }
 /* ---------- detail pop-ups for the Money tab rows ---------- */
+/* ---------- credit cards ---------- */
+function cardsCard() {
+  let h = `<div class="cardhead"><h2>Credit cards</h2><button class="linkbtn" data-act="cardEdit">+ Add card</button></div>`;
+  if (!S.cards.length) return h + `<p class="sub" style="margin-top:0">Add each card with the amount you need to pay and its due date. That amount comes off what's free to spend until you mark it paid.</p><button class="btn primary" data-act="cardEdit">Add a card</button>`;
+  const sum = S.cards.reduce((a, c) => a + c.owed, 0);
+  h += S.cards.map(c => { const late = c.owed > 0 && c.due && c.due < ymd(today()), last = c.pays[c.pays.length - 1];
+    return `<button class="envrow" data-act="cardEdit" data-id="${esc(c.id)}"><div class="row between"><b>💳 ${esc(c.name)}</b><b class="${late ? 'badtxt' : ''}">${c.owed > 0 ? money(c.owed) : 'Paid ✓'}</b></div>
+      <div class="row between sub"><span class="${late ? 'badtxt' : ''}">${c.owed > 0 ? cardDueText(c) : c.due ? `next due ${shortDue(c.due)}` : ''}</span><span>${last ? `last paid ${money(last.amount)} on ${shortDue(last.date)}` : ''}</span></div></button>`; }).join('');
+  h += `<div class="sheettotal" style="margin-top:12px"><span class="sub">To pay on all cards</span><b>${money(sum)}</b></div>
+    <p class="sub">Tap a card to change what you owe or the due date, or to mark it paid.</p>`;
+  return h;
+}
+function cardForm(id) {
+  const c = id ? S.cards.find(x => x.id === id) : null, td = ymd(today());
+  document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true"><h2>${c ? esc(c.name) : 'Add a credit card'}</h2>
+    <form id="cardForm" data-id="${c ? esc(c.id) : ''}">
+      <label class="f"><span>Card name</span><input type="text" name="name" maxlength="40" required value="${c ? esc(c.name) : ''}" placeholder="e.g. Visa or Amex"></label>
+      <div class="split"><label class="f"><span>Amount to pay</span><input class="amountin" type="number" name="owed" min="0" step="0.01" inputmode="decimal" value="${c && c.owed ? c.owed : ''}" placeholder="0.00"></label>
+      <label class="f"><span>Due date</span><input type="date" name="due" value="${c ? c.due : ''}"></label></div>
+      <label class="check"><input type="checkbox" name="monthly" ${!c || c.monthly ? 'checked' : ''}> Due on the same day every month</label>
+      <p class="sub">Put in what your card statement says to pay. It's taken off what's free to spend until you mark it paid.</p>
+      ${c && c.owed > 0 ? `<button type="button" class="btn primary wide" data-act="cardPay">Mark ${money(c.owed)} as paid</button>` : ''}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${c ? '<button type="button" class="btn danger" data-act="cardDel" style="margin-right:auto">Delete card</button>' : '<button type="button" class="btn" data-act="closeModal">Cancel</button>'}<button class="btn ${c && c.owed > 0 ? '' : 'primary'}">Save</button></div>
+    </form></div></div>`;
+}
+function payCard(c, amount) {
+  const pay = { date: ymd(today()), amount, at: Date.now(), by: myDeviceId() };
+  c.pays.push(pay); c.owed = Math.max(0, Math.round((c.owed - amount) * 100) / 100);
+  if (c.owed === 0 && c.monthly && c.due) { const d = parse(c.due), n = new Date(d.getFullYear(), d.getMonth() + 1, 1); c.due = ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(d.getDate(), new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate()))); }
+  return pay;
+}
 /* ---------- envelopes ---------- */
 function envStats(mf, mt) {
   return S.envelopes.map(e => { const set = new Set(e.cats), spent = spentBetween(mf, mt, x => set.has(x.cat)); return { e, spent, left: e.amount - spent }; });
@@ -1268,6 +1321,7 @@ function detailContent(kind) {
   if (kind === 'savings') return [S.settings.savingsGoal && !ui.editGoal ? `Saving ${money(S.settings.savingsGoal).replace(/<[^>]+>/g, '')} a month` : 'Savings goal', savingsCard()];
   if (kind === 'cats') return [`Where it went · ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`, catsCard()];
   if (kind === 'nospend') return ['No-spend days', noSpendCard()];
+  if (kind === 'cards') return ['Credit cards', `<div class="card">${cardsCard()}</div>`];
   if (kind === 'more') { const [mf, mt] = monthRange(today()); return ['More', `<div class="mlist">${moreRows(mf, mt, spentBetween(mf, mt)).h}</div>`]; }
   if (kind === 'env') return ['Envelopes', `<div class="card">${envCard()}</div>`];
   if (kind === 'wish') return ['Wish list', `<div class="card">${wishCard()}</div>`];
@@ -1806,6 +1860,7 @@ function viewSummary() {
     if (mi.coming) lines.push([`Still coming in ${mname}`, mi.coming, '', mi.comingList.map(c => `${money(c.amount)} on ${sd(c.ds)}`).join(', ')]);
     lines.push(['Spent so far', -spent, `data-act="monthSheet" data-month="${key}"`]);
     lines.push([`Bills still to pay${bl.length ? ` (${bl.length})` : ''}`, -bSum, 'data-act="detail" data-kind="bills"']);
+    const co = cardsOwed(); if (co.length) lines.push([`Credit cards to pay (${co.length})`, -co.reduce((a, c) => a + c.owed, 0), 'data-act="detail" data-kind="cards"']);
     h += pocketCard({ title: `Left at the end of ${mname}`, period: mi.coming ? 'If everything still coming arrives' : mname, lines });
   }
   // overview
@@ -2355,7 +2410,7 @@ function openTx(id, preset) {
   if (!t) setTimeout(() => { const a = document.querySelector('#txForm [name=amount]'); if (a) a.focus(); }, 50);
 }
 function closeModal() {
-  const back = ui.backTo, sub = !!document.querySelector('#envForm,#wishForm'); ui.backTo = null;
+  const back = ui.backTo, sub = !!document.querySelector('#envForm,#wishForm,#cardForm'); ui.backTo = null;
   stopScanner();
   const f = document.querySelector('#modal form'); if (f) clearDrafts(f);
   document.getElementById('modal').innerHTML = ''; currentModal = null; saveUISoon();
@@ -2380,6 +2435,15 @@ document.addEventListener('click', e => {
     case 'pview': ui.pview = el.dataset.kind; render(); saveUISoon(); break;
     case 'search': openSearch(); break;
     case 'goDay': { const d = parse(el.dataset.day); closeModal(); ui.tab = 'planner'; ui.week = weekStart(d); ui.planDay = el.dataset.day; render(); window.scrollTo(0, 0); break; }
+    case 'cardEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; cardForm(el.dataset.id); break; }
+    case 'cardDel': { const f = document.getElementById('cardForm'), c = S.cards.find(x => x.id === f.dataset.id); if (c && confirm(`Delete ${c.name}? Payments you already made stay counted.`)) { S.cards = S.cards.filter(x => x !== c); save(); closeModal(); render(); toast(`${esc(c.name)} deleted`); } break; }
+    case 'cardPay': {
+      const f = document.getElementById('cardForm'), c = S.cards.find(x => x.id === f.dataset.id); if (!c) break;
+      const v = num(f.owed.value) || c.owed; c.owed = v; const before = JSON.stringify(c), pay = payCard(c, v);
+      save(); closeModal(); render();
+      toast(`${esc(c.name)} paid: ${money(v)}${c.monthly && c.due ? ` · next due ${shortDue(c.due)}` : ''}`, 6000, 'Undo', () => { const cc = S.cards.find(x => x.id === c.id); if (cc) { Object.assign(cc, JSON.parse(before)); save(); render(); toast('Payment undone'); } });
+      break;
+    }
     case 'envEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; envForm(el.dataset.id); break; }
     case 'envDel': { const f = document.getElementById('envForm'), e = S.envelopes.find(x => x.id === f.dataset.id); if (e && confirm(`Delete the "${e.name}" envelope? Your expenses stay.`)) { S.envelopes = S.envelopes.filter(x => x !== e); save(); closeModal(); render(); toast('Envelope deleted'); } break; }
     case 'wishEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; wishForm(el.dataset.id); break; }
@@ -2524,6 +2588,12 @@ document.addEventListener('submit', e => {
     const q = f.q.value; f.q.value = ''; askSend(q);
     const nf = document.querySelector('#askForm input'); if (nf) nf.focus();
   } else if (f.id === 'envForm') { saveEnvForm(f);
+  } else if (f.id === 'cardForm') {
+    const name = f.name.value.trim(); if (!name) return;
+    const v = { name, owed: num(f.owed.value), due: DATE_RE.test(f.due.value) ? f.due.value : '', monthly: f.monthly.checked };
+    let c = S.cards.find(x => x.id === f.dataset.id);
+    if (!c) { c = { id: uid(), pays: [], created: Date.now(), ...v }; S.cards.push(c); } else Object.assign(c, v);
+    save(); closeModal(); render(); toast(`${esc(name)} saved`);
   } else if (f.id === 'balForm') {
     const v = Number(f.amount.value); if (!isFinite(v) || f.amount.value === '') return toast('Enter an amount');
     S.settings.balance = { amount: Math.round(v * 100) / 100, date: ymd(today()), at: Date.now() };
@@ -3341,7 +3411,7 @@ function askRemaining() {
   const spent = spentBetween(mf, mt), ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
   const inc = monthIncome(t);
   const fsx = freeStatus();
-  const incLine = !fsx ? '' : `${fsx.free >= 0 ? `You have <b>${money(fsx.free)}</b> free to spend` : `You're <b>${money(-fsx.free)}</b> short`} ${fsx.np ? `until payday on ${fmtDay(fsx.np, { month: 'short', day: 'numeric' })}` : 'until the end of the month'} (money you have ${money(fsx.bal.now)} − bills still to pay ${money(fsx.billSum)}).${fsx.np ? ` Your next pay isn't counted until it arrives.` : ''}`;
+  const incLine = !fsx ? '' : `${fsx.free >= 0 ? `You have <b>${money(fsx.free)}</b> free to spend` : `You're <b>${money(-fsx.free)}</b> short`} ${fsx.np ? `until payday on ${fmtDay(fsx.np, { month: 'short', day: 'numeric' })}` : 'until the end of the month'} (money you have ${money(fsx.bal.now)} − bills still to pay ${money(fsx.billSum)}${fsx.cardSum ? ` − credit cards ${money(fsx.cardSum)}` : ''}).${fsx.np ? ` Your next pay isn't counted until it arrives.` : ''}`;
   const sg = S.settings.savingsGoal, sp = sg && inc ? savingsPlan(sg, t) : null;
   const saveLine = sp ? (sp.canSpend >= 0 ? `To still save ${money(sg)}, you can spend <b>${money(sp.canSpend)}</b> more.` : `You're ${money(-sp.canSpend)} over your savings plan.`) : '';
   if (!lim && !wl && incLine) return botSay(incLine + (saveLine ? '<br>' + saveLine : ''), [chip('Can I afford 50?'), { label: 'Open summary', act: 'tab', tab: 'summary' }]);
@@ -3756,6 +3826,7 @@ function recordMap(st) {
   for (const x of st.settlements || []) r['set:' + x.id] = x;
   for (const x of st.bills || []) r['bill:' + x.id] = x;
   for (const x of st.envelopes || []) r['env:' + x.id] = x;
+  for (const x of st.cards || []) r['card:' + x.id] = x;
   for (const x of st.wishes || []) r['wish:' + x.id] = x;
   const shared = Object.assign({}, st.settings); delete shared.saveChat; r['settings'] = shared;
   return r;
@@ -3770,7 +3841,7 @@ function fromRecords(recs, base) {
     tx: pick('tx:'), tasks: pick('task:'),
     categories: pick('cat:').sort(ord).map(strip), tabs: pick('tab:').sort(ord).map(strip),
     sections: pick('sec:').sort(ord).map(x => Object.assign(strip(x), { items: pick('si:' + x.id + ':').sort(ord).map(strip) })),
-    weekNotes: {}, settlements: pick('set:'), bills: pick('bill:'), envelopes: pick('env:').sort((a, b) => (a.created || 0) - (b.created || 0)), wishes: pick('wish:')
+    weekNotes: {}, settlements: pick('set:'), bills: pick('bill:'), envelopes: pick('env:').sort((a, b) => (a.created || 0) - (b.created || 0)), wishes: pick('wish:'), cards: pick('card:').sort((a, b) => (a.created || 0) - (b.created || 0))
   };
   for (const k of all) if (k.startsWith('wn:')) d.weekNotes[k.slice(3)] = recs[k].text;
   if (!d.categories.length) d.categories = base.categories;
