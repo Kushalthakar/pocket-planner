@@ -428,7 +428,9 @@ mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;bor
 .sumlines{position:relative;z-index:1;margin-top:12px;border-radius:14px;background:rgba(255,255,255,.1);padding:4px 12px}
 .sl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 0;border:0;background:none;color:rgba(255,255,255,.88);font-size:15px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
 .sl b{font-weight:650;color:#fff;white-space:nowrap}
-.sl.tap span::after{content:" ›";opacity:.6}
+.sl.tap .lbl::after{content:" ›";opacity:.6}
+.sl small{display:block;font-size:12.5px;color:rgba(255,255,255,.65);font-weight:500;margin-top:1px}
+.pocketbtn{position:relative;z-index:1;margin-top:12px;background:#fff;color:var(--pocket);border:0}
 .sl.total{border-bottom:0;padding-top:10px;font-weight:700;color:#fff;font-size:16px}
 .card.pocket .perday{color:rgba(255,255,255,.85)}.card.pocket .perday b{color:#fff}
 /* bills still to pay, inside the pocket card */
@@ -520,7 +522,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '7.11.0';
+const APP_VERSION = '7.11.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -665,28 +667,44 @@ function payPeriod(d) {
   return { from: ymd(a), to: ymd(addDays(a, len - 1)), next: addDays(a, len) };
 }
 function payStatus() {
-  const t = today(), pp = payPeriod(t), spent = spentBetween(pp.from, pp.to), extra = incomeBetween(pp.from, pp.to);
-  const income = S.settings.payAmount + extra, left = income - spent, dl = Math.round((pp.next - t) / 864e5);
-  return { ...pp, spent, income, left, dl };
+  const t = today(), td = ymd(t), s = S.settings;
+  if (s.payFreq !== 'semimonthly' && td < s.payDate) {
+    // the first paycheque hasn't arrived yet: look at the time from the start of this month until it does
+    const from = monthRange(t)[0], to = ymd(addDays(parse(s.payDate), -1)), next = parse(s.payDate);
+    const extra = incomeBetween(from, td), spent = spentBetween(from, to);
+    return { first: true, from, to, next, paid: 0, extra, income: extra, spent, left: extra - spent, dl: Math.round((next - t) / 864e5) };
+  }
+  const pp = payPeriod(t), spent = spentBetween(pp.from, pp.to), extra = incomeBetween(pp.from, td);
+  const income = s.payAmount + extra, left = income - spent, dl = Math.round((pp.next - t) / 864e5);
+  return { ...pp, paid: s.payAmount, extra, spent, income, left, dl };
 }
 // The Money tab's main card, laid out as a sum: income − spent − bills still to pay = free to spend.
+// The Money tab's main card, laid out as a sum you can read top to bottom.
+// o.lines: [label, amount (+ in, − out), optional data-act attributes]
+// the same number as the big one on the Money card, for short messages
+function freeNow() {
+  const t = today(), [mf, mt] = monthRange(t), sum = l => l.reduce((a, x) => a + x.amount, 0);
+  if (payOn() && ui.pview !== 'month') { const ps = payStatus(), ms = mf < ps.from ? mf : ps.from; return Math.round((ps.income - ps.spent - sum(unpaidBills(ms, ps.to))) * 100) / 100; }
+  const mi = monthMoneyIn(t); if (!(mi.got + mi.coming)) return null;
+  return Math.round((mi.got + mi.coming - spentBetween(mf, mt) - sum(unpaidBills(mf, mt))) * 100) / 100;
+}
 function pocketCard(o) {
-  const toPay = o.bills.reduce((t, x) => t + x.amount, 0), free = Math.round((o.income - o.spent - toPay) * 100) / 100;
-  const used = (o.spent + toPay) / Math.max(o.income, 0.01);
-  const [tone, word] = free < 0 ? ['bad', 'Short'] : used >= 0.85 ? ['warn', 'Running low'] : ['good', 'On track'];
-  const neg = v => v ? '−' + money(v) : money(0);
+  const total = Math.round(o.lines.reduce((t, l) => t + l[1], 0) * 100) / 100;
+  const inSum = o.lines.filter(l => l[1] > 0).reduce((t, l) => t + l[1], 0), outSum = -o.lines.filter(l => l[1] < 0).reduce((t, l) => t + l[1], 0);
+  const used = outSum / Math.max(inSum, 0.01);
+  const [tone, word] = total < 0 ? ['bad', 'Short'] : used >= 0.85 ? ['warn', 'Running low'] : ['good', 'On track'];
+  const amt = v => v < 0 ? '−' + money(-v) : v > 0 ? '+' + money(v) : money(0);
   return `<div class="card pocket ${tone}">
-    <div class="row between"><h2>${o.past ? 'Left over' : 'Free to spend'}</h2>${o.past ? '' : `<span class="ptag">${word}</span>`}</div>
-    <div class="big">${moneyBig(free, 'pocket')}</div>
+    <div class="row between"><h2>${o.title}</h2>${o.past ? '' : `<span class="ptag">${word}</span>`}</div>
+    <div class="big">${moneyBig(total, 'pocket')}</div>
     <p class="pperiod">${o.period}</p>
     ${bar(used)}
     <div class="sumlines">
-      <div class="sl"><span>${o.incomeLabel}</span><b>${money(o.income)}</b></div>
-      <${o.spentAct ? `button class="sl tap" ${o.spentAct}` : 'div class="sl"'}><span>Spent so far</span><b>${neg(o.spent)}</b></${o.spentAct ? 'button' : 'div'}>
-      ${o.past ? '' : `<button class="sl tap" data-act="detail" data-kind="bills"><span>Bills still to pay${o.bills.length ? ` (${o.bills.length})` : ''}</span><b>${neg(toPay)}</b></button>`}
-      <div class="sl total"><span>${o.past ? 'Left over' : 'Free to spend'}</span><b>${free < 0 ? '−' : ''}${money(Math.abs(free))}</b></div>
+      ${o.lines.map(([label, v, act, note]) => `<${act ? `button class="sl tap" ${act}` : 'div class="sl"'}><span><span class="lbl">${label}</span>${note ? `<small>${note}</small>` : ''}</span><b>${amt(v)}</b></${act ? 'button' : 'div'}>`).join('')}
+      <div class="sl total"><span>${o.title}</span><b>${total < 0 ? '−' : ''}${money(Math.abs(total))}</b></div>
     </div>
-    ${!o.past ? `<p class="perday">${free > 0 ? `That's about <b>${money(free / o.days)}</b> a day for ${o.days} day${o.days === 1 ? '' : 's'}, ${o.until}.` : `You're ${money(-free)} short ${o.until}.`}</p>` : ''}
+    ${o.note ? `<p class="perday">${o.note(total)}</p>` : ''}
+    ${o.cta || ''}
   </div>`;
 }
 function billsLine(list, left) {
@@ -706,8 +724,20 @@ function paydaysIn(d, freq, anchor) {
   if (!DATE_RE.test(anchor || '')) return null;
   const len = freq === 'weekly' ? 7 : 14, a = parse(anchor), first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
   const k = Math.ceil(Math.round((first - a) / 864e5) / len); let p = addDays(a, k * len); const out = [];
-  while (p <= last) { out.push(p); p = addDays(p, len); }
+  while (p <= last) { if (p >= a) out.push(p); p = addDays(p, len); }
   return out;
+}
+// money in for a month, split into what has arrived (payday today or earlier) and what is still coming
+function monthMoneyIn(d) {
+  const [a, b] = monthRange(d), td = ymd(today()), s = S.settings;
+  let got = 0, coming = 0; const comingList = [];
+  if (monthKey(d) >= firstDataMonth()) {
+    const pd = s.payFreq !== 'monthly' && s.payAmount > 0 ? paydaysIn(d, s.payFreq, s.payDate) : null;
+    if (pd) for (const p of pd) { if (ymd(p) <= td) got += s.payAmount; else { coming += s.payAmount; comingList.push({ ds: ymd(p), amount: s.payAmount, name: 'Paycheque' }); } }
+    else got += s.monthlyIncome > 0 ? s.monthlyIncome : 0;
+  }
+  for (const x of S.tx) if (x.type === 'income' && x.date >= a && x.date <= b) { if (x.date <= td) got += x.amount; else { coming += x.amount; comingList.push({ ds: x.date, amount: x.amount, name: x.note || 'Income' }); } }
+  return { got: Math.round(got * 100) / 100, coming: Math.round(coming * 100) / 100, comingList: comingList.sort((x, y) => x.ds < y.ds ? -1 : 1) };
 }
 const TYPICAL_PAYS = { weekly: 4, biweekly: 2, semimonthly: 2 };
 function payMonthNote(freq, amount, anchor) {
@@ -968,17 +998,31 @@ function viewMoney() {
   // the pocket: money left
   const pay = isCur && payOn(), pv = pay && ui.pview !== 'month';
   if (pay) h += `<div class="pview" role="radiogroup" aria-label="Show money left for">${[['pay', 'This paycheque'], ['month', 'This month']].map(([v, n]) => `<button role="radio" aria-checked="${(v === 'pay') === pv}" class="${(v === 'pay') === pv ? 'on' : ''}" data-act="pview" data-kind="${v}">${n}</button>`).join('')}</div>`;
+  const sd = d => fmtDay(typeof d === 'string' ? parse(d) : d, { month: 'short', day: 'numeric' }), wd = d => fmtDay(d, { weekday: 'short', month: 'short', day: 'numeric' });
   if (pv) {
-    const ps = payStatus(), ms = monthRange(t)[0];
-    h += pocketCard({ period: `This paycheque · ${fmtDay(parse(ps.from), { month: 'short', day: 'numeric' })} to ${fmtDay(parse(ps.to), { month: 'short', day: 'numeric' })}`,
-      income: ps.income, incomeLabel: ps.income > S.settings.payAmount ? 'Paycheque + extra income' : 'Paycheque', spent: ps.spent,
-      bills: unpaidBills(ms < ps.from ? ms : ps.from, ps.to), days: Math.max(ps.dl, 1),
-      until: `until payday, ${fmtDay(ps.next, { weekday: 'short', month: 'short', day: 'numeric' })}` });
-  } else if (income > 0) {
-    const mname = ui.month.toLocaleDateString(undefined, { month: 'long' });
-    h += pocketCard({ period: isCur ? `This month · ${mname}` : `${mname} ${ui.month.getFullYear()}`, past: !isCur,
-      income, incomeLabel: payOn() && paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate) ? `Income (${paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate).length} paycheques${income > baseIncome(ui.month) ? ' + extra' : ''})` : 'Income', spent, spentAct: `data-act="monthSheet" data-month="${key}"`,
-      bills: isCur ? unpaidBills(mf, mt) : [], days: dl, until: `until the end of ${mname}` });
+    const ps = payStatus(), ms = monthRange(t)[0], bl = unpaidBills(ms < ps.from ? ms : ps.from, ps.to), bSum = bl.reduce((a, x) => a + x.amount, 0);
+    const lines = [];
+    if (ps.first) lines.push(['Money received', ps.extra, 'data-act="incomeSheet"', ps.extra ? '' : 'no paycheque yet']);
+    else { lines.push([`Paycheque, ${sd(ps.from)}`, ps.paid]); if (ps.extra) lines.push(['Extra income', ps.extra, 'data-act="incomeSheet"']); }
+    lines.push([ps.first ? 'Spent this month' : 'Spent since payday', -ps.spent]);
+    lines.push([`Bills due before ${sd(ps.next)}${bl.length ? ` (${bl.length})` : ''}`, -bSum, 'data-act="detail" data-kind="bills"']);
+    h += pocketCard({ title: 'Free to spend', period: ps.first ? `Until your first paycheque on ${wd(ps.next)}` : `Until your next paycheque on ${wd(ps.next)}`, lines,
+      note: total => `${total > 0 ? `About <b>${money(total / Math.max(ps.dl, 1))}</b> a day for the next ${ps.dl} day${ps.dl === 1 ? '' : 's'}. ` : total < 0 ? `You're <b>${money(-total)}</b> short until payday. ` : ''}Your next paycheque of ${money(S.settings.payAmount)} isn't counted until it arrives.`,
+      cta: ps.first && !ps.extra ? `<button class="btn small pocketbtn" data-act="addIncome">Add money you have now</button>` : '' });
+  } else if (income > 0 || S.settings.payAmount > 0 || S.settings.monthlyIncome > 0) {
+    const mname = ui.month.toLocaleDateString(undefined, { month: 'long' }), mi = monthMoneyIn(ui.month);
+    if (isCur) {
+      const bl = unpaidBills(mf, mt), bSum = bl.reduce((a, x) => a + x.amount, 0);
+      const lines = [['Received so far', mi.got, 'data-act="incomeSheet"']];
+      if (mi.coming) lines.push([`Still coming in ${mname}`, mi.coming, '', mi.comingList.map(c => `${money(c.amount)} on ${sd(c.ds)}`).join(', ')]);
+      lines.push(['Spent so far', -spent, `data-act="monthSheet" data-month="${key}"`]);
+      lines.push([`Bills still to pay${bl.length ? ` (${bl.length})` : ''}`, -bSum, 'data-act="detail" data-kind="bills"']);
+      h += pocketCard({ title: `Left at the end of ${mname}`, period: mi.coming ? `If everything still coming arrives` : `This month · ${mname}`, lines,
+        note: total => mi.got - spent >= 0 ? `Right now you have <b>${money(mi.got - spent)}</b> of this month's money left${mi.coming ? `, not counting the ${money(mi.coming)} still coming` : ''}.` : `So far this month you've spent <b>${money(spent - mi.got)}</b> more than you've received.${mi.coming ? ` ${money(mi.coming)} is still coming.` : ''}` });
+    } else {
+      h += pocketCard({ title: 'Left over', past: monthKey(ui.month) < monthKey(t), period: `${mname} ${ui.month.getFullYear()}`,
+        lines: [[monthKey(ui.month) < monthKey(t) ? 'Income' : 'Income expected', mi.got + mi.coming, 'data-act="incomeSheet"'], ['Spent', -spent, `data-act="monthSheet" data-month="${key}"`]] });
+    }
   } else {
     h += `<div class="card pocket good"><div class="row between"><h2>Spent ${isCur ? 'this month' : `in ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`}</h2></div>
       <div class="big">${moneyBig(spent, 'pocket')}</div><p class="perday">Add your income to see what's free to spend.</p>
@@ -989,7 +1033,7 @@ function viewMoney() {
   const ws = weekStart(t), we = addDays(ws, 6), wSpent = spentBetween(ymd(ws), ymd(we)), wl = S.settings.weeklyLimit;
   const tbar = p => `<span class="tbar ${barClass(p)}"><i style="width:${Math.min(100, p * 100).toFixed(1)}%"></i></span>`;
   h += `<div class="tiles">
-    <button class="tile" data-act="incomeSheet"><span>${ui.month.toLocaleDateString(undefined, { month: 'short' })} income</span><b>${moneyBig(income, 'tinc')}</b><small>${S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
+    <button class="tile" data-act="incomeSheet"><span>${ui.month.toLocaleDateString(undefined, { month: 'short' })} income</span><b>${moneyBig(income, 'tinc')}</b><small>${isCur && monthMoneyIn(ui.month).coming ? `${money(monthMoneyIn(ui.month).got)} received` : S.settings.monthlyIncome || income ? 'Details' : 'Not set'}</small></button>
     <button class="tile" ${lim ? `data-act="monthSheet" data-month="${key}"` : 'data-act="tab" data-tab="settings" data-page="income"'}><span>Monthly limit</span><b>${lim ? Math.round(spent / lim * 100) + '%' : '—'}</b><small>${lim ? `of ${money(lim)}` : 'Not set'}</small>${lim ? tbar(spent / lim) : ''}</button>
     <button class="tile" data-act="weekSheet"><span>Spent this week</span><b>${moneyBig(wSpent, 'twk')}</b><small>${wl ? `of ${money(wl)}` : 'spent'}</small>${wl ? tbar(wSpent / wl) : ''}</button>
   </div>`;
@@ -1202,13 +1246,13 @@ function fixedIdsSet() { return new Set(S.categories.filter(c => /rent|bill|tuit
 function savingsPlan(goal, d) {
   d = d || today();
   const t = today(), [a, b] = monthRange(d), isCur = monthKey(d) === monthKey(t);
-  const income = monthIncome(d), spent = spentBetween(a, b), cap = income - goal, canSpend = cap - spent;
+  const income = monthIncome(d), spent = spentBetween(a, b), cap = income - goal, owed = isCur ? unpaidBills(a, b).reduce((s, x) => s + x.amount, 0) : 0, canSpend = cap - spent - owed;
   const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), dom = isCur ? t.getDate() : dim, dl = isCur ? dim - dom + 1 : 0;
   // rent, bills and one-off big purchases (over 10% of income) happen once, so only everyday spending is projected forward
   const fx = fixedIdsSet(), big = Math.max(100, income * 0.1), fixed = spentBetween(a, b, x => fx.has(x.cat) || x.amount > big);
   const proj = isCur && dom >= 3 ? fixed + (spent - fixed) / dom * dim : spent;
-  const projSave = income - proj;
-  return { income, spent, goal, cap, canSpend, perDay: dl ? canSpend / dl : 0, dl, proj, projSave, short: Math.max(0, goal - projSave), isCur, from: a, to: b };
+  const projSave = income - proj - owed;
+  return { income, spent, owed, goal, cap, canSpend, perDay: dl ? canSpend / dl : 0, dl, proj, projSave, short: Math.max(0, goal - projSave), isCur, from: a, to: b };
 }
 function cutSuggestions(amount, d) {
   const [a, b] = monthRange(d || today()), fx = fixedIdsSet();
@@ -1220,8 +1264,9 @@ function whatIfText(g) {
   const p = savingsPlan(g, ui.month);
   if (!p.income) return 'Add your monthly income first.';
   if (g > p.income) return `That's more than your income this month (${money(p.income)}).`;
-  if (p.canSpend < 0) return `To save ${money(g)} you could only have spent ${money(p.cap)}, and you've already spent ${money(p.spent)}.`;
-  return `Saving ${money(g)} means spending no more than ${money(p.cap)} this month: ${money(p.canSpend)} more${p.dl ? `, about ${money(p.perDay)} a day` : ''}.`;
+  const bills = p.owed ? ` plus ${money(p.owed)} in bills still to pay` : '';
+  if (p.canSpend < 0) return `To save ${money(g)} you can spend ${money(p.cap)} this month. You've spent ${money(p.spent)}${bills}, which is ${money(-p.canSpend)} too much.`;
+  return `Saving ${money(g)} means spending no more than ${money(p.cap)} this month. After what you've spent${bills}, that leaves ${money(p.canSpend)}${p.dl ? `, about ${money(p.perDay)} a day` : ''}.`;
 }
 function savingsCard() {
   const g = S.settings.savingsGoal, d = ui.month, p = savingsPlan(g, d), key = monthKey(d);
@@ -1234,8 +1279,8 @@ function savingsCard() {
   let h = `<div class="card savecard"><div class="cardhead"><h2>Saving ${money(g)} a month</h2><button class="linkbtn" data-act="editGoal">Change</button></div>`;
   if (p.canSpend >= 0) {
     h += `<div class="savebig"><b>${money(p.canSpend)}</b><span>you can still spend ${p.isCur ? 'this month ' : ''}and save ${money(g)}</span></div>
-      ${bar(p.cap > 0 ? p.spent / p.cap : 1)}
-      <div class="row between sub"><span>Spent ${money(p.spent)}</span><span>Allowed ${money(Math.max(0, p.cap))}</span></div>`;
+      ${bar(p.cap > 0 ? (p.spent + (p.owed || 0)) / p.cap : 1)}
+      <div class="row between sub"><span>Spent ${money(p.spent)}${p.owed ? ` + bills ${money(p.owed)}` : ''}</span><span>Allowed ${money(Math.max(0, p.cap))}</span></div>`;
     if (p.isCur && p.dl) h += `<p class="perday2">That's about <b>${money(p.perDay)}</b> a day for the next ${p.dl} day${p.dl > 1 ? 's' : ''}.</p>`;
     if (p.isCur && p.projSave >= g) h += `<p class="ontrack good">✓ On track. At this pace you'll save about <b>${money(p.projSave)}</b>.</p>`;
     else if (p.isCur) {
@@ -1798,9 +1843,9 @@ function settingsPage(p) {
       <label class="f" id="fMonthly" ${freq !== 'monthly' ? 'hidden' : ''}><span>Monthly income, after tax</span><input type="number" name="monthlyIncome" min="0" step="0.01" inputmode="decimal" value="${s.monthlyIncome || ''}" placeholder="e.g. 2000"></label>
       <div id="fPay" ${freq === 'monthly' ? 'hidden' : ''}>
         <label class="f"><span>Each paycheque, after tax</span><input type="number" name="payAmount" min="0" step="0.01" inputmode="decimal" value="${s.payAmount || ''}" placeholder="e.g. 1100"></label>
-        <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of a recent payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
+        <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of your last or next payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
         <p class="fhint" id="payEst">${payMonthNote(freq, s.payAmount, s.payDate)}</p>
-        <p class="fhint">The Money tab shows what's left until your next payday.</p>
+        <p class="fhint">A paycheque only counts once its payday arrives. If this is a future date, nothing is counted before it.</p>
       </div>
     </div>
     <div class="card fgroup"><h2>Limits and goals</h2>
@@ -2441,8 +2486,7 @@ document.addEventListener('submit', e => {
     save(); closeModal(); render();
     const after = computeAlerts();
     const fresh = after.filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
-    const [lf, lt] = monthRange(parse(data.date)), inc = monthIncome(parse(data.date));
-    const leftMsg = inc > 0 ? ` · ${money(inc - spentBetween(lf, lt))} left this month` : '';
+    const fr = freeNow(), leftMsg = fr === null ? '' : ` · ${fr < 0 ? `${money(-fr)} short` : `${money(fr)} free to spend`}`;
     toast(fresh.length ? (fresh[0].lvl === 'bad' ? '⚠️ ' : '⏳ ') + fresh[0].msg : 'Saved' + leftMsg, fresh.length ? 4500 : 2600);
   }
 });
@@ -2785,7 +2829,7 @@ function cleanNote(text, amtMatch) {
 function statusLine() {
   const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
   const parts = [], inc = monthIncome(t);
-  if (inc > 0) parts.push(`${money(inc - spentBetween(mf, mt))} of income left`);
+  const fr = freeNow(); if (fr !== null) parts.push(fr >= 0 ? `${money(fr)} free to spend` : `${money(-fr)} short`);
   if (lim > 0) { const left = lim - spentBetween(mf, mt); parts.push(left >= 0 ? `${money(left)} left in your monthly limit` : `${money(-left)} over your monthly limit`); }
   if (wl > 0) { const ws = weekStart(t); const left = wl - spentBetween(ymd(ws), ymd(addDays(ws, 6))); parts.push(left >= 0 ? `${money(left)} left this week` : `${money(-left)} over this week`); }
   return parts.length ? `<br><span class="sub">${parts.join(' · ')}</span>` : '';
@@ -3214,7 +3258,9 @@ function askRemaining() {
   const t = today(), [mf, mt] = monthRange(t), lim = S.settings.monthlyLimit, wl = S.settings.weeklyLimit;
   const spent = spentBetween(mf, mt), ws = weekStart(t), wSpent = spentBetween(ymd(ws), ymd(addDays(ws, 6)));
   const inc = monthIncome(t);
-  const incLine = inc > 0 ? `${inc - spent >= 0 ? `You have <b>${money(inc - spent)}</b> left from this month's income` : `You've spent <b>${money(spent - inc)} more</b> than you earned this month`} (income ${money(inc)} − spent ${money(spent)}).` : '';
+  const fr = freeNow(), sumB = l => l.reduce((a, x) => a + x.amount, 0);
+  const incLine = fr === null ? '' : payOn() && ui.pview !== 'month' ? (() => { const ps = payStatus(), bl = sumB(unpaidBills(mf < ps.from ? mf : ps.from, ps.to)); return `${fr >= 0 ? `You have <b>${money(fr)}</b> free to spend` : `You're <b>${money(-fr)}</b> short`} until your next paycheque on ${fmtDay(ps.next, { month: 'short', day: 'numeric' })} (received ${money(ps.income)} − spent ${money(ps.spent)} − bills still to pay ${money(bl)}). Your next paycheque isn't counted until it arrives.`; })()
+    : (() => { const mi = monthMoneyIn(t), bl = sumB(unpaidBills(mf, mt)); return `${fr >= 0 ? `You'll have <b>${money(fr)}</b> left at the end of the month` : `You'll be <b>${money(-fr)}</b> short at the end of the month`} (received ${money(mi.got)}${mi.coming ? ` + still coming ${money(mi.coming)}` : ''} − spent ${money(spent)} − bills still to pay ${money(bl)}).`; })();
   const sg = S.settings.savingsGoal, sp = sg && inc ? savingsPlan(sg, t) : null;
   const saveLine = sp ? (sp.canSpend >= 0 ? `To still save ${money(sg)}, you can spend <b>${money(sp.canSpend)}</b> more.` : `You're ${money(-sp.canSpend)} over your savings plan.`) : '';
   if (!lim && !wl && incLine) return botSay(incLine + (saveLine ? '<br>' + saveLine : ''), [chip('Can I afford 50?'), { label: 'Open summary', act: 'tab', tab: 'summary' }]);
