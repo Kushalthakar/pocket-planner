@@ -423,6 +423,12 @@ label.check input{width:22px;height:22px;accent-color:var(--accent)}
 .srow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 @media (max-width:420px){.syncbadge .bt{display:none}.syncbadge{padding:0;width:34px;height:34px;justify-content:center}.lock{gap:5px}.lock .iconbtn{width:38px;height:38px}header.top h1{font-size:19px}}
+/* month tracking inside the pocket card */
+.trackbox{position:relative;z-index:1;margin-top:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.28);padding:2px 12px 8px}
+.trackbox .sl:last-of-type{border-bottom:0}
+.trackbox .sl{cursor:pointer}
+.trackbox b.over{color:#FFD0CA}
+.tnote{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.65)}
 /* balance + features */
 .balform{position:relative;z-index:1;display:flex;gap:8px;margin:12px 0 4px}
 .balform input{flex:1;font-size:20px;font-weight:650;padding:12px 14px;border-radius:14px;border:0;background:#fff;color:#17203A}
@@ -535,7 +541,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '8.1.0';
+const APP_VERSION = '8.1.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -558,7 +564,7 @@ function normalize(d) {
   const s = d.settings || {};
   const out = {
     v: 1,
-    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyIncome: num(s.monthlyIncome), billsManual: !!s.billsManual, limitsToEnv: !!s.limitsToEnv,
+    settings: { currency: typeof s.currency === 'string' ? s.currency.slice(0, 4) : '$', monthlyIncome: num(s.monthlyIncome), billsManual: !!s.billsManual, spendFrom: s.spendFrom === 'bank' ? 'bank' : 'card', limitsToEnv: !!s.limitsToEnv,
       balance: s.balance && isFinite(Number(s.balance.amount)) && DATE_RE.test(s.balance.date || '') ? { amount: Math.round(Number(s.balance.amount) * 100) / 100, date: s.balance.date, at: Number(s.balance.at) || 0 } : null,
       features: Object.fromEntries(Object.keys(FEATURES).map(k => [k, s.features && typeof s.features[k] === 'boolean' ? s.features[k] : FEATURES[k][2]])), payFreq: ['weekly', 'biweekly', 'semimonthly'].includes(s.payFreq) ? s.payFreq : 'monthly', payAmount: num(s.payAmount), payDate: DATE_RE.test(s.payDate) ? s.payDate : '', savingsGoal: num(s.savingsGoal), monthlyLimit: num(s.monthlyLimit), weeklyLimit: num(s.weeklyLimit), noSpendGoal: Math.min(31, Math.round(num(s.noSpendGoal))), partnerName: typeof s.partnerName === 'string' ? s.partnerName.slice(0, 30) : '', saveChat: s.saveChat !== false },
     categories: Array.isArray(d.categories) ? d.categories.filter(c => c && typeof c.name === 'string').map((c, i) => ({
@@ -729,6 +735,7 @@ function pocketCard(o) {
       <div class="sl total"><span>${o.title}</span><b>${total < 0 ? '−' : ''}${money(Math.abs(total))}</b></div>
     </div>
     ${o.note ? `<p class="perday">${o.note(total)}</p>` : ''}
+    ${o.extra || ''}
     ${o.cta || ''}
   </div>`;
 }
@@ -787,7 +794,8 @@ function balanceNow() {
   for (const x of S.tx) {
     if (x.date > td) continue;
     if (!(x.date > b.date || (x.date === b.date && (x.created || 0) > b.at))) continue;
-    if (x.type === 'income') inc += x.amount; else out += x.amount;
+    if (x.type === 'income') inc += x.amount;
+    else if (S.settings.spendFrom === 'bank' || x.bill) out += x.amount; // on card: only bills paid from the bank come off now
   }
   let cards = 0;
   for (const c of S.cards) for (const p of c.pays) if (p.date <= td && (p.date > b.date || (p.date === b.date && p.at > b.at))) cards += p.amount;
@@ -1030,12 +1038,12 @@ function balanceSheet(edit) {
       <div class="row between"><span>You told me you had, on ${sd(b.date)}</span><b>${money(b.start)}</b></div>
       ${b.pay ? `<div class="row between"><span>+ Paycheques since then</span><b>+${money(b.pay)}</b></div>` : ''}
       ${b.inc ? `<div class="row between"><span>+ Other money in</span><b>+${money(b.inc)}</b></div>` : ''}
-      <div class="row between"><span>− Spent since then, bills included</span><b>−${money(b.out)}</b></div>
+      <div class="row between"><span>− ${S.settings.spendFrom === 'bank' ? 'Spent since then, bills included' : 'Bills paid since then'}</span><b>−${money(b.out)}</b></div>
       ${b.cards ? `<div class="row between"><span>− Credit card payments</span><b>−${money(b.cards)}</b></div>` : ''}
       <div class="row between total"><span>Money you have now</span><b>${money(b.now)}</b></div></div>` : '';
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Money you have">
     <div class="sheethead"><h2>${b && !edit ? 'Money you have' : 'Update your balance'}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>
-    ${b && !edit ? rows + `<p class="sub">${np ? `Your next pay, ${money(payAmt())}, is added on ${sd(ymd(np))}. ` : ''}If this doesn't match your bank, update it.</p>
+    ${b && !edit ? rows + `<p class="sub">${S.settings.spendFrom !== 'bank' ? 'Everyday spending goes on your credit card, so it comes off when you pay the card, not here. ' : ''}${np ? `Your next pay, ${money(payAmt())}, is added on ${sd(ymd(np))}. ` : ''}If this doesn't match your bank, update it.</p>
       <button class="btn primary wide" data-act="balEdit">Update balance</button>`
     : `<form id="balForm"><label class="f"><span>Money in your account right now</span><input type="number" name="amount" step="0.01" inputmode="decimal" required value="${b ? b.now : ''}"></label>
       <p class="sub">Use the amount your banking app shows. If today's pay is already in, include it. Counting starts again from this amount.</p>
@@ -1093,7 +1101,11 @@ function viewMoney() {
   } else {
     const n = fs.bills.length, lines = [['Money you have', fs.bal.now, 'data-act="balanceSheet"'], [fs.np ? `Bills before ${sd(fs.np)}${n ? ` (${n})` : ''}` : `Bills still to pay this month${n ? ` (${n})` : ''}`, -fs.billSum, 'data-act="detail" data-kind="bills"']];
     if (fs.cards.length) lines.push([`Credit cards to pay (${fs.cards.length})`, -fs.cardSum, 'data-act="detail" data-kind="cards"']);
-    h += pocketCard({ title: 'Free to spend', period: fs.np ? `Until payday, ${wd(fs.np)}` : `Until the end of ${t.toLocaleDateString(undefined, { month: 'long' })}`, lines,
+    const g = feat('savings') ? S.settings.savingsGoal : 0, sp = g ? savingsPlan(g, t) : null, mn = t.toLocaleDateString(undefined, { month: 'long' });
+    const track = `<div class="trackbox"><div class="sl tap" role="button" tabindex="0" data-act="monthSheet" data-month="${monthKey(t)}"><span class="lbl">Spent in ${mn}</span><b>${money(spent)}</b></div>
+      ${sp && sp.income ? `<div class="sl"><span>${sp.canSpend >= 0 ? `Can still spend to save ${money(g)}` : `Over your plan to save ${money(g)}`}</span><b class="${sp.canSpend >= 0 ? '' : 'over'}">${money(Math.abs(sp.canSpend))}</b></div>` : ''}
+      <p class="tnote">${S.settings.spendFrom !== 'bank' ? 'Not taken off above. Your card covers it, and you pay it with your card payment.' : 'Already taken off the money you have.'}${!g && feat('savings') ? ' Set a savings goal to see how much more you can spend.' : ''}</p></div>`;
+    h += pocketCard({ extra: track, title: 'Free to spend', period: fs.np ? `Until payday, ${wd(fs.np)}` : `Until the end of ${t.toLocaleDateString(undefined, { month: 'long' })}`, lines,
       note: total => `${total > 0 ? `About <b>${money(total / fs.days)}</b> a day for ${fs.days} day${fs.days === 1 ? '' : 's'}.` : total < 0 ? `You're <b>${money(-total)}</b> short${fs.np ? ' until payday' : ''}.` : ''}${fs.np ? ` Your ${money(payAmt())} pay is added on ${sd(fs.np)}.` : payAmt() ? '' : ' Add your pay in Settings so paydays are counted.'}` });
   }
   // quick add
@@ -1972,6 +1984,8 @@ function settingsPage(p) {
       </div>
       <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of your last or next payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
       <p class="fhint">Your pay is added to the money you have on each payday. It isn't counted before then.</p>
+      <label class="f"><span>Everyday spending is paid with</span><select name="spendFrom"><option value="card" ${s.spendFrom !== 'bank' ? 'selected' : ''}>Credit card</option><option value="bank" ${s.spendFrom === 'bank' ? 'selected' : ''}>Bank account (debit)</option></select></label>
+      <p class="fhint">Credit card: spending is tracked but not taken off the money you have, because you pay it with your card payment. Bills you mark paid still come off.</p>
     </div>
     ${feat('limits') || feat('savings') ? `<div class="card fgroup"><h2>Limits and goals</h2>
       <div ${feat('limits') ? '' : 'hidden'}><label class="f"><span>Monthly spending limit</span><input type="number" name="monthlyLimit" min="0" step="0.01" inputmode="decimal" value="${s.monthlyLimit || ''}" placeholder="None"></label>
@@ -2607,6 +2621,7 @@ document.addEventListener('submit', e => {
   } else if (f.id === 'settingsForm') {
     S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
     S.settings.payFreq = PAY_FREQS[f.payFreq.value] ? f.payFreq.value : 'monthly';
+    if (f.spendFrom) S.settings.spendFrom = f.spendFrom.value === 'bank' ? 'bank' : 'card';
     S.settings.payAmount = num(f.payAmount.value); S.settings.payDate = DATE_RE.test(f.payDate.value) ? f.payDate.value : '';
     if (S.settings.payFreq !== 'monthly' && S.settings.payAmount > 0) S.settings.monthlyIncome = Math.round(S.settings.payAmount * TYPICAL_PAYS[S.settings.payFreq] * 100) / 100;
     else S.settings.monthlyIncome = num(f.monthlyIncome.value);
