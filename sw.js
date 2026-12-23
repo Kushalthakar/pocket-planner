@@ -2,7 +2,7 @@
 // Its only job is to keep a copy of the app's own files so the app opens offline.
 // It never reads, stores or sends your expenses, tasks, notes or chat, and it fetches nothing from other websites.
 // Updates are manual: a new version installs only after you tap "Check for updates" in Settings.
-const VERSION = '8.1.3';   // major.minor.patch
+const VERSION = '9.0.1';   // major.minor.patch
 const CACHE = 'pocket-planner-v' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 async function allowedToInstall() {
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('pocket-planner-v') && k !== CACHE) || k === 'pp-flags').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);

@@ -510,7 +510,64 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 .askbar input{flex:1;border-radius:999px;padding-left:16px;background:var(--card)}
 .askbar .btn{border-radius:999px}
 </style>
-</head>
+<style>html:root{--pocket:#123e39;--pocket2:#25665a}
+html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink:#163831;--muted:#566d66;--line:#dce5df}
+@media(prefers-color-scheme:light){html:root:not([data-theme=dark]){--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink:#163831;--muted:#566d66;--line:#dce5df}}
+#lock{overflow:auto;background:radial-gradient(ellipse at 20% 10%,#faf7e9,transparent 70%),#dce9e1;align-items:flex-start;padding: max(18px,env(safe-area-inset-top)) 16px 24px}
+#lock .lockbox{margin:auto;max-width:920px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;padding:0;background:#fffefa;color:#163d35;text-align:left;box-shadow:0 24px 74px -25px #133d374d;color-scheme:light}
+.lockbox:before{display:none}
+.cover{position:relative;isolation:isolate;padding:50px 36px;text-align:center;background:#ffefcb;color:#123e39}
+.land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cover h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.05em;margin:12px 0 6px}
+.cover p{margin:0;font-size:16px}
+.cover .logo{width:44px;height:44px;border-radius:14px}
+.cover .logo svg{width:27px;height:27px}
+.entry{padding:60px 48px;align-self:center}
+.entry h2{font:700 29px/1.15 var(--display);letter-spacing:-.035em;margin:0 0 12px}
+.entry .sub{color:#536760;font-size:15px;line-height:1.5}
+.entry label{font-weight:600;font-size:14px}
+.entry form{gap:16px;margin:26px 0 16px}
+.entry input{margin-top:6px;background:white!important;color:#173931!important;border:1px solid #cddad4!important;text-align:left;font-size:16px;font-weight:400;width:100%}
+.entry input::placeholder{color:#73877e}
+.entry .btn.primary{background:#145849;border:0;color:white;border-radius:13px}
+.entry .btn.primary:hover{background:#103e35}
+.entry .linkbtn{color:#145849}
+.entry .lockmsg{color:#a33;margin:0;min-height:0}
+.dayhero{background:#123e39;color:white;border-radius:22px;position:relative;isolation:isolate;overflow:hidden;padding:26px;margin-bottom:16px}
+.dayhero .land{left:auto;width:50%;mask-image:linear-gradient(90deg,transparent,black 55%)}
+.dayhero h2{font:700 36px/1.15 var(--display);letter-spacing:-.04em;color:white;margin:6px 0}
+.dayhero small{color:#d3eee1;font-weight:600}
+.daygrid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.daygrid .card{margin:0 0 16px;padding:20px}
+.daygrid .addtask{margin:18px 0;flex-wrap:wrap}
+.daygrid .addtask input[name=text]{min-width:128px}
+.daygrid .addtask input[name=time]{width:120px}
+.daygrid .tasks .t{background:none;border:none;padding:8px 0;text-align:left}
+.daygrid .tasks li{gap:10px}
+.daygrid .tasks .t:hover{text-decoration:underline}
+.daygrid .tasks .linkbtn{font-size:13px}
+.daygrid .amtbig{font:700 30px var(--display);overflow-wrap:anywhere;margin:10px 0}
+.daygrid .split{margin-top:16px}
+.daygrid .billrow{width:100%}
+@media(max-width:760px){
+#lock .lockbox{grid-template-columns:1fr;max-width:440px;border-radius:22px}
+.cover{padding:24px 8px 0;height:195px}
+.cover .logo{display:none}
+.cover h1{margin:0;font-size:31px}
+.cover p{font-size:13px}
+.entry{padding:26px 24px}
+.entry h2{font-size:24px}
+.entry form{margin-top:16px;gap:12px}
+.entry input{padding:12px}
+.daygrid{display:block}
+.dayhero{padding:20px}
+.dayhero h2{font-size:29px}
+.dayhero .land{width:48%;opacity:.85}
+.daygrid .card{padding:16px}
+.daygrid .addtask input[name=text]{flex-basis:100%}
+.daygrid .addtask .btn{flex:1}
+}
+</style></head>
 <body>
 <div id="banner"></div>
 <header class="top">
@@ -544,7 +601,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '8.1.3';
+const APP_VERSION = '9.0.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -890,8 +947,9 @@ function computeAlerts() {
 }
 
 /* ---------- UI state ---------- */
-const ui = { tab: 'money', month: new Date(today().getFullYear(), today().getMonth(), 1), week: weekStart(today()), histCat: 'all' };
+const ui = { tab: 'today', month: new Date(today().getFullYear(), today().getMonth(), 1), week: weekStart(today()), histCat: 'all' };
 const ICONS = {
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>', 
   money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>',
   history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   planner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
@@ -904,7 +962,7 @@ const TABS = [['money', 'Money'], ['history', 'History'], ['ask', 'Assistant'], 
 
 function renderTabs() {
   const hasBad = computeAlerts().some(a => a.lvl === 'bad');
-  const list = [...TABS, ...S.tabs.map(t => [t.id, esc(t.name)])];
+  const list = [['today','Today'], ...TABS, ...S.tabs.map(t => [t.id, esc(t.name)])];
   document.getElementById('tabs').innerHTML = list.map(([k, l]) =>
     `<button data-act="tab" data-tab="${esc(k)}" class="${ui.tab === k || (k === 'money' && ui.tab === 'summary') ? 'on' : ''}" aria-label="${l}"${ui.tab === k ? ' aria-current="page"' : ''}>${ICONS[k] || ICONS.custom}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
 }
@@ -941,8 +999,8 @@ function renderView() {
   renderTabs(); renderBanner();
   const v = document.getElementById('view');
   v.className = ui.tab === 'planner' ? 'wide' : '';
-  if (!['money', 'history', 'summary', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
-  v.innerHTML = ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'summary' ? viewSummary() + viewSections('summary') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
+  if (!['today', 'money', 'history', 'summary', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
+  v.innerHTML = ui.tab === 'today' ? viewToday() : ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'summary' ? viewSummary() + viewSections('summary') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
     : ui.tab === 'ask' ? viewAsk() : ui.tab === 'settings' ? viewSettings() : viewCustom(ui.tab);
   if (ui.tab === 'ask') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
   const fab = (ui.tab === 'money' || ui.tab === 'history') ? '<button class="fab" data-act="addTx" aria-label="Add expense">+</button>' : '';
@@ -1951,6 +2009,53 @@ function viewHistory() {
 
 /* ---------- Planner tab: week strip + one day at a time ---------- */
 const byTime = (a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : (a.created || 0) - (b.created || 0);
+function landscape(compact=false){
+ const trees=(x,y,n,step,h,c)=>Array.from({length:n},(_,i)=>`<use href="#fir" transform="translate(${x+step*i} ${y+Math.sin(i)*3}) scale(${h*(.52+.48*Math.sin(i*47)**2)})" fill="${c}"/>`).join('');
+ return `<svg class="land" viewBox="${compact?'0 195 460 350':'0 0 460 560'}" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7f3dd"/><stop offset=".63" stop-color="#ffdda1"/><stop offset="1" stop-color="#ffac77"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffe4a4"/><stop offset=".55" stop-color="#80c3ac"/><stop offset="1" stop-color="#378b83"/></linearGradient>
+ <path id="fir" d="M-1 0V-6L-15-3-7-15-13-13-6-26-10-23-4-35-7-33 0-51 7-33 4-35 10-23 6-26 13-13 7-15 15-3 1-6V0Z"/></defs>
+ <path fill="url(#sky)" d="M0 0H460V560H0Z"/>
+ <circle cx="288" cy="308" r="58" fill="#fff7d0"/>
+ <g stroke="#345950" fill="none" stroke-width="2" stroke-linecap="round"><path d="M128 254q8 0 12 6 3-8 12-10m5 21q5 0 8 4 3-6 9-7m-69 14q5 0 8 4 3-6 9-7"/></g>
+ <path fill="#eea475" d="M0 305L63 343 156 287 210 329 239 314 289 353 395 278 460 310V415H0Z"/>
+ <path fill="#94a58a" d="M0 329L95 300 203 364 241 349 285 366 410 305 460 337V415H0Z"/>
+ <path fill="#548c7e" d="M0 308Q99 372 173 371L250 397 350 353 460 325V410H0Z"/>
+ <path fill="url(#lake)" d="M0 395H460V560H0Z"/>
+ ${Array.from({length:30},(_,i)=>`<rect x="${265+Math.sin(i*17)*30-i}" y="${399+i*4}" width="${18+Math.cos(i)*16}" height="2" rx="1" fill="#fff5c6" opacity=".75"/>`).join('')}
+ ${trees(0,395,20,8,.9,'#286b60')}${trees(351,395,16,8,1.1,'#286b60')}
+ <path fill="#286b60" d="M0 376L202 397 0 422ZM460 371L321 398 460 405Z"/>
+ <path fill="#164f49" d="M0 395L149 440 0 455ZM460 402L313 460 460 464Z"/>
+ ${trees(0,409,9,10,1.85,'#164f49')}${trees(389,431,9,10,1.96,'#164f49')}
+ <path fill="#0d3736" d="M0 450Q145 490 201 545Q246 525 319 515T460 448V560H0Z"/>
+ ${trees(-5,500,6,20,3.2,'#0d3736')}${trees(365,504,6,21,3.4,'#0d3736')}
+ <path fill="#225c51" d="M0 501Q118 555 302 560H0Z"/>
+ </svg>`;
+}
+function dayTasks(list,late=false){
+ return '<ul class="tasks">'+list.map(x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Complete ${esc(x.text)}"><button class="t" data-act="revise" data-id="${esc(x.id)}">${late?'<span class="time">'+shortDue(x.date)+'</span>':x.time?'<span class="time">'+esc(fmtTime(x.time))+'</span>':''}${esc(x.text)}</button>${late?'<button class="linkbtn" data-act="bring" data-id="'+esc(x.id)+'">To today</button>':'<button class="linkbtn" data-act="revise" data-id="'+esc(x.id)+'">Edit</button>'}</li>`).join('')+'</ul>';
+}
+function viewToday(){
+ const d=today(), t=ymd(d), list=S.tasks.filter(x=>x.date===t).sort(byTime), done=list.filter(x=>x.done).length;
+ const late=S.tasks.filter(x=>x.date<t&&!x.done).sort((a,b)=>b.date.localeCompare(a.date));
+ const bills=unpaidBills(t,ymd(addDays(d,6))), spent=spentBetween(monthRange(d)[0],t), limit=S.settings.monthlyLimit;
+ return `<section class="dayhero">${landscape(true)}<small>${fmtDay(d,{weekday:'long',month:'long',day:'numeric'})}</small><h2>Today</h2>${list.length?done+' of '+list.length+' tasks done':'No tasks yet'}</section>
+ <div class="daygrid"><div><section class="card"><div class="cardhead"><h2>My day</h2><button class="linkbtn" data-act="goDay" data-day="${t}">View week →</button></div>
+ <form class="addtask" data-date="${t}"><input name="text" type="text" placeholder="Add a task for today" required maxlength="200" aria-label="Task"><input name="time" type="time" aria-label="Optional time"><button class="btn primary small">Add</button></form>
+ ${list.length?bar(done/list.length,true)+dayTasks(list):''}</section>
+ ${late.length?`<section class="card"><div class="cardhead"><h2>Unfinished</h2><span class="chip">${late.length}</span></div>${dayTasks(late,true)}</section>`:''}
+ <section class="card"><div class="cardhead"><h2>Weekly notes</h2></div><textarea style="width:100%" aria-label="Weekly notes" data-week="${ymd(weekStart(d))}" placeholder="What matters this week?">${esc(S.weekNotes[ymd(weekStart(d))]||'')}</textarea></section></div>
+ <div><section class="card"><div class="cardhead"><h2>Spent this month</h2><button class="linkbtn" data-act="tab" data-tab="money">Money →</button></div><div class="amtbig">${money(spent)}</div>
+ ${limit?bar(spent/limit,true)+'<span class="sub">'+money(Math.abs(limit-spent))+(spent>limit?' over limit':' left this month')+'</span>':'<button class="linkbtn" data-act="spage" data-kind="income">Set a spending limit</button>'}
+ <div class="split"><button class="btn primary" data-act="addTx">+ Expense</button><button class="btn" data-act="balanceSheet">Balance</button></div></section>
+ <section class="card"><div class="cardhead"><h2>Bills due</h2><button class="linkbtn" data-act="billNew">+ Bill</button></div><div class="sub">Next 7 days · ${money(bills.reduce((a,x)=>a+x.amount,0))}</div>
+ ${bills.map(x=>`<button class="billrow" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}"><span class="grow">${esc(x.b.name)}<small class="sub" style="display:block">${shortDue(x.ds)}</small></span><b>${money(x.amount)}</b></button>`).join('')}</section></div></div>`;
+}
+function reviseTask(x){
+ if(!x)return;
+ document.getElementById('modal').innerHTML=`<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-label="Edit task"><div class="sheethead"><h2>Edit task</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div><form id="reviseForm" data-nodraft data-id="${esc(x.id)}"><label class="f">Task<input type="text" name="text" value="${esc(x.text)}" maxlength="200" required></label><label class="f">Date<input type="date" name="date" value="${esc(x.date)}" required></label><label class="f">Time<input type="time" name="time" value="${esc(x.time||'')}"></label><div class="split"><button type="button" class="btn" data-act="removeDayTask" data-id="${esc(x.id)}">Delete</button><button class="btn primary">Save task</button></div></form></div></div>`;
+}
+
 function viewPlanner() {
   const ws = ui.week, we = addDays(ws, 6), t = ymd(today()), key = ymd(ws);
   let sel = ui.planDay && ui.planDay >= key && ui.planDay <= ymd(we) ? ui.planDay : (t >= key && t <= ymd(we) ? t : key);
@@ -1967,7 +2072,7 @@ function viewPlanner() {
   h += `<section class="card dayview"><div class="cardhead"><h2>${sel === t ? 'Today' : fmtDay(sd, { weekday: 'long' })}<span class="sub"> ${fmtDay(sd, { month: 'long', day: 'numeric' })}</span></h2>${sp ? `<span class="chip spent">${money(sp)} spent</span>` : ''}</div>
     ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li${x.skipped ? ' class="done"' : ''}><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.amount)} due${x.skipped ? ' · <span class="sub">skipped this time</span>' : x.logged ? ' · <span class="sub">paid ✓</span>' : x.ds <= ymd(today()) ? ' · <span class="sub">not paid yet</span>' : ''}</span><button class="linkbtn" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}">Edit</button></li>`).join('')}</ul>` : ''}
     ${tasks.length ? `<ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Mark ${esc(x.text)} done">
-      <span class="t">${x.time ? `<span class="time">${esc(fmtTime(x.time))}</span>` : ''}${esc(x.text)}</span>${whoBadge(x)}<button class="x" data-act="delTask" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">×</button></li>`).join('')}</ul>`
+      <span class="t">${x.time ? `<span class="time">${esc(fmtTime(x.time))}</span>` : ''}${esc(x.text)}</span>${whoBadge(x)}<button class="x" data-act="revise" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.text)}">✎</button></li>`).join('')}</ul>`
       : dueBills.length ? '' : `<p class="empty" style="padding:10px 0">Nothing planned. Add something below.</p>`}
     <form class="addtask" data-date="${sel}"><input type="text" name="text" placeholder="Add a task" maxlength="200" autocomplete="off"><input type="time" name="time" aria-label="Time (optional)"><button class="btn small primary" aria-label="Add task">Add</button></form></section>`;
   h += `<div class="card"><div class="cardhead"><h2>This week</h2><span class="sub">${done} of ${wk.length} done</span></div>
@@ -2523,7 +2628,10 @@ document.addEventListener('click', e => {
     case 'wPrev': ui.week = addDays(ui.week, -7); render(); break;
     case 'wNext': ui.week = addDays(ui.week, 7); render(); break;
     case 'wToday': ui.week = weekStart(today()); ui.planDay = ymd(today()); render(); break;
-    case 'delTask': S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); break;
+    case 'revise': reviseTask(S.tasks.find(x=>x.id===id));break;
+    case 'bring': {const x=S.tasks.find(x=>x.id===id);if(x){const prev=x.date;x.date=ymd(today());save();render();toast('Moved to today',5000,'Undo',()=>{x.date=prev;save();render()})}break;}
+    case 'removeDayTask': if(!confirm('Delete this task?'))break;closeModal();
+    case 'delTask':  S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); break;
     case 'delCat': {
       if (S.categories.length <= 1) { toast('Keep at least one category'); break; }
       const c = catById(id), used = S.tx.some(x => x.cat === id);
@@ -2592,6 +2700,14 @@ document.addEventListener('input', e => { if (e.target.name === 'payAmount' || e
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
   clearDrafts(f);
+  if(f.id==='reviseForm'){
+    const x=S.tasks.find(x=>x.id===f.dataset.id);
+    if(!x){closeModal();return}
+    if(!f.text.value.trim())return toast('Enter a task name');
+    Object.assign(x,{text:f.text.value.trim(),date:f.date.value,time:f.time.value});
+    if(ui.tab==='planner'){ui.planDay=x.date;ui.week=weekStart(parse(x.date))}
+    save();closeModal();render();toast('Saved for '+shortDue(x.date));return;
+  }
   if (f.classList.contains('addtask') && f.dataset.date) {
     const text = f.text.value.trim(); if (!text) { f.text.focus(); return; }
     S.tasks.push({ id: uid(), date: f.dataset.date, text: text.slice(0, 200), time: f.time.value || '', done: false, created: Date.now(), by: myDeviceId() });
@@ -3706,21 +3822,17 @@ function showLock(mode, msg) {
   let el = document.getElementById('lock');
   if (!el) { el = document.createElement('div'); el.id = 'lock'; document.body.appendChild(el); }
   document.body.classList.add('locked');
-  const head = `<div class="lockicon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h1>Pocket Planner</h1>`;
-  let body;
-  if (mode === 'unlock') {
-    body = `<p class="sub">Enter your passcode to open your planner.</p>
-      <form id="lockUnlock" data-nodraft><input type="password" name="pass" autocomplete="current-password" placeholder="Passcode" required aria-label="Passcode">
-      <button class="btn primary">Unlock</button></form>
-      <button class="linkbtn" data-act="lockForgot" style="margin-top:18px">Forgot passcode?</button>`;
-  } else {
-    body = `<p class="sub">${mode === 'migrate' ? 'Your planner is now protected. Create a passcode to lock and encrypt your data on this phone.' : 'Create a passcode. It locks the app and encrypts your data on this phone.'}</p>
-      <form id="lockCreate" data-nodraft><input type="password" name="p1" autocomplete="new-password" placeholder="New passcode" required minlength="6" aria-label="New passcode">
-      <input type="password" name="p2" autocomplete="new-password" placeholder="Type it again" required minlength="6" aria-label="Repeat passcode">
-      <button class="btn primary">Set passcode</button></form>
-      <p class="sub" style="font-size:12px">Longer is stronger: letters and numbers are best. If you forget it, the data on this phone can't be opened; a shared copy can be restored from the other phone.</p>`;
-  }
-  el.innerHTML = `<div class="lockbox">${head}${body}<div id="lockMsg" class="lockmsg">${msg ? esc(msg) : ''}</div></div>`;
+  const create=mode!=='unlock';
+  el.innerHTML=`<div class="lockbox"><div class="cover">${landscape()}${document.querySelector('header .logo').outerHTML}<h1>Pocket Planner</h1><p>Your days and money in one place.</p></div>
+  <div class="entry"><h2>${create?'Create a passcode':'Welcome back'}</h2>
+  <div class="sub">${create?(mode==='migrate'?'Protect your existing planner on this device.':'No planner found here. Already using Pocket Planner? Open your usual Home Screen app or browser before creating a new planner.'):'Enter your passcode to open your planner.'}</div>
+  ${create?`<form id="lockCreate" data-nodraft><label>New passcode<input type="password" name="p1" autocomplete="new-password" placeholder="At least 6 characters" required minlength="6"></label>
+  <label>Confirm passcode<input type="password" name="p2" autocomplete="new-password" placeholder="Repeat your passcode" required minlength="6"></label>
+  <button class="btn primary">Create planner →</button></form>
+  <div class="sub" style="font-size:13px">Keep your passcode safe. If you forget it, you won’t be able to open your local data.</div>`:
+  `<form id="lockUnlock" data-nodraft><label>Passcode<input type="password" name="pass" autocomplete="current-password" placeholder="Your passcode" required></label><button class="btn primary">Unlock</button></form><button class="linkbtn" data-act="lockForgot">Forgot passcode?</button>`}
+  <div id="lockMsg" role="alert" class="lockmsg">${msg?esc(msg):''}</div></div></div>`;
+  if(matchMedia('(pointer:coarse)').matches)return;
   setTimeout(() => { const i = el.querySelector('input'); if (i) i.focus(); }, 60);
 }
 function lockMsg(t) { const m = document.getElementById('lockMsg'); if (m) m.textContent = t; }
@@ -3768,7 +3880,9 @@ async function unlockWith(pass) {
   lsDel(FAILS_KEY);
   try {
     vaultKey = await aesKeyFrom(raw);
-    const d = await readBox(vaultKey, DATA_KEY); S = d ? normalize(d) : defaults();
+    const d = await readBox(vaultKey, DATA_KEY);
+    if (!d || !Array.isArray(d.tasks) || !Array.isArray(d.tx)) throw new Error('Missing planner data');
+    S = normalize(d);
     let u = null; try { u = await readBox(vaultKey, UIENC_KEY); } catch (e) {}
     try { cfg = await readBox(vaultKey, SYNC_KEY); } catch (e) { cfg = null; }
     await enterApp(u);
@@ -4310,6 +4424,9 @@ document.addEventListener('change', e => { if (e.target.dataset.act === 'lockAft
 async function boot() {
   if (!(window.crypto && crypto.subtle)) { document.body.innerHTML = '<p style="padding:24px">This browser can\'t encrypt data, so Pocket Planner can\'t open safely here. Use Safari or Chrome.</p>'; return; }
   if (vaultMeta()) showLock('unlock');
+  else if (lsGet(DATA_KEY) || lsGet(VAULT_KEY)) {
+    document.body.innerHTML = '<p style="padding:24px">Saved data was detected but the lock information is unavailable. No new planner was created. Do not clear site data. Reopen the original app and check your backup.</p>';
+  }
   else showLock(lsGet(KEY) ? 'migrate' : 'create');
 }
 
