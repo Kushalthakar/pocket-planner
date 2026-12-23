@@ -567,6 +567,12 @@ html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink
 .daygrid .addtask input[name=text]{flex-basis:100%}
 .daygrid .addtask .btn{flex:1}
 }
+</style><style>
+.allowance .allowrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;margin:9px 0;overflow-wrap:anywhere}
+.allowance .allowvalue{font:700 36px/1.25 var(--display);letter-spacing:-.045em;color:var(--good)}
+.allowance details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px}
+.allowance summary{color:var(--accent);font-weight:600;cursor:pointer}
+.allowance p{margin:10px 0 0}
 </style></head>
 <body>
 <div id="banner"></div>
@@ -601,7 +607,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '9.0.1';
+const APP_VERSION = '9.0.2';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -2035,12 +2041,48 @@ function landscape(compact=false){
 function dayTasks(list,late=false){
  return '<ul class="tasks">'+list.map(x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Complete ${esc(x.text)}"><button class="t" data-act="revise" data-id="${esc(x.id)}">${late?'<span class="time">'+shortDue(x.date)+'</span>':x.time?'<span class="time">'+esc(fmtTime(x.time))+'</span>':''}${esc(x.text)}</button>${late?'<button class="linkbtn" data-act="bring" data-id="'+esc(x.id)+'">To today</button>':'<button class="linkbtn" data-act="revise" data-id="'+esc(x.id)+'">Edit</button>'}</li>`).join('')+'</ul>';
 }
+function dailyAllowance(d) {
+  const cents = value => Math.round(value * 100);
+  const key = ymd(d), [start,end] = monthRange(d);
+  const days = parse(end).getDate() - d.getDate() + 1;
+  const income = cents(monthIncome(d)), goal = cents(feat('savings') ? S.settings.savingsGoal : 0);
+  const prior = cents(spentBetween(start, ymd(addDays(d,-1))));
+  const used = cents(spentBetween(key,key));
+  const budget = Math.max(0, Math.floor((income - goal - prior) / days));
+  return {income,goal,prior,used,days,budget,left:Math.max(0,budget-used),monthLeft:income-goal-prior-used};
+}
+function allowanceCard(d) {
+  const {income,goal,prior,used,days,budget,left,monthLeft} = dailyAllowance(d);
+  const cash = c => money(c / 100);
+  const coming = monthMoneyIn(d).coming;
+  const row = (label,value) => `<div class="allowrow"><span>${label}</span><strong>${value}</strong></div>`;
+  return `<section class="card allowance" aria-label="Daily spending budget">
+    <div class="cardhead"><h2>Can spend today</h2><button class="linkbtn" data-act="spage" data-kind="income">${income?'Edit budget':'Set income'}</button></div>
+    ${!income ? '<p class="sub">Add your monthly income or pay schedule to calculate your daily budget.</p>' : `
+    <div class="allowrow"><strong class="allowvalue" aria-live="polite">${cash(left)}</strong><button class="btn primary small" data-act="addTx">+ Expense</button></div>
+    ${bar(budget ? used / budget : 1,true)}
+    <div class="allowrow sub"><span>${cash(used)} spent today</span><span>${cash(budget)} daily budget</span></div>
+    ${monthLeft<0 ? `<p class="badtxt">${cash(-monthLeft)} over this month’s budget after savings.</p>` : used>budget ? `<p class="warntxt">${cash(used-budget)} over today’s budget. Tomorrow’s amount will adjust.</p>` : ''}
+    ${coming>0?`<p class="sub">Includes ${money(coming)} in expected income still to come.</p>`:''}
+    <details><summary>How it’s calculated</summary>
+    ${row('Monthly income',cash(income))}
+    ${row('Savings goal',cash(goal))}
+    ${row('Spent through yesterday',cash(prior))}
+    ${row('Days left, including today',days)}
+    ${row('Today’s starting budget',cash(budget))}
+    ${row('Spent today',cash(used))}
+    ${row('Left today',cash(left))}
+    <p class="sub">Monthly income minus savings and earlier spending is divided across the remaining days, rounded down to cents. Today’s purchases then come off in full. Unpaid bills and separate spending limits aren’t deducted.</p>
+    ${feat('savings')?'':'<button class="linkbtn" data-act="spage" data-kind="features">Enable savings to include your goal</button>'}
+    </details>`}
+  </section>`;
+}
 function viewToday(){
  const d=today(), t=ymd(d), list=S.tasks.filter(x=>x.date===t).sort(byTime), done=list.filter(x=>x.done).length;
  const late=S.tasks.filter(x=>x.date<t&&!x.done).sort((a,b)=>b.date.localeCompare(a.date));
  const bills=unpaidBills(t,ymd(addDays(d,6))), spent=spentBetween(monthRange(d)[0],t), limit=S.settings.monthlyLimit;
- return `<section class="dayhero">${landscape(true)}<small>${fmtDay(d,{weekday:'long',month:'long',day:'numeric'})}</small><h2>Today</h2>${list.length?done+' of '+list.length+' tasks done':'No tasks yet'}</section>
- <div class="daygrid"><div><section class="card"><div class="cardhead"><h2>My day</h2><button class="linkbtn" data-act="goDay" data-day="${t}">View week →</button></div>
+ return `<section class="dayhero" data-today="${t}">${landscape(true)}<small>${fmtDay(d,{weekday:'long',month:'long',day:'numeric'})}</small><h2>Today</h2>${list.length?done+' of '+list.length+' tasks done':'No tasks yet'}</section>
+ <div class="daygrid"><div>${allowanceCard(d)}<section class="card"><div class="cardhead"><h2>My day</h2><button class="linkbtn" data-act="goDay" data-day="${t}">View week →</button></div>
  <form class="addtask" data-date="${t}"><input name="text" type="text" placeholder="Add a task for today" required maxlength="200" aria-label="Task"><input name="time" type="time" aria-label="Optional time"><button class="btn primary small">Add</button></form>
  ${list.length?bar(done/list.length,true)+dayTasks(list):''}</section>
  ${late.length?`<section class="card"><div class="cardhead"><h2>Unfinished</h2><span class="chip">${late.length}</span></div>${dayTasks(late,true)}</section>`:''}
@@ -2839,6 +2881,11 @@ function flush() {
   clearTimeout(saveTimer); save(); saveUI();
 }
 let lastDay = ymd(today());
+setInterval(() => {
+  if (!unlocked || document.hidden || ui.tab !== 'today' || document.querySelector('#modal .overlay')) return;
+  const banner = document.querySelector('#view [data-today]');
+  if (banner && banner.dataset.today !== ymd(today())) render();
+}, 30000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return flush(); }
   if (unlocked && hiddenAt && Date.now() - hiddenAt >= lockAfterMs()) { lockApp(); return; }
