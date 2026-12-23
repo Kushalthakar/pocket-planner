@@ -573,12 +573,89 @@ html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink
 .allowance details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px}
 .allowance summary{color:var(--accent);font-weight:600;cursor:pointer}
 .allowance p{margin:10px 0 0}
+</style><style>
+html[data-theme=midnight]{color-scheme:dark;--bg:#000;--card:#141417;--ink:#fafafa;--muted:#b2b2be;--line:#29292f;--line2:#43434a;--accent:#b3beff;--accent-soft:#262849;--accent-ink:#141529;--good:#61dbaa;--good-soft:#14332d;--bad:#ff968f;--bad-soft:#401e26;--warn:#ffc476;--warn-soft:#3d3023;--pocket:#17182e;--pocket2:#2d2d52}
+html[data-theme=forest]{color-scheme:dark;--bg:#081f1d;--card:#10302a;--ink:#effbf2;--muted:#b0cfc0;--line:#254940;--line2:#406359;--accent:#9de6bf;--accent-soft:#215040;--accent-ink:#0b2c24;--good:#8ddbb2;--good-soft:#164a39;--bad:#ffa498;--bad-soft:#472824;--warn:#f7ca7c;--warn-soft:#403b23}
+html[data-theme=dark] #lock,html[data-theme=midnight] #lock,html[data-theme=forest] #lock{background:var(--bg)}
+header.top{max-width:980px;margin:auto}
+#extras10[hidden]{display:none}
+nav.tabs{box-shadow:0 8px 30px -10px #102a3038}
+.segtop[aria-label=Appearance]{display:flex;flex-wrap:wrap}
+.segtop[aria-label=Appearance] button{min-width:94px}
+.vhead,.vline,.metrics,.vactions,.qentry,.metric,.bars10,.legend10{display:flex;align-items:center;gap:10px}
+.vhead,.vline,.metrics{justify-content:space-between}
+.vhead{margin:8px 0 16px}
+.vhead small{color:var(--muted);font-size:14px;font-weight:600}
+.vhead h2{font:700 34px/1.12 var(--display);letter-spacing:-.045em;margin:2px 0}
+.vline{width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.vline b{text-align:right;font-variant-numeric:tabular-nums}
+.vline label{display:flex;align-items:center;gap:9px}
+.vline input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent)}
+.summit{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#103933,#186051);border-radius:26px 26px 0 0;padding:24px;color:white}
+.summit .land{width:53%;left:auto;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.vlabel{font-size:14px;font-weight:550;max-width:70%;text-shadow:0 1px 5px #153831}
+.heroCash{font:700 clamp(36px,6vw,56px)/1.2 var(--display);letter-spacing:-.04em;margin:4px 0;overflow-wrap:anywhere;text-shadow:0 1px 8px #123e3977}
+.heroCash small{font-size:.66em}
+.vactions{margin-top:18px;flex-wrap:wrap}
+.vactions .btn{border:0;background:#fff;color:#12483c;min-height:40px}
+.vactions .btn+.btn{color:white;background:#215e52;box-shadow:inset 0 0 0 1px #ffffff45}
+.under.card{border-radius:0 0 24px 24px;margin:0 0 16px;padding:16px 22px}
+.metrics{gap:4px}
+.metric{gap:8px;min-width:0}
+.metric svg{stroke-width:4;fill:none;transform:rotate(-90deg);stroke-linecap:round;color:var(--accent)}
+.metric:nth-child(2) svg{color:var(--good)}
+.metric:last-child svg{color:var(--warn)}
+.metric b,.metric small{display:block;line-height:1.3}
+.metric small{font-size:12px;color:var(--muted)}
+.under details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.under summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
+.under p{margin:10px 0 0}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.deck .card{min-width:0;margin:0}
+.card{box-shadow:0 3px 16px -12px #0b382b36;border-radius:20px}
+.deck textarea,.col textarea{width:100%}
+.qentry input{min-width:0;flex:1}
+.tasks button.t{background:none;border:none;text-align:left;overflow-wrap:anywhere;padding:9px 0}
+.tasks .linkbtn{font-size:13px}
+.billrow{width:100%}
+.cal10{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px}
+.cal10 b{color:var(--muted);font-size:12px}
+.cal10 button{min-height:44px;line-height:1.1;background:none;border:0;font-weight:600;border-radius:13px;padding:5px 0 0}
+.cal10 .now{box-shadow:inset 0 0 0 1px var(--accent)}
+.cal10 .sel{background:var(--accent);color:var(--accent-ink)}
+.cal10 span{display:block;height:12px;font-size:10px}
+.cal10 i{color:var(--warn)}.cal10 em{color:var(--bad)}
+.bars10{gap:4px;margin:10px 0}
+.bars10 button{border:0;padding:6px 2px;flex:1;min-width:0;background:none;font-size:12px;border-radius:12px}
+.bars10 .picked{background:var(--accent-soft);font-weight:bold}
+.bars10 span{display:flex;align-items:flex-end;justify-content:center;height:105px;gap:2px;margin-bottom:6px}
+.bars10 i{width:27%;background:#8495ed;border-radius:6px;min-height:2px}
+.legend10{font-size:13px;color:#7888dc;font-weight:600;gap:16px}
+.legend10 b{color:var(--good)}.legend10 em{color:var(--bad);font-style:normal}
+@media(prefers-reduced-motion:no-preference){
+.sweep{animation:sweep10 .55s ease-out}
+@keyframes sweep10{from{stroke-dasharray:0 100}}
+.vhead,.summit{animation:appear10 .22s ease-out}
+@keyframes appear10{from{opacity:.6;transform:translateY(4px)}}
+button:active{opacity:.75}
+}
+@media(max-width:740px){.deck{grid-template-columns:minmax(0,1fr)}.summit{padding:18px}.card.under{padding:14px}.metric{gap:5px}.metric svg{width:28px;height:28px}.metric b{font-size:14px}.metric small{font-size:10.5px}.summit .land{width:40%}.vlabel{font-size:13px}.deck .card{padding:16px}}
+@media(max-width:480px){header.top{gap:4px;padding-left:12px;padding-right:12px}header.top h1{font-size:16px;gap:5px}.lock{gap:2px}nav.tabs button{min-width:0;flex:1 1 20%;font-size:10.5px}.syncbadge .bt{display:none}.syncbadge{padding:0;width:30px;height:30px;justify-content:center}}
+@media(max-width:365px){header.top h1{font-size:0}.metric svg{display:none}.vactions{gap:4px}.metric small{font-size:10px}.vactions .btn{padding:8px}.card{padding:13px}}
+
+#times10[hidden]{display:none}
+#task10 .split>*{min-width:0}
+.qentry input[type=text]{min-width:0;width:0;padding:11px 12px}
+.vline label{min-width:0;overflow-wrap:anywhere}
+.vline input[type=checkbox]{flex-shrink:0}
+@media(max-width:420px){header.top:has(#extras10:not([hidden])) h1{font-size:0}}
+@media(max-width:365px){.vhead h2{font-size:29px}.summit .land{width:36%}}
 </style></head>
 <body>
 <div id="banner"></div>
 <header class="top">
   <h1><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v7a8 8 0 0 1-16 0z"/><path d="M8 9.5c1.2 1.3 2.5 2 4 2s2.8-.7 4-2"/></svg></span>Pocket Planner</h1>
-  <div class="lock"><button id="syncBadge" class="syncbadge" data-act="tab" data-tab="settings" data-page="sharing">Private</button>
+  <div class="lock"><button class="iconbtn lockbtn" id="extras10" data-plus="extras" aria-label="My tabs" hidden>☷</button><button class="iconbtn lockbtn" id="mask10" data-plus="mask" aria-label="Hide amounts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg></button><button id="syncBadge" aria-label="Sharing" class="syncbadge" data-act="tab" data-tab="settings" data-page="sharing"><span class="bt">Private</span></button>
     <button class="iconbtn lockbtn" data-act="search" aria-label="Search everything" title="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="iconbtn lockbtn" data-act="tab" data-tab="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="iconbtn lockbtn" data-act="lockNow" aria-label="Lock the app" title="Lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
@@ -597,17 +674,17 @@ html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink
 const KEY = 'pocketplanner.v1';
 // Appearance: 'auto' follows the iPhone setting; 'light' or 'dark' fixes it. Kept on this phone only.
 const THEME_KEY = KEY + '.theme';
-function themeChoice() { try { const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function themeChoice() { try { const v = localStorage.getItem(THEME_KEY); return ['light','dark','midnight','forest'].includes(v) ? v : 'auto'; } catch (e) { return 'auto'; } }
 function applyTheme() {
   const v = themeChoice(), root = document.documentElement;
   if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
-  const dark = v === 'dark' || (v === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = ['dark','midnight','forest'].includes(v) || (v === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', dark ? '#0E1322' : '#F2F4F8');
 }
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '9.0.2';
+const APP_VERSION = '10.0.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -620,7 +697,7 @@ function defaults() {
     v: 1,
     settings: { currency: '$', monthlyIncome: 0, payFreq: 'monthly', payAmount: 0, payDate: '', savingsGoal: 0, monthlyLimit: 0, weeklyLimit: 0, noSpendGoal: 0, partnerName: '', saveChat: true },
     categories: DEFAULT_CATS.map((n, i) => ({ id: 'c' + i, name: n, limit: 0, color: PALETTE[i % PALETTE.length] })),
-    tx: [], tasks: [], weekNotes: {}, tabs: [], sections: [], settlements: [], bills: [], envelopes: [], wishes: [], cards: [], sync: { stamps: {}, tombs: {} }
+    tx: [], habits: [], tasks: [], weekNotes: {}, tabs: [], sections: [], settlements: [], bills: [], envelopes: [], wishes: [], cards: [], sync: { stamps: {}, tombs: {} }
   };
 }
 function num(x) { const n = Number(x); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; }
@@ -642,8 +719,9 @@ function normalize(d) {
       paid: t.paid === 'other' ? 'other' : undefined, split: ['half', 'all', 'custom'].includes(t.split) ? t.split : undefined,
       splitAmt: t.split === 'custom' ? num(t.splitAmt) : undefined, bill: typeof t.bill === 'string' ? t.bill.slice(0, 40) : undefined, occ: DATE_RE.test(t.occ || '') ? t.occ : undefined
     })) : [],
+    habits: Array.isArray(d.habits)?d.habits.filter(h=>h&&h.id&&typeof h.name==='string').map(h=>({id:String(h.id),name:h.name.slice(0,60),log:Array.isArray(h.log)?h.log.filter(v=>typeof v==='string'&&DATE_RE.test(v)):[]})):[],
     tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && DATE_RE.test(t.date) && typeof t.text === 'string').map(t => ({
-      id: String(t.id || uid()), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined, date: t.date, text: t.text.slice(0, 200), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
+      id: String(t.id || uid()), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined, date: t.date, text: t.text.slice(0, 200), ...(t.priority==='High'||t.priority==='Low'?{priority:t.priority}:{}), ...(DATE_RE.test(t.deadline||'')?{deadline:t.deadline}:{}), ...(t.series&&typeof t.series==='string'?{series:t.series}:{}), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
     })) : [],
     weekNotes: {}
   };
@@ -708,6 +786,7 @@ const monthRange = d => [ymd(new Date(d.getFullYear(), d.getMonth(), 1)), ymd(ne
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDay = (d, o) => d.toLocaleDateString(undefined, o);
 function moneyBig(n, key) {
+  if(shield)return '••••';
   const s = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), i = s.length > 3 && !/\d/.test(s[s.length - 3]) ? s.length - 3 : -1;
   const whole = i > 0 ? s.slice(0, i) : s, cents = i > 0 ? s.slice(i) : '';
   return `<span class="num"${key ? ` data-num="${key}" data-v="${n}"` : ''}>${n < 0 ? '−' : ''}${esc(S.settings.currency)}${whole}<small>${cents}</small></span>`;
@@ -729,6 +808,7 @@ function animateNums() {
   });
 }
 function money(n) {
+  if(shield)return '••••';
   const s = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (n < 0 ? '−' : '') + esc(S.settings.currency) + s;
 }
@@ -964,13 +1044,13 @@ const ICONS = {
   ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
 };
-const TABS = [['money', 'Money'], ['history', 'History'], ['ask', 'Assistant'], ['planner', 'Planner']];
-
+const TABS = [['money','Money'],['summary','Insights'],['planner','Planner'],['ask','Assistant']];
 function renderTabs() {
   const hasBad = computeAlerts().some(a => a.lvl === 'bad');
-  const list = [['today','Today'], ...TABS, ...S.tabs.map(t => [t.id, esc(t.name)])];
+  mask10();
+  const list = [['today','Today'],...TABS];
   document.getElementById('tabs').innerHTML = list.map(([k, l]) =>
-    `<button data-act="tab" data-tab="${esc(k)}" class="${ui.tab === k || (k === 'money' && ui.tab === 'summary') ? 'on' : ''}" aria-label="${l}"${ui.tab === k ? ' aria-current="page"' : ''}>${ICONS[k] || ICONS.custom}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
+    `<button data-act="tab" data-tab="${esc(k)}" class="${ui.tab === k || (k === 'money' && ui.tab === 'history') ? 'on' : ''}" aria-label="${l}"${ui.tab === k ? ' aria-current="page"' : ''}>${ICONS[k] || ICONS.custom}<span>${l}</span>${k === 'money' && hasBad ? '<i class="dot"></i>' : ''}</button>`).join('');
 }
 function renderBanner() {
   if (!unlocked) { document.getElementById('banner').innerHTML = ''; return; }
@@ -1006,7 +1086,7 @@ function renderView() {
   const v = document.getElementById('view');
   v.className = ui.tab === 'planner' ? 'wide' : '';
   if (!['today', 'money', 'history', 'summary', 'planner', 'ask', 'settings'].includes(ui.tab) && !S.tabs.some(t => t.id === ui.tab)) ui.tab = 'money';
-  v.innerHTML = ui.tab === 'today' ? viewToday() : ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'summary' ? viewSummary() + viewSections('summary') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? viewPlanner() + viewSections('planner')
+  v.innerHTML = ui.tab === 'today' ? viewToday() : ui.tab === 'money' ? viewMoney() + viewSections('money') : ui.tab === 'summary' ? insights10()+viewSummary() + viewSections('summary') : ui.tab === 'history' ? viewHistory() + viewSections('history') : ui.tab === 'planner' ? plan10() + viewSections('planner')
     : ui.tab === 'ask' ? viewAsk() : ui.tab === 'settings' ? viewSettings() : viewCustom(ui.tab);
   if (ui.tab === 'ask') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
   const fab = (ui.tab === 'money' || ui.tab === 'history') ? '<button class="fab" data-act="addTx" aria-label="Add expense">+</button>' : '';
@@ -1043,7 +1123,7 @@ function monthNav() {
     <button class="iconbtn" data-act="mNext" aria-label="Next month">›</button></div>`;
 }
 function moneySwitch() {
-  return `<div class="segtop" role="tablist"><button role="tab" class="${ui.tab === 'money' ? 'on' : ''}" data-act="tab" data-tab="money">Now</button><button role="tab" class="${ui.tab === 'summary' ? 'on' : ''}" data-act="tab" data-tab="summary">Summary</button></div>`;
+  return `<div class="segtop" role="tablist"><button role="tab" class="${ui.tab === 'money' ? 'on' : ''}" data-act="tab" data-tab="money">Now</button><button role="tab" class="${ui.tab === 'summary' ? 'on' : ''}" data-act="tab" data-tab="summary">Summary</button><button role="tab" class="${ui.tab==='history'?'on':''}" data-act="tab" data-tab="history">History</button></div>`;
 }
 function txRow(t) {
   const c = t.type === 'income' ? { name: 'Income', color: 'var(--good)' } : (catById(t.cat) || UNCAT);
@@ -1154,7 +1234,7 @@ function viewMoney() {
   const t = today(); ui.month = new Date(t.getFullYear(), t.getMonth(), 1);
   const [mf, mt] = monthRange(t), spent = spentBetween(mf, mt);
   const sd = d => fmtDay(typeof d === 'string' ? parse(d) : d, { month: 'short', day: 'numeric' }), wd = d => fmtDay(d, { weekday: 'short', month: 'short', day: 'numeric' });
-  let h = moneySwitch();
+  let h = moneySwitch()+'<section class="card">'+quickBox()+'</section>';
   // one short heads-up line; tap for all of them
   const al = computeAlerts().sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
   if (al.length) h += `<button class="alert ${al[0].lvl} alertbtn" data-act="detail" data-kind="alerts"><span>${al[0].lvl === 'bad' ? '⚠️' : '⏳'}</span><span class="grow">${al[0].msg.replace(/<br>/g, ' ')}</span>${al.length > 1 ? `<span class="more">+${al.length - 1}</span>` : ''}<span class="chev">›</span></button>`;
@@ -1598,7 +1678,7 @@ function billOccurrences(b, from, to) {
   const out = [], due = b.due; if (!DATE_RE.test(due) || to < due) return out;
   const start = from < due ? due : from, a = parse(due);
   if (b.freq === 'weekly') {
-    const diff = Math.ceil((parse(start) - a) / 864e5 / 7); let d = addDays(a, Math.max(0, diff) * 7);
+    const diff = Math.ceil(Math.round((parse(start) - a) / 864e5) / 7); let d = addDays(a, Math.max(0, diff) * 7);
     while (ymd(d) <= to) { if (ymd(d) >= start) out.push(ymd(d)); d = addDays(d, 7); }
     return out;
   }
@@ -1658,11 +1738,8 @@ function limitsToEnvelopes() {
 function runBills() {
   limitsToEnvelopes();
   if (!unlocked || S.settings.billsManual) return;
-  const ms = monthRange(today())[0], gone = S.tx.filter(x => x.bill && /^b_/.test(x.id) && x.date >= ms);
   S.settings.billsManual = true;
-  if (gone.length) { S.tx = S.tx.filter(x => !gone.includes(x)); }
   save(); render();
-  if (gone.length) toast(`Bills now count only once you mark them paid. ${gone.length === 1 ? '1 bill' : gone.length + ' bills'} moved back to "to pay".`, 8000);
 }
 function upcomingBills(days) {
   const from = ymd(today()), to = ymd(addDays(today(), days)), out = [];
@@ -2003,7 +2080,7 @@ function viewHistory() {
   if (ui.histCat === 'income') list = list.filter(x => x.type === 'income');
   else if (ui.histCat !== 'all') list = list.filter(x => x.type === 'expense' && x.cat === ui.histCat);
   const spent = list.reduce((a, t) => a + (t.type === 'income' ? 0 : t.amount), 0);
-  let h = `<form id="histSearch" class="searchbox" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  let h = moneySwitch()+'<p class="sub">Swipe right to edit or left to delete.</p>'+`<form id="histSearch"  class="searchbox" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" name="q" data-act="histSearch" value="${esc(ui.histQ || '')}" placeholder="Search, e.g. sushi or 25" autocomplete="off" enterkeyhint="search" aria-label="Search expenses">
       ${q ? '<button type="button" class="x" data-act="histClear" aria-label="Clear search">×</button>' : ''}</form>`;
   if (!q) h += monthNav();
@@ -2039,89 +2116,265 @@ function landscape(compact=false){
  </svg>`;
 }
 function dayTasks(list,late=false){
- return '<ul class="tasks">'+list.map(x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Complete ${esc(x.text)}"><button class="t" data-act="revise" data-id="${esc(x.id)}">${late?'<span class="time">'+shortDue(x.date)+'</span>':x.time?'<span class="time">'+esc(fmtTime(x.time))+'</span>':''}${esc(x.text)}</button>${late?'<button class="linkbtn" data-act="bring" data-id="'+esc(x.id)+'">To today</button>':'<button class="linkbtn" data-act="revise" data-id="'+esc(x.id)+'">Edit</button>'}</li>`).join('')+'</ul>';
-}
-function dailyAllowance(d) {
-  const cents = value => Math.round(value * 100);
-  const key = ymd(d), [start,end] = monthRange(d);
-  const days = parse(end).getDate() - d.getDate() + 1;
-  const income = cents(monthIncome(d)), goal = cents(feat('savings') ? S.settings.savingsGoal : 0);
-  const prior = cents(spentBetween(start, ymd(addDays(d,-1))));
-  const used = cents(spentBetween(key,key));
-  const budget = Math.max(0, Math.floor((income - goal - prior) / days));
-  return {income,goal,prior,used,days,budget,left:Math.max(0,budget-used),monthLeft:income-goal-prior-used};
-}
-function allowanceCard(d) {
-  const {income,goal,prior,used,days,budget,left,monthLeft} = dailyAllowance(d);
-  const cash = c => money(c / 100);
-  const coming = monthMoneyIn(d).coming;
-  const row = (label,value) => `<div class="allowrow"><span>${label}</span><strong>${value}</strong></div>`;
-  return `<section class="card allowance" aria-label="Daily spending budget">
-    <div class="cardhead"><h2>Can spend today</h2><button class="linkbtn" data-act="spage" data-kind="income">${income?'Edit budget':'Set income'}</button></div>
-    ${!income ? '<p class="sub">Add your monthly income or pay schedule to calculate your daily budget.</p>' : `
-    <div class="allowrow"><strong class="allowvalue" aria-live="polite">${cash(left)}</strong><button class="btn primary small" data-act="addTx">+ Expense</button></div>
-    ${bar(budget ? used / budget : 1,true)}
-    <div class="allowrow sub"><span>${cash(used)} spent today</span><span>${cash(budget)} daily budget</span></div>
-    ${monthLeft<0 ? `<p class="badtxt">${cash(-monthLeft)} over this month’s budget after savings.</p>` : used>budget ? `<p class="warntxt">${cash(used-budget)} over today’s budget. Tomorrow’s amount will adjust.</p>` : ''}
-    ${coming>0?`<p class="sub">Includes ${money(coming)} in expected income still to come.</p>`:''}
-    <details><summary>How it’s calculated</summary>
-    ${row('Monthly income',cash(income))}
-    ${row('Savings goal',cash(goal))}
-    ${row('Spent through yesterday',cash(prior))}
-    ${row('Days left, including today',days)}
-    ${row('Today’s starting budget',cash(budget))}
-    ${row('Spent today',cash(used))}
-    ${row('Left today',cash(left))}
-    <p class="sub">Monthly income minus savings and earlier spending is divided across the remaining days, rounded down to cents. Today’s purchases then come off in full. Unpaid bills and separate spending limits aren’t deducted.</p>
-    ${feat('savings')?'':'<button class="linkbtn" data-act="spage" data-kind="features">Enable savings to include your goal</button>'}
-    </details>`}
-  </section>`;
-}
-function viewToday(){
- const d=today(), t=ymd(d), list=S.tasks.filter(x=>x.date===t).sort(byTime), done=list.filter(x=>x.done).length;
- const late=S.tasks.filter(x=>x.date<t&&!x.done).sort((a,b)=>b.date.localeCompare(a.date));
- const bills=unpaidBills(t,ymd(addDays(d,6))), spent=spentBetween(monthRange(d)[0],t), limit=S.settings.monthlyLimit;
- return `<section class="dayhero" data-today="${t}">${landscape(true)}<small>${fmtDay(d,{weekday:'long',month:'long',day:'numeric'})}</small><h2>Today</h2>${list.length?done+' of '+list.length+' tasks done':'No tasks yet'}</section>
- <div class="daygrid"><div>${allowanceCard(d)}<section class="card"><div class="cardhead"><h2>My day</h2><button class="linkbtn" data-act="goDay" data-day="${t}">View week →</button></div>
- <form class="addtask" data-date="${t}"><input name="text" type="text" placeholder="Add a task for today" required maxlength="200" aria-label="Task"><input name="time" type="time" aria-label="Optional time"><button class="btn primary small">Add</button></form>
- ${list.length?bar(done/list.length,true)+dayTasks(list):''}</section>
- ${late.length?`<section class="card"><div class="cardhead"><h2>Unfinished</h2><span class="chip">${late.length}</span></div>${dayTasks(late,true)}</section>`:''}
- <section class="card"><div class="cardhead"><h2>Weekly notes</h2></div><textarea style="width:100%" aria-label="Weekly notes" data-week="${ymd(weekStart(d))}" placeholder="What matters this week?">${esc(S.weekNotes[ymd(weekStart(d))]||'')}</textarea></section></div>
- <div><section class="card"><div class="cardhead"><h2>Spent this month</h2><button class="linkbtn" data-act="tab" data-tab="money">Money →</button></div><div class="amtbig">${money(spent)}</div>
- ${limit?bar(spent/limit,true)+'<span class="sub">'+money(Math.abs(limit-spent))+(spent>limit?' over limit':' left this month')+'</span>':'<button class="linkbtn" data-act="spage" data-kind="income">Set a spending limit</button>'}
- <div class="split"><button class="btn primary" data-act="addTx">+ Expense</button><button class="btn" data-act="balanceSheet">Balance</button></div></section>
- <section class="card"><div class="cardhead"><h2>Bills due</h2><button class="linkbtn" data-act="billNew">+ Bill</button></div><div class="sub">Next 7 days · ${money(bills.reduce((a,x)=>a+x.amount,0))}</div>
- ${bills.map(x=>`<button class="billrow" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}"><span class="grow">${esc(x.b.name)}<small class="sub" style="display:block">${shortDue(x.ds)}</small></span><b>${money(x.amount)}</b></button>`).join('')}</section></div></div>`;
-}
-function reviseTask(x){
- if(!x)return;
- document.getElementById('modal').innerHTML=`<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-label="Edit task"><div class="sheethead"><h2>Edit task</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div><form id="reviseForm" data-nodraft data-id="${esc(x.id)}"><label class="f">Task<input type="text" name="text" value="${esc(x.text)}" maxlength="200" required></label><label class="f">Date<input type="date" name="date" value="${esc(x.date)}" required></label><label class="f">Time<input type="time" name="time" value="${esc(x.time||'')}"></label><div class="split"><button type="button" class="btn" data-act="removeDayTask" data-id="${esc(x.id)}">Delete</button><button class="btn primary">Save task</button></div></form></div></div>`;
+ return '<ul class="tasks">'+list.map(x=>`<li class="${x.done?'done':''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="Complete ${esc(x.text)}"><button class="t" data-act="revise" data-id="${esc(x.id)}">${late?'<span class="time">'+shortDue(x.date)+'</span>':x.time?'<span class="time">'+esc(fmtTime(x.time))+'</span>':''}${taskTag(x)}${esc(x.text)}</button>${late?'<button class="linkbtn" data-act="bring" data-id="'+esc(x.id)+'">To today</button>':'<button class="linkbtn" data-act="revise" data-id="'+esc(x.id)+'">Edit</button>'}</li>`).join('')+'</ul>';
 }
 
-function viewPlanner() {
-  const ws = ui.week, we = addDays(ws, 6), t = ymd(today()), key = ymd(ws);
-  let sel = ui.planDay && ui.planDay >= key && ui.planDay <= ymd(we) ? ui.planDay : (t >= key && t <= ymd(we) ? t : key);
-  const label = `${fmtDay(ws, { month: 'short', day: 'numeric' })} – ${fmtDay(we, { month: ws.getMonth() === we.getMonth() ? undefined : 'short', day: 'numeric' })}`;
-  const wk = S.tasks.filter(x => x.date >= key && x.date <= ymd(we)), done = wk.filter(x => x.done).length;
-  const isThis = key === ymd(weekStart(today()));
-  let h = `<div class="monthnav"><button class="iconbtn" data-act="wPrev" aria-label="Previous week">‹</button><div class="monthbtn static">${label}<small>${isThis ? 'This week' : `<button class="linkbtn" data-act="wToday">Back to this week</button>`}</small></div><button class="iconbtn" data-act="wNext" aria-label="Next week">›</button></div>`;
-  h += `<div class="strip" role="tablist">${[...Array(7)].map((_, i) => {
-    const d = addDays(ws, i), ds = ymd(d), list = S.tasks.filter(x => x.date === ds), hasBill = S.bills.length && billsDueOn(ds).length, open = list.filter(x => !x.done).length;
-    return `<button role="tab" class="sday${ds === sel ? ' on' : ''}${ds === t ? ' today' : ''}" data-act="planDay" data-day="${ds}" aria-label="${fmtDay(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${list.length} tasks">
-      <span>${fmtDay(d, { weekday: 'short' })}</span><b>${d.getDate()}</b><span class="dots"><i class="${list.length ? (open ? 'has' : 'alldone') : ''}"></i>${hasBill ? '<i class="bill"></i>' : ''}</span></button>`;
-  }).join('')}</div>`;
-  const sd = parse(sel), tasks = S.tasks.filter(x => x.date === sel).sort(byTime), sp = spentBetween(sel, sel), dueBills = billsDueOn(sel);
-  h += `<section class="card dayview"><div class="cardhead"><h2>${sel === t ? 'Today' : fmtDay(sd, { weekday: 'long' })}<span class="sub"> ${fmtDay(sd, { month: 'long', day: 'numeric' })}</span></h2>${sp ? `<span class="chip spent">${money(sp)} spent</span>` : ''}</div>
-    ${dueBills.length ? `<ul class="tasks billtasks">${dueBills.map(x => `<li${x.skipped ? ' class="done"' : ''}><span class="billicon" aria-hidden="true">💳</span><span class="t"><b>${esc(x.b.name)}</b> ${money(x.amount)} due${x.skipped ? ' · <span class="sub">skipped this time</span>' : x.logged ? ' · <span class="sub">paid ✓</span>' : x.ds <= ymd(today()) ? ' · <span class="sub">not paid yet</span>' : ''}</span><button class="linkbtn" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}">Edit</button></li>`).join('')}</ul>` : ''}
-    ${tasks.length ? `<ul class="tasks">${tasks.map(x => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" data-act="toggle" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Mark ${esc(x.text)} done">
-      <span class="t">${x.time ? `<span class="time">${esc(fmtTime(x.time))}</span>` : ''}${esc(x.text)}</span>${whoBadge(x)}<button class="x" data-act="revise" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.text)}">✎</button></li>`).join('')}</ul>`
-      : dueBills.length ? '' : `<p class="empty" style="padding:10px 0">Nothing planned. Add something below.</p>`}
-    <form class="addtask" data-date="${sel}"><input type="text" name="text" placeholder="Add a task" maxlength="200" autocomplete="off"><input type="time" name="time" aria-label="Time (optional)"><button class="btn small primary" aria-label="Add task">Add</button></form></section>`;
-  h += `<div class="card"><div class="cardhead"><h2>This week</h2><span class="sub">${done} of ${wk.length} done</span></div>
-    <div class="bar thin"><i style="width:${wk.length ? (done / wk.length * 100).toFixed(1) : 0}%"></i></div>
-    <label class="f" style="margin:12px 0 0"><span>Goals and notes</span><textarea data-week="${key}" placeholder="What matters this week?">${esc(S.weekNotes[key] || '')}</textarea></label></div>`;
-  return `<div class="col">${h}</div>`;
+const dashNames={quick:'Quick entry',tasks:'My tasks',forecast:'Money outlook',habits:'Habits',bills:'Upcoming bills',notes:'Weekly notes',late:'Unfinished tasks'};
+const readPref=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+'.'+k))??f}catch{return f}};
+function pref(k,v){try{localStorage.setItem(KEY+'.'+k,JSON.stringify(v))}catch{toast('Could not save display preference')}}
+let shield=!!readPref('shield',false),deck=readPref('deck',Object.keys(dashNames)),offCards=readPref('off',[]);
+deck=[...new Set([...(Array.isArray(deck)?deck:[]),...Object.keys(dashNames)])].filter(k=>Object.hasOwn(dashNames,k));
+if(!Array.isArray(offCards))offCards=[];
+function panel(title,html){
+ currentModal=null;
+ document.getElementById('modal').innerHTML=`<div class="overlay" data-act="closeBg"><section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheethead"><h2>${esc(title)}</h2><button class="x" data-act="closeModal" aria-label="Close">×</button></div>${html}</section></div>`;
 }
+function arrange(){
+ panel('Customize Today',deck.map((k,i)=>`<div class="vline"><label><input type="checkbox" data-dash="${k}" ${offCards.includes(k)?'':'checked'}> ${dashNames[k]}</label><div><button class="iconbtn" data-plus="up" data-k="${k}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="iconbtn" data-plus="down" data-k="${k}" aria-label="Move down" ${i===deck.length-1?'disabled':''}>↓</button></div></div>`).join('')+'<button class="btn primary" data-act="closeModal">Done</button>')
+}
+const dollars=c=>money(c/100), cents10=n=>Math.round(n*100);
+function dailyAllowance(d){
+ const key=ymd(d),[start,end]=monthRange(d),days=parse(end).getDate()-d.getDate()+1;
+ const income=cents10(monthIncome(d)),goal=cents10(feat('savings')?S.settings.savingsGoal:0);
+ const prior=cents10(spentBetween(start,ymd(addDays(d,-1)))),used=cents10(spentBetween(key,key));
+ const bills=billOccs(start,end),matched=new Set(bills.map(b=>b.tx).filter(Boolean));
+ const isBill=x=>!!x.bill||matched.has(x);
+ const billToday=cents10(spentBetween(key,key,isBill));
+ const reserve=bills.filter(b=>!b.paid||b.tx.date>key).reduce((a,x)=>a+cents10(x.amount),0);
+ const budget=Math.max(0,Math.floor((income-goal-prior-billToday-reserve)/days));
+ const daily=used-billToday,monthLeft=income-goal-prior-used-reserve;
+ const variable=cents10(spentBetween(start,key,x=>!isBill(x)));
+ const forecast=income-prior-used-reserve-Math.round(variable/d.getDate()*(days-1));
+ return {income,goal,prior,used,billToday,reserve,budget,daily,days,left:Math.max(0,budget-daily),monthLeft,forecast};
+}
+function vrow(a,b){return `<div class="vline"><span>${a}</span><b>${b}</b></div>`}
+function ring10(n,label,caption){
+ const p=Math.round(Math.max(0,Math.min(1,n))*100);
+ return `<div class="metric"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="currentColor" opacity=".18"/><circle class="sweep" cx="20" cy="20" r="16" pathLength="100" stroke="currentColor" stroke-dasharray="${p} 100"/></svg><div><b>${label}</b><small>${caption}</small></div></div>`
+}
+function pct10(xs){return xs.length?Math.round(100*xs.filter(x=>x.done).length/xs.length):0}
+function outlook(a){
+ const np=nextPayday(),f=freeStatus();
+ return `${vrow('Month spent',dollars(a.prior+a.used))}${vrow('Unpaid bills reserved',dollars(a.reserve))}
+ ${vrow('Savings goal',dollars(a.goal))}
+ ${a.income?vrow('Projected savings',dollars(a.forecast)):''}
+ ${np?vrow('Next payday',shortDue(ymd(np))):''}
+ ${f?vrow(f.np?'Available until payday':'Available to month-end',money(Math.max(0,f.free)))+'<p class="sub">Account balance after unpaid bills and credit cards. Savings are separate.</p>':'<button class="linkbtn" data-act="balanceSheet">Set balance for a cash estimate</button>'}
+ ${ui.tab==='summary'?'':'<button class="linkbtn" data-act="tab" data-tab="summary">Explore spending →</button>'}`
+}
+function quickBox(){
+ return `<form class="qentry" data-nodraft><input type="text" name="line" required maxlength="160" placeholder="Coffee $5.50" aria-label="Describe a transaction"><button class="btn primary small">Review</button></form>`
+}
+function dashCard(k,body,action=''){
+ return `<section class="card"><div class="cardhead"><h2>${dashNames[k]}</h2>${action}</div>${body}</section>`
+}
+function viewToday(){
+ const d=today(),t=ymd(d),a=dailyAllowance(d),list=S.tasks.filter(x=>x.date===t).sort(taskOrder),late=S.tasks.filter(x=>x.date<t&&!x.done).sort((a,b)=>b.date.localeCompare(a.date));
+ const bills=unpaidBills(monthRange(d)[0],ymd(addDays(d,6))),coming=monthMoneyIn(d).coming;
+ const key=ymd(weekStart(d)),np=nextPayday(),progress=a.goal?Math.max(0,Math.min(100,Math.round(100*a.forecast/a.goal))):0;
+ const until=np?Math.round((np-d)/86400000):0;
+ const cards={
+ quick:dashCard('quick',quickBox()),
+ tasks:dashCard('tasks',list.length?dayTasks(list):'<p class="sub">No tasks scheduled for today.</p>',taskButton(t)),
+ late:late.length?dashCard('late',dayTasks(late,true)):'',
+ notes:dashCard('notes',`<textarea data-week="${key}" aria-label="Weekly notes" maxlength="2000" placeholder="What matters this week?">${esc(S.weekNotes[key]||'')}</textarea>`),
+ habits:habitsCard(d),
+ forecast:dashCard('forecast',outlook(a)),
+ bills:dashCard('bills',`<span class="sub">Overdue this month and next 7 days · ${money(bills.reduce((s,x)=>s+x.amount,0))}</span>`+bills.map(x=>`<button class="billrow" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${x.ds}"><span class="grow">${esc(x.b.name)}<small class="sub" style="display:block">${shortDue(x.ds)}</small></span><b>${money(x.amount)}</b></button>`).join(''),'<button class="linkbtn" data-act="billNew">+ Bill</button>')
+ };
+ return `<div class="vhead" data-today="${t}"><div><small>${fmtDay(d,{weekday:'long',month:'long',day:'numeric'})}</small><h2>Today</h2></div><button class="linkbtn" data-plus="arrange">Customize</button></div>
+ <section class="summit">${landscape(true)}
+ <div class="vlabel">Can spend today</div><div class="heroCash">${a.income?moneyBig(a.left/100,'daily10'):'—'}</div>
+ <div class="vlabel">${a.income?dollars(a.daily)+' spent of '+dollars(a.budget)+' today':'Set your monthly pay to get started'}</div>
+ <div class="vactions"><button class="btn small" data-act="addTx">+ Expense</button><button class="btn small" data-act="spage" data-kind="income">${a.income?'Edit budget':'Set income'}</button></div></section>
+ <section class="card under">
+ <div class="metrics">${ring10(pct10(list)/100,list.filter(x=>x.done).length+'/'+list.length,'Tasks')}${ring10(progress/100,a.goal?progress+'%':'—','Goal forecast')}${ring10(np?1-until/({weekly:7,biweekly:14,semimonthly:16,monthly:31}[S.settings.payFreq]||31):0,np?fmtDay(np,{month:'short',day:'numeric'}):'—','Payday')}</div>
+ ${a.income&&a.monthLeft<0?`<p class="badtxt">Short by ${dollars(-a.monthLeft)} after bills and savings.</p>`:a.income&&a.daily>a.budget?`<p class="warntxt">${dollars(a.daily-a.budget)} above today’s budget.</p>`:''}
+ ${coming?`<p class="sub">Includes ${money(coming)} in upcoming income.</p>`:''}
+ <details><summary>Budget breakdown · ${a.days} ${a.days===1?'day':'days'} left</summary>
+ ${vrow('Monthly income',dollars(a.income))}${vrow('Savings target',dollars(a.goal))}${vrow('Spent before today',dollars(a.prior))}${vrow('Bills paid today',dollars(a.billToday))}${vrow('Unpaid bills this month',dollars(a.reserve))}
+ ${vrow('Daily budget',dollars(a.budget))}${vrow('Other spending today',dollars(a.daily))}
+ <p class="sub">After savings, earlier spending and bills, the remaining money is divided across the days left, including today. Other purchases today come off in full. Separate spending limits don’t change this amount.</p></details></section>
+ <div class="deck">${deck.filter(k=>!offCards.includes(k)).map(k=>cards[k]).join('')}</div>`
+}
+function parseFast(line){
+ const freq=line.match(/\b(?:every\s+(month|week|year)|monthly|weekly|yearly)\b/i);
+ const repeat=freq?(freq[1]?freq[1].toLowerCase()+'ly':freq[0].toLowerCase()):'';
+ const when=parseWhen(line.replace(freq?freq[0]:'',''),'past');
+ const amt=parseAmount(when.text);if(!amt)return null;
+ const note=when.text.replace(amt.match,'').replace(/\$/g,'').trim();
+ const income=/\b(salary|paycheque|paycheck|income|earned|received|wages|deposit)\b/i.test(note);
+ const cat=findCategory(note)||S.categories.find(x=>repeat?/rent|bill/i.test(x.name):/other/i.test(x.name))||S.categories[0];
+ return {repeat,amount:amt.value,note,date:ymd(when.date||today()),income,cat:cat.id}
+}
+function reviewFast(line){
+ const x=parseFast(line);if(!x)return toast('Include an amount, like Coffee $5.50');
+ if(x.repeat&&x.income)return toast('Set repeating pay in Settings → Pay, limits and goals');
+ if(x.repeat)billForm();else openTx(null,x.income?'income':'expense');
+ const f=document.getElementById(x.repeat?'billForm':'txForm').elements;
+ if(!x.repeat){const r=document.querySelector('#txForm input[value="'+(x.income?'income':'expense')+'"]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}
+ f.amount.value=x.amount;f.cat.value=x.cat;
+ if(x.repeat){f.namedItem('name').value=x.note.slice(0,40);f.freq.value=x.repeat;f.due.value=x.date;f.sub.checked=/netflix|spotify|subscription|prime|disney/i.test(x.note)}
+ else{f.note.value=x.note.slice(0,120);f.date.value=x.date}
+}
+
+
+function insights10(){
+ const d=today(),a=dailyAllowance(d),[start,end]=monthRange(d),t=ymd(d),prev=new Date(d.getFullYear(),d.getMonth(),0);
+ const prevSpent=spentBetween(monthRange(prev)[0],ymd(new Date(prev.getFullYear(),prev.getMonth(),Math.min(prev.getDate(),d.getDate()))));
+ const diff=(a.prior+a.used)/100-prevSpent;
+ const data=Array.from({length:6},(_,i)=>{const x=new Date(d.getFullYear(),d.getMonth()-5+i,1),[l,r]=monthRange(x),spent=spentBetween(l,i===5?t:r),income=monthIncome(x);return {x,spent,saved:income-spent}});
+ const max=Math.max(1,...data.flatMap(z=>[z.spent,Math.abs(z.saved)]));
+ const subs=S.bills.filter(x=>x.sub),sums={};
+ for(const x of S.tx)if(x.type==='expense'&&x.date>=start&&x.date<=t&&!x.bill&&x.note.trim()){
+  const k=x.note.trim().toLowerCase();if(!Object.hasOwn(sums,k))Object.defineProperty(sums,k,{value:{n:0,sum:0},enumerable:true});sums[k].n++;sums[k].sum+=x.amount;
+ }
+ const repeats=Object.entries(sums).filter(([,x])=>x.n>=2).sort((a,b)=>b[1].sum-a[1].sum).slice(0,4);
+ return `<div class="col"><div class="vhead"><div><small>${monthLabel(d)}</small><h2>Insights</h2></div><button class="linkbtn" data-act="tab" data-tab="history">History →</button></div>
+ <section class="card"><div class="cardhead"><h2>Six months</h2><span class="sub">Tap a month</span></div>
+ <div class="legend10">Spending <b>Savings</b> <em>Deficit</em></div>
+ <div class="bars10">${data.map(({x,spent,saved},i)=>`<button data-plus="chart" data-k="${monthKey(x)}" class="${i===5?'picked':''}" aria-label="${monthLabel(x)}"><span><i style="height:${100*spent/max}%;opacity:${spent?1:0}"></i><i style="height:${100*Math.abs(saved)/max}%;opacity:${saved?1:0};background:var(--${saved<0?'bad':'good'})"></i></span>${fmtDay(x,{month:'short'})}</button>`).join('')}</div>
+ <div id="chart10">${chartRead(d)}</div>
+ <p class="sub">${money(Math.abs(diff))} ${diff>=0?'more':'less'} spent than at this point last month. Savings use the full month’s income less expenses recorded through today.</p></section>
+ <section class="card"><h2>Month-end forecast</h2>${outlook(a)}
+ <p class="sub">Assumes your average daily spending excluding bills continues and all remaining monthly bills are paid.</p>
+ <label class="f">What if I spend…<input id="what10" type="number" min="0" step=".01" inputmode="decimal" placeholder="Purchase amount"></label><div role="status" id="effect10"></div></section>
+ <section class="card"><div class="cardhead"><h2>Spending to review</h2><button class="linkbtn" data-act="billNew">+ Bill</button></div>
+ ${vrow('Subscriptions',subs.length)}${subs.map(b=>`<button class="vline" data-act="billEdit" data-id="${esc(b.id)}">${esc(b.name)}<b>${money(b.amount)} · ${FREQ[b.freq]}</b></button>`).join('')}
+ <p class="sub">Repeated purchases this month, grouped by note</p>${repeats.map(([k,x])=>vrow(esc(k)+' × '+x.n,money(x.sum))).join('')||'<span class="sub">No repeated notes yet.</span>'}
+ </section></div>`
+}
+function chartRead(d){
+ const [a,b]=monthRange(d),s=spentBetween(a,b<ymd(today())?b:ymd(today()));
+ return vrow(fmtDay(d,{month:'long'})+' spent',money(s))+vrow('Income less spending',money(monthIncome(d)-s))
+}
+function taskOrder(a,b){return Number(b.priority==='High')-Number(a.priority==='High')||byTime(a,b)}
+function taskButton(day){return `<button class="linkbtn" data-plus="newtask" data-k="${day}">+ Task</button>`}
+function taskTag(x){
+ return (x.priority?`<span class="sub" style="color:var(--${x.priority==='High'?'bad':'muted'})">${esc(x.priority)} · </span>`:'')+(x.series?'↻ ':'')+(x.deadline?`<span class="sub ${x.deadline<ymd(today())&&!x.done?'badtxt':''}">Due ${shortDue(x.deadline)} · </span>`:'')
+}
+function taskEditor(x){if(!x)return;
+ panel(x.id?'Edit task':'New task',`<form id="task10" data-id="${esc(x.id||'')}" data-nodraft>
+ <label class="f">Task<input type="text" name="text" maxlength="200" value="${esc(x.text||'')}" required></label>
+ <div class="split"><label class="f">Scheduled date<input type="date" name="date" required value="${esc(x.date)}"></label><label class="f">Time<input type="time" name="time" value="${esc(x.time||'')}"></label></div>
+ <div class="split"><label class="f">Priority<select name="priority">${['Normal','High','Low'].map(n=>`<option ${x.priority===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="f">Deadline<input type="date" name="deadline" value="${esc(x.deadline||'')}"></label></div>
+ ${x.series?'<p class="sub">Edits apply to this occurrence only.</p><button type="button" class="linkbtn" data-plus="stop" data-k="'+esc(x.id)+'">Remove later unfinished occurrences</button>':`<label class="f">Repeat<select name="repeat"><option value="">Once</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
+ <label class="f" hidden id="times10">Occurrences including this one (2–365)<input type="number" min="2" max="365" name="count" value="7"></label>`}
+ <div class="split">${x.id?`<button class="btn" type="button" data-act="removeDayTask" data-id="${esc(x.id)}">Delete</button>`:'<button type="button" class="btn" data-act="closeModal">Cancel</button>'}<button class="btn primary">Save task</button></div></form>`)
+}
+function repeatDate(ds,kind,i){
+ const d=parse(ds);if(kind!=='month')return ymd(addDays(d,i*(kind==='week'?7:1)));
+ return ymd(new Date(d.getFullYear(),d.getMonth()+i,Math.min(d.getDate(),new Date(d.getFullYear(),d.getMonth()+i+1,0).getDate())))
+}
+function commitTask(f){
+ const e=f.elements,txt=e.text.value.trim(),day=e.date.value,repeat=e.repeat?.value||'',count=repeat?Number(e.count.value):1;
+ if(!txt||!count||count>365)return toast('Enter a task and valid repeat count');
+ let x=S.tasks.find(x=>x.id===f.dataset.id);
+ if(!x&&f.dataset.id)return toast('Task no longer available');
+ const series=x?.series||(repeat?uid():'');
+ for(let i=0;i<count;i++){
+  const item=i===0&&x?x:{id:uid(),done:false,created:Date.now()+i,by:myDeviceId()};
+  Object.assign(item,{text:txt,date:repeatDate(day,repeat,i),time:e.time.value,deadline:e.deadline.value?repeatDate(e.deadline.value,repeat,i):'',priority:e.priority.value==='Normal'?'':e.priority.value,series});
+  if(item!==x)S.tasks.push(item);
+ }
+ if(ui.tab==='planner'){ui.week=weekStart(parse(day));ui.planDay=day}
+ save();closeModal();render();toast(count>1?count+' tasks scheduled':'Task saved')
+}
+function streak10(h){
+ let p=today(),n=0;if(!h.log.includes(ymd(p)))p=addDays(p,-1);
+ const ds=new Set(h.log);while(ds.has(ymd(p))){n++;p=addDays(p,-1)}return n
+}
+function habitsCard(d){
+ const k=ymd(d),t=ymd(today());
+ return dashCard('habits',`<p class="sub">${shortDue(k)} · Current streaks</p>`+(S.habits||[]).map(h=>`<div class="vline"><label><input type="checkbox" data-habit="${esc(h.id)}" data-day="${k}" ${h.log.includes(k)?'checked':''} ${k>t?'disabled':''}> ${esc(h.name)}</label><button class="linkbtn" data-plus="habit" data-k="${esc(h.id)}">${streak10(h)}d · Edit</button></div>`).join('')+(!S.habits?.length?'<p class="sub">Track a daily routine, like reading or a walk.</p>':''),'<button class="linkbtn" data-plus="habit">+ Habit</button>')
+}
+function month10(sel){
+ const d=parse(sel),[start,end]=monthRange(d),from=parse(start),t=ymd(today()),first=(from.getDay()+6)%7;
+ const days=parse(end).getDate(),list=billOccs(start,end);
+ return `<section class="card"><div class="cardhead"><button class="iconbtn" data-plus="cal" data-k="${ymd(new Date(d.getFullYear(),d.getMonth()-1,1))}" aria-label="Previous calendar month">‹</button><h2>${monthLabel(d)}</h2><button class="iconbtn" data-plus="cal" data-k="${ymd(new Date(d.getFullYear(),d.getMonth()+1,1))}" aria-label="Next calendar month">›</button></div><div class="cal10">${[...'MTWTFSS'].map(n=>'<b>'+n+'</b>').join('')}${'<i></i>'.repeat(first)}${Array.from({length:days},(_,i)=>{
+ const k=ymd(addDays(from,i)),tasks=S.tasks.filter(x=>x.date===k),b=list.filter(x=>x.ds===k),due=S.tasks.some(x=>!x.done&&x.deadline===k);
+ return `<button class="${k===sel?'sel':''} ${k===t?'now':''}" data-plus="cal" data-k="${k}" aria-label="${k}, ${tasks.length} tasks, ${b.length} bills${due?', deadline':''}">${i+1}<span>${tasks.length?'●':''}${b.length?'<i>●</i>':''}${due?'<em>●</em>':''}</span></button>`
+ }).join('')}</div><div class="sub">● Tasks　<span style="color:var(--warn)">● Bills</span>　<span style="color:var(--bad)">● Deadlines</span></div></section>`
+}
+function plan10(){
+ const sel=ui.planDay||ymd(today()),d=parse(sel),ws=weekStart(d),start=ymd(ws),end=ymd(addDays(ws,6)),wk=S.tasks.filter(x=>x.date>=start&&x.date<=end),day=wk.filter(x=>x.date===sel).sort(taskOrder);
+ const due=S.tasks.filter(x=>x.deadline===sel&&x.date!==sel&&!x.done),bills=billOccs(sel,sel);
+ return `<div class="col"><div class="vhead"><h2>Planner</h2><button class="linkbtn" data-plus="cal" data-k="${ymd(today())}">Today</button></div>
+ <div class="segtop"><button data-plus="mode" data-k="month" class="${ui.planWeek?'':'on'}">Month</button><button data-plus="mode" data-k="week" class="${ui.planWeek?'on':''}">Week</button></div>
+ ${ui.planWeek?`<div class="monthnav"><button class="iconbtn" data-plus="cal" data-k="${ymd(addDays(d,-7))}">‹</button>${shortDue(start)} – ${shortDue(end)}<button class="iconbtn" data-plus="cal" data-k="${ymd(addDays(d,7))}">›</button></div><div class="strip">${Array.from({length:7},(_,i)=>{const z=addDays(ws,i),k=ymd(z);return `<button class="sday ${k===sel?'on':''}" data-plus="cal" data-k="${k}"><span>${fmtDay(z,{weekday:'short'})}</span><b>${z.getDate()}</b><small>${wk.some(x=>x.date===k)||billOccs(k,k).length?'•':' '}</small></button>`}).join('')}</div>`:month10(sel)}
+ <section class="card"><div class="cardhead"><h2>${fmtDay(d,{weekday:'long',month:'short',day:'numeric'})}</h2>${taskButton(sel)}</div>
+ ${bills.map(x=>`<button class="billrow" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${sel}">${esc(x.b.name)} · ${x.paid?'Paid':'Due'} ${money(x.amount)}</button>`).join('')}
+ ${day.length?dayTasks(day):'<p class="sub">No tasks scheduled.</p>'}${due.length?'<h2>Deadlines</h2>'+dayTasks(due):''}
+ ${vrow('Spent',money(spentBetween(sel,sel)))}</section>
+ <section class="card"><h2>Task completion</h2>${vrow('Day',day.length?pct10(day)+'%':'—')}${bar(pct10(day)/100,true)}${vrow('Week',wk.length?pct10(wk)+'%':'—')}${bar(pct10(wk)/100,true)}
+ <label class="f">Weekly notes<textarea data-week="${start}" maxlength="2000">${esc(S.weekNotes[start]||'')}</textarea></label></section>${habitsCard(d)}</div>`
+}
+
+
+function mask10(){
+ const b=document.getElementById('mask10');if(!b)return;
+ b.setAttribute('aria-pressed',String(shield));b.setAttribute('aria-label',shield?'Show amounts':'Hide amounts');
+ b.querySelector('line').style.display=shield?'':'none';
+ document.getElementById('extras10').hidden=!S.tabs.length;
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='what10'){
+ const a=dailyAllowance(today()),price=cents10(num(e.target.value)),after=a.forecast-price;
+ document.getElementById('effect10').innerHTML=e.target.value?vrow('Projected savings after purchase',dollars(after))+vrow(after>=a.goal?'Above target':'Below target',dollars(Math.abs(after-a.goal)))+vrow('Left today',dollars(Math.max(0,a.left-price))):''
+ }
+});
+document.addEventListener('change',e=>{
+ const b=e.target;
+ if(b.dataset.dash){offCards=offCards.filter(k=>k!==b.dataset.dash);if(!b.checked)offCards.push(b.dataset.dash);pref('off',offCards);render()}
+ if(b.name==='repeat'&&b.form?.id==='task10'){document.getElementById('times10').hidden=!b.value;b.form.elements.count.required=!!b.value}
+ if(b.dataset.habit){const h=S.habits.find(x=>x.id===b.dataset.habit);if(!h)return;
+ h.log=h.log.filter(k=>k!==b.dataset.day);if(b.checked)h.log.push(b.dataset.day);save();render()}
+});
+document.addEventListener('submit', e=>{
+ const f=e.target;
+ if(f.matches('.qentry')){e.preventDefault();reviewFast(f.elements.line.value.trim());return}
+ if(f.id==='task10'){e.preventDefault();commitTask(f)}
+ if(f.id==='habit10'){e.preventDefault();const name=f.elements.title10.value.trim();if(!name)return;
+ const h=S.habits.find(x=>x.id===f.dataset.id);if(h)h.name=name;else S.habits.push({id:uid(),name,log:[]});
+ save();closeModal();render()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-plus]');if(!b||!unlocked)return;
+ const k=b.dataset.k,cmd=b.dataset.plus;
+ switch(cmd){
+ case 'mask':document.getElementById('toast').classList.remove('show');shield=!shield;pref('shield',shield);render();break;
+ case 'extras':panel('My tabs',S.tabs.map(x=>`<button class="vline" data-act="tab" data-tab="${esc(x.id)}">${esc(x.name)} →</button>`).join(''));break;
+ case 'arrange':arrange();break;
+ case 'up':case 'down':{
+ const i=deck.indexOf(k),j=i+(cmd==='up'?-1:1);if(!deck[j])return;
+ [deck[i],deck[j]]=[deck[j],deck[i]];pref('deck',deck);render();arrange();break}
+ case 'chart':document.querySelectorAll('.bars10 button').forEach(z=>z.classList.toggle('picked',z===b));document.getElementById('chart10').innerHTML=chartRead(parse(k+'-01'));break;
+ case 'cal':ui.week=weekStart(parse(k));ui.planDay=k;render();break;
+ case 'mode':ui.planWeek=k==='week';render();break;
+ case 'newtask':taskEditor({date:k});break;
+ case 'stop':{
+ const x=S.tasks.find(z=>z.id===k);if(!x?.series)return;
+ if(confirm('Remove all unfinished occurrences after this one?')){S.tasks=S.tasks.filter(z=>z.series!==x.series||z.date<=x.date||z.done);save();closeModal();render()}break}
+ case 'habit':{
+ const h=S.habits.find(z=>z.id===k);
+ panel(h?'Edit habit':'Daily habit',`<form id="habit10" data-id="${esc(k||'')}" data-nodraft><label class="f">Habit name<input type="text" name="title10" value="${esc(h?.name||'')}" maxlength="60" required></label><div class="split">${h?`<button type="button" class="btn" data-plus="unhabit" data-k="${esc(k)}">Delete</button>`:''}<button class="btn primary">Save habit</button></div></form>`);break}
+ case 'unhabit':if(confirm('Remove this habit and its check-ins?')){S.habits=S.habits.filter(x=>x.id!==k);save();closeModal();render()}break
+ }
+});
+let swipe10;
+document.addEventListener('touchstart',e=>{
+ const el=e.target.closest('#view .tx[data-act="editTx"]'),p=e.touches[0];swipe10=el&&e.touches.length===1?{el,x:p.clientX,y:p.clientY}:null
+},{passive:true});
+document.addEventListener('touchend',e=>{
+ const s=swipe10;swipe10=null;if(!s||!unlocked)return;
+ const p=e.changedTouches[0],dx=p.clientX-s.x;if(Math.abs(dx)<68||Math.abs(p.clientY-s.y)>35)return;
+ if(e.cancelable)e.preventDefault();
+ const x=S.tx.find(x=>x.id===s.el.dataset.id);if(!x)return;
+ if(dx>0)openTx(x.id);
+ else if(confirm('Delete this transaction?')){S.tx=S.tx.filter(z=>z.id!==x.id);save();render();toast('Transaction deleted',5000,'Undo',()=>{if(!S.tx.some(z=>z.id===x.id))S.tx.push(x);save();render()})}
+},{passive:false});
+
 
 /* ---------- Settings tab ---------- */
 const SETTINGS_PAGES = { features: 'Features', income: 'Pay, limits and goals', cats: 'Categories', tabs: 'Tabs & sections', sharing: 'Sharing', security: 'Lock & security', look: 'Appearance', chat: 'Assistant chat', backup: 'Backup', updates: 'Updates', reset: 'Erase all data' };
@@ -2132,7 +2385,7 @@ function settingsPage(p) {
     case 'features': return `<div class="card"><p class="sub" style="margin-top:0">Turn off what you don't use. It disappears from every screen, and nothing is deleted. You can turn it back on any time.</p>
       ${Object.entries(FEATURES).map(([k, [n, d]]) => `<label class="featrow"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" class="switch" data-act="feat" data-kind="${k}" ${feat(k) ? 'checked' : ''}></label>`).join('')}</div>`;
     case 'look': return `<div class="card"><h2 class="vh">Appearance</h2>
-    <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
+    <div class="segtop" role="radiogroup" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark','Dark'],['midnight','Midnight black'],['forest','Forest green']].map(([v, n]) => `<button role="radio" aria-checked="${themeChoice() === v}" class="${themeChoice() === v ? 'on' : ''}" data-act="theme" data-theme="${v}">${n}</button>`).join('')}</div>
     <p class="sub" style="margin:8px 0 0">Automatic matches your iPhone: light by day, dark if your phone is set to dark or switches at night.</p></div>`;
     case 'income': {
       const freq = s.payFreq;
@@ -2637,7 +2890,7 @@ document.addEventListener('click', e => {
     case 'editGoal': ui.editGoal = true; render(); setTimeout(() => { const i = document.querySelector('#saveGoalForm [name=goal]'); if (i) i.focus(); }, 50); break;
     case 'cancelGoal': ui.editGoal = false; render(); break;
     case 'removeGoal': { const undo = snapshotState(); S.settings.savingsGoal = 0; ui.editGoal = false; save(); render(); toast('Savings goal removed', 4000, 'Undo', () => { undo(); save(); render(); }); break; }
-    case 'theme': setTheme(el.dataset.theme); render(); toast(el.dataset.theme === 'auto' ? 'Matching your iPhone' : el.dataset.theme === 'dark' ? 'Dark mode on' : 'Light mode on'); break;
+    case 'theme': setTheme(el.dataset.theme); render(); toast('Appearance updated'); break;
     case 'toastAct': { const f = toastAction; toastAction = null; document.getElementById('toast').classList.remove('show', 'act'); if (f) f(); break; }
     case 'monthSheet': monthSheet(el.dataset.month); break;
     case 'catSheet': catSheet(el.dataset.cat, el.dataset.month); break;
@@ -2670,7 +2923,7 @@ document.addEventListener('click', e => {
     case 'wPrev': ui.week = addDays(ui.week, -7); render(); break;
     case 'wNext': ui.week = addDays(ui.week, 7); render(); break;
     case 'wToday': ui.week = weekStart(today()); ui.planDay = ymd(today()); render(); break;
-    case 'revise': reviseTask(S.tasks.find(x=>x.id===id));break;
+    case 'revise': taskEditor(S.tasks.find(x=>x.id===id));break;
     case 'bring': {const x=S.tasks.find(x=>x.id===id);if(x){const prev=x.date;x.date=ymd(today());save();render();toast('Moved to today',5000,'Undo',()=>{x.date=prev;save();render()})}break;}
     case 'removeDayTask': if(!confirm('Delete this task?'))break;closeModal();
     case 'delTask':  S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); break;
@@ -2742,14 +2995,6 @@ document.addEventListener('input', e => { if (e.target.name === 'payAmount' || e
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
   clearDrafts(f);
-  if(f.id==='reviseForm'){
-    const x=S.tasks.find(x=>x.id===f.dataset.id);
-    if(!x){closeModal();return}
-    if(!f.text.value.trim())return toast('Enter a task name');
-    Object.assign(x,{text:f.text.value.trim(),date:f.date.value,time:f.time.value});
-    if(ui.tab==='planner'){ui.planDay=x.date;ui.week=weekStart(parse(x.date))}
-    save();closeModal();render();toast('Saved for '+shortDue(x.date));return;
-  }
   if (f.classList.contains('addtask') && f.dataset.date) {
     const text = f.text.value.trim(); if (!text) { f.text.focus(); return; }
     S.tasks.push({ id: uid(), date: f.dataset.date, text: text.slice(0, 200), time: f.time.value || '', done: false, created: Date.now(), by: myDeviceId() });
@@ -3001,6 +3246,7 @@ const chip = (label, say) => ({ label, say });
 const DEFAULT_CHIPS = [chip('How much is left?'), chip("What's on today?"), chip('Summary'), chip('Can I afford 50?'), chip('Saving tips')];
 
 function viewAsk() {
+  if(shield)return '<div class="col"><div class="card"><h2>Chat hidden</h2><p class="sub">Your saved messages may contain amounts.</p><button class="btn" data-plus="mask">Show amounts and chat</button></div></div>';
   if (!chat.length) botSay(`Hi! I'm your planner assistant. I work only on this device, with no internet and no AI service, so your data never leaves your phone.<br><br>Try typing things like:<ul><li><b>spent 12.50 on coffee</b></li><li><b>uber 18 yesterday</b></li><li><b>got paid 600</b></li><li><b>remind me to study MPLS tomorrow at 3pm</b></li><li><b>how much did I spend on eating out this week?</b></li><li><b>set monthly limit to 1500</b></li><li><b>move call mom to friday</b></li></ul>I can change anything in the app for you, and even add your own tabs and sections (lists, trackers, savings goals, notes). Every change can be undone. Type <b>help</b> to see everything.`, DEFAULT_CHIPS);
   const bubbles = chat.map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
     c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''} ${c.kind ? `data-kind="${c.kind}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
@@ -4006,6 +4252,7 @@ let syncState = { status: 'off', msg: '', at: 0 };
 function recordMap(st) {
   const r = {};
   for (const x of st.tx) r['tx:' + x.id] = x;
+  for (const x of st.habits||[]) r['habit:'+x.id]=x;
   for (const x of st.tasks) r['task:' + x.id] = x;
   st.categories.forEach((x, i) => { r['cat:' + x.id] = Object.assign({}, x, { order: i }); });
   st.tabs.forEach((x, i) => { r['tab:' + x.id] = Object.assign({}, x, { order: i }); });
@@ -4029,7 +4276,7 @@ function fromRecords(recs, base) {
   const strip = o => { const c = Object.assign({}, o); delete c.order; return c; };
   const d = {
     settings: Object.assign({}, recs.settings || base.settings, { saveChat: base.settings.saveChat }),
-    tx: pick('tx:'), tasks: pick('task:'),
+    tx: pick('tx:'), tasks: pick('task:'), habits: pick('habit:'),
     categories: pick('cat:').sort(ord).map(strip), tabs: pick('tab:').sort(ord).map(strip),
     sections: pick('sec:').sort(ord).map(x => Object.assign(strip(x), { items: pick('si:' + x.id + ':').sort(ord).map(strip) })),
     weekNotes: {}, settlements: pick('set:'), bills: pick('bill:'), envelopes: pick('env:').sort((a, b) => (a.created || 0) - (b.created || 0)), wishes: pick('wish:'), cards: pick('card:').sort((a, b) => (a.created || 0) - (b.created || 0))
