@@ -783,6 +783,98 @@ nav.tabs svg{height:20px;width:20px}
 #view .card details>summary{cursor:pointer}
 @media(max-width:365px){header.top h1,header.top:has(#extras10:not([hidden])) h1{font-size:15px}header.top .lock{gap:0}header.top .lockbtn{width:31px}.money12.summit{padding:16px}.tile12{padding:12px;font-size:12px}.tiles12{gap:8px}.todolist12 .cardhead h2{font-size:16px}.todolist12 .cardhead .sub{font-size:12px}.hello12{margin:0 0 13px}.note12{margin-top:7px}nav.tabs{left:9px;right:74px}#fabwrap .chat12{right:9px}}
 
+</style><style>/* Glass surfaces, shared across the existing themes */
+:root{
+ --aqua:#48d5c3;--iris:#9e9af8;--sky:#66baf2;
+ --edge:#ffffffbf;--shine:#ffffff80;--glint:#ffffff42;
+ --depth:0 12px 32px -15px #21406438,0 2px 5px #17365008;
+ --pane:color-mix(in srgb,var(--card) 62%,transparent);
+ --dense:color-mix(in srgb,var(--card) 85%,transparent);
+ --frost:saturate(145%) blur(20px);
+ --rim:inset 0 1px 1px var(--shine),inset 0 -1px 2px var(--glint);
+ --wash:linear-gradient(148deg,var(--glint),transparent 46%,var(--glint));
+}
+html[data-tint=lavender]{--aqua:#c799fb;--iris:#8884fd;--sky:#9eb9ff}
+html[data-tint=sunset]{--aqua:#ffaa82;--iris:#f0a4bd;--sky:#ffc579}
+html[data-tint=lagoon]{--aqua:#3adac0;--iris:#5fbbec;--sky:#6adabf}
+html:is([data-theme=dark],[data-theme=midnight],[data-theme=forest]){
+ --edge:#e7f9ff35;--shine:#e3f6ff2b;--glint:#e4f7ff0e;
+ --depth:0 13px 32px -12px #0007;
+ --pane:color-mix(in srgb,var(--card) 69%,transparent);
+ --dense:color-mix(in srgb,var(--card) 89%,transparent)
+}
+@media(prefers-color-scheme:dark){html:not([data-theme]){
+ --edge:#e7f9ff35;--shine:#e3f6ff2b;--glint:#e4f7ff0e;
+ --depth:0 13px 32px -12px #0007;
+ --pane:color-mix(in srgb,var(--card) 69%,transparent);
+ --dense:color-mix(in srgb,var(--card) 89%,transparent)
+}
+}
+body{
+ min-height:100vh;isolation:isolate;
+ --muted:color-mix(in srgb,var(--ink) 74%,var(--card));
+ --mist:radial-gradient(ellipse 68% 44% at 2% 6%,color-mix(in srgb,var(--aqua) 36%,transparent),transparent 98%),
+ radial-gradient(ellipse 82% 56% at 108% 58%,color-mix(in srgb,var(--iris) 34%,transparent),transparent 94%),
+ radial-gradient(ellipse 100% 45% at 4% 108%,color-mix(in srgb,var(--sky) 37%,transparent),transparent),
+ var(--bg)
+}
+body::before,html body #lock{background:var(--mist)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+#lock .lockbox,#view .card:not(.pocket),.tiles12 .tile12,nav.tabs,.overlay .sheet,header.top .lock,.askbar,.planner12 .strip12{
+ background:var(--wash),var(--pane);border:1px solid var(--edge);
+ box-shadow:var(--rim),var(--depth);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
+}
+#lock .lockbox{color:var(--ink);border-radius:30px;background-color:var(--dense);color-scheme:inherit}
+#lock .entry .sub{color:var(--muted)}
+#lock .entry .linkbtn{color:var(--accent)}
+#lock .entry .lockmsg{color:var(--bad)}
+#lock .entry input{background:var(--dense)!important;color:var(--ink)!important;border-color:var(--line2)!important}
+#lock .entry input::placeholder{color:var(--muted)}
+header.top{background:linear-gradient(color-mix(in srgb,var(--bg) 62%,transparent),transparent);border:0;box-shadow:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+header.top .lock{border-radius:32px;padding:2px;gap:0;box-shadow:var(--rim),0 3px 16px #1239480b}
+header.top #profile12{background:var(--wash),var(--accent-soft);box-shadow:var(--rim)}
+header.top .logo,#fabwrap .chat12,.btn.primary,.strip12 button.selected12,nav.tabs button.on{
+ background-image:linear-gradient(155deg,#ffffff30,transparent 48%,#ffffff12);
+ box-shadow:inset 0 1px 2px #ffffff91,inset 0 -1px 2px #0002,0 5px 13px -5px #152d5540
+}
+nav.tabs,.askbar{background-color:var(--dense);border-radius:40px}
+nav.tabs button.on{background-color:var(--accent);color:var(--accent-ink)}
+#fabwrap .chat12{border:1px solid #ffffff66}
+.money12.summit{
+ border-radius:28px;background:radial-gradient(ellipse at 15% -45%,#80fff14d,transparent 65%),linear-gradient(123deg,var(--pocket),var(--pocket2));
+ box-shadow:0 14px 28px -13px #072a405c
+}
+.money12 .land{width:59%;mask-image:linear-gradient(90deg,transparent 2%,#0008 48%,black 88%)}
+.money12::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid #ffffff61;box-shadow:inset 0 2px 2px #fff5,inset 0 -2px 4px #fff2;background:linear-gradient(146deg,#ffffff12,transparent 40%)}
+.money12 .amount12{text-shadow:0 1px 5px #06202ba6}
+.money12 .btn{background:linear-gradient(150deg,#ffffff42,#ffffff10),#071e2c52;color:white;border:1px solid #ffffff85;border-radius:30px;box-shadow:inset 0 1px 1px #fff5,0 4px 14px #00172424;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#view .card:not(.pocket){border-radius:24px}
+#view .card .card:not(.pocket){box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent}
+.clean12 input:not(:checked){border-color:color-mix(in srgb,var(--accent) 55%,var(--line2));background:var(--pane)}
+.note12 .pet11{border-radius:50%;background:var(--pane);box-shadow:var(--rim),var(--depth)}
+.tiles12 .tile12{border-radius:23px;--tone:var(--aqua);background-image:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tone) 28%,transparent),transparent 78%),var(--wash)}
+.tiles12 .tile12:nth-child(2){--tone:#faa568}
+.tiles12 .tile12:nth-child(3){--tone:var(--iris)}
+.tiles12 .tile12:nth-child(4){--tone:var(--sky)}
+.tile12 span svg:first-child{box-sizing:content-box;padding:7px;background:var(--pane);box-shadow:var(--rim);border-radius:13px}
+.planner12 .strip12{padding:4px;border-radius:22px;gap:2px}
+.strip12 button:not(.selected12),.strip12 .selected12 small{background:transparent}
+.overlay{background:#08172a57;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.overlay .sheet{background-color:var(--dense);border-radius:30px 30px 0 0}
+@media(min-width:620px){.overlay .sheet{border-radius:30px}}
+.sheet :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea),.pick11{background-color:var(--dense)}
+@media(prefers-reduced-motion:no-preference){
+ :is(nav.tabs button,.chat12,.tile12,.btn,.pick11,.lockbtn){transition:scale .16s ease,background-color .2s ease}
+ :is(nav.tabs button,.chat12,.tile12,.btn,.pick11,.lockbtn):active{scale:.96}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body{--pane:var(--card);--dense:var(--card)}header.top{background:var(--bg)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ body{--pane:var(--card);--dense:var(--card);--frost:none;--mist:var(--bg);--edge:var(--line2);--wash:linear-gradient(transparent,transparent)}
+ header.top{background:var(--bg)}header.top,.overlay,.money12 .btn{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .money12 .btn{background:#fff;color:#113937}
+}
 </style></head>
 <body>
 <div id="banner"></div>
@@ -817,7 +909,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '12.0.0';
+const APP_VERSION = '12.1.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
