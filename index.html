@@ -509,6 +509,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 @media (min-width:820px){.askbar{bottom:0;padding-bottom:16px}}
 .askbar input{flex:1;border-radius:999px;padding-left:16px;background:var(--card)}
 .askbar .btn{border-radius:999px}
+.plot13{margin-top:9px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:7px 0 0}.plot13 summary{cursor:pointer;font-weight:600;padding:4px 0}.plot13>div:not(.chips){display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:.93em}.plot13 span{overflow-wrap:anywhere;min-width:0}.plot13 meter{display:block;width:100%;height:12px;accent-color:#14856b}.guide13{margin:0 0 14px;font-size:14px}.plot13 meter::-webkit-meter-optimum-value{background:#159b80}
 </style>
 <style>html:root{--pocket:#123e39;--pocket2:#25665a}
 html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink:#163831;--muted:#566d66;--line:#dce5df}
@@ -922,7 +923,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '12.2.0';
+const APP_VERSION = '13.0.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1240,7 +1241,7 @@ function bar(p, thin) { return `<div class="bar ${thin ? 'thin' : ''} ${barClass
 
 /* ---------- alerts ---------- */
 function computeAlerts() {
-  const t = today(), out = [];
+  const t = today(), out = insights13();
   for (const c of cardsOwed()) if (c.due) { const d = Math.round((parse(c.due) - t) / 864e5); if (d < 0) out.push({ lvl: 'bad', msg: `<b>${esc(c.name)}</b> ${money(c.owed)} was due ${shortDue(c.due)} and isn't marked paid.` }); else if (d <= 3) out.push({ lvl: 'warn', msg: `<b>${esc(c.name)}</b> payment of ${money(c.owed)} is ${cardDueText(c)}.` }); }
   const [mf, mt] = monthRange(t);
   const lim = feat('limits') ? S.settings.monthlyLimit : 0, spent = spentBetween(mf, mt);
@@ -1379,6 +1380,7 @@ function money12(){
  <div class="tiles12">${tile('wallet','Account balance',bal?money(bal.now):'Set balance','data-act="balanceSheet"')}${tile('spent','Spent this month',dollars(a.prior+a.used),'data-do12="month"')}
  ${credit122()}
  ${tile('goal','Savings jars',money(S.wishes.filter(x=>!x.done).reduce((n,x)=>n+x.saved,0)),'data-act="tab" data-tab="goals12"')}${tile('bills','Bills left this month',dollars(a.reserve),'data-act="tab" data-tab="bills12"')}</div>
+ ${shield?'':computeAlerts().slice(0,2).map(x=>`<button class="alert ${x.lvl} alertbtn" data-act="detail" data-kind="alerts"><span>${x.msg}</span><span>›</span></button>`).join('')}
  <section class="card"><div class="cardhead"><h2>Recent activity</h2>${link12('history','History ›')}</div>${recent.map(txRow).join('')||'<p class="sub">Your last five entries will appear here.</p>'}<button class="linkbtn" data-x11="quick">+ New entry</button></section>
  <div class="chips11">${link12('tools12','More tools','pick11')}${feat('shared')?link12('together12','Together','pick11'):''}${opt11('guide','Edit budget','','pick11')}</div></div>`
 }
@@ -3929,10 +3931,10 @@ const DEFAULT_CHIPS = [chip('How much is left?'), chip("What's on today?"), chip
 
 function viewAsk() {
   if(shield)return '<div class="col"><div class="card"><h2>Chat hidden</h2><p class="sub">Your saved messages may contain amounts.</p><button class="btn" data-plus="mask">Show amounts and chat</button></div></div>';
-  if (!chat.length) botSay(`Hi! I'm your planner assistant. I work only on this device, with no internet and no AI service, so your data never leaves your phone.<br><br>Try typing things like:<ul><li><b>spent 12.50 on coffee</b></li><li><b>uber 18 yesterday</b></li><li><b>got paid 600</b></li><li><b>remind me to study MPLS tomorrow at 3pm</b></li><li><b>how much did I spend on eating out this week?</b></li><li><b>set monthly limit to 1500</b></li><li><b>move call mom to friday</b></li></ul>I can change anything in the app for you, and even add your own tabs and sections (lists, trackers, savings goals, notes). Every change can be undone. Type <b>help</b> to see everything.`, DEFAULT_CHIPS);
+  if (!chat.length) botSay('<b>What would you like to check?</b><br>Ask about spending, test a purchase or log an expense. I use rules and your data on this device. Merchant searches use transaction notes.<br><br>Try “Spending after 15th December” followed by “What about last month?”', [chip('Last 10 days','Spending in the last 10 days'),chip('Compare months','Compare last month and this month'),chip('Forecast'),chip('Insights'),chip('Can I afford $100?'),chip('Help')]);
   const bubbles = chat.map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
     c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''} ${c.kind ? `data-kind="${c.kind}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
-  return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div><div class="chatlog">${bubbles}</div>
+  return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div><details class="plot13 guide13"><summary>Explore assistant tools</summary><div class="chips">${['Spending in the last 10 days','Compare last month and this month','Forecast','Insights','Can I afford $100?','What if I save $500 monthly?','How much did I spend at Amazon?','Help'].map(x=>`<button data-act="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="sub">Tap a chart heading to explore totals. Follow-ups use the current session. “After” excludes the date. “Since” includes it. Try “Add $5 for coffee and $10 for lunch”.</p></details><div class="chatlog">${bubbles}</div>
     <form id="askForm" class="askbar"><input type="text" name="q" placeholder="Type an expense, task or question" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
 }
 function askSend(q) {
@@ -3945,6 +3947,210 @@ function askSend(q) {
   saveUI();
 }
 
+let context13=null;
+const months13='jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const month13=new RegExp('\\b('+months13+')\\b','i');
+const date13=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
+function period13(input){
+ const t=today(),now=ymd(t),year=t.getFullYear();
+ function range(a,b){
+  if(!a||!b||a>b||a>t)return null;
+  if(b>t)b=t;
+  return {from:ymd(a),to:ymd(b),label:date13(a)+(ymd(a)===ymd(b)?'':' – '+date13(b))};
+ }
+ const s=input.replace(/(\d)(?:st|nd|rd|th)\b/g,'$1').replace(/,/g,'').replace(/\s+/g,' ').trim();
+ function day(v,other='',ref=t){
+  if(v==='today')return t;
+  if(v==='yesterday')return addDays(t,-1);
+  const iso=v.match(/^(\d{4})-(\d\d)-(\d\d)$/);
+  const mo=v.match(month13)||other.match(month13);
+  if(!iso&&!mo)return null;
+  const m=iso?+iso[2]-1:MONTHS.indexOf(mo[1].slice(0,3));
+  const n=iso?+iso[3]:Number(v.match(/\b\d{1,2}\b/)?.[0]);
+  const y=iso?+iso[1]:Number(v.match(/\b20\d\d\b/)?.[0]||ref.getFullYear()-(m>ref.getMonth()?1:0));
+  const d=new Date(y,m,n);
+  return d.getMonth()===m&&d.getDate()===n?d:null;
+ }
+ let a=s.match(/\b(?:between |from )?((?:\d{1,2} )?(?:[a-z]+ )?\d{1,4}(?:-\d\d-\d\d| [a-z]+)?(?: 20\d\d)?) (?:and|to|through|until|–|-) (.+)$/);
+ const pair=s.match(/\b(?:between|from) (.+?) (?:and|to|through|until) (.+)$/)||a;
+ if(pair){
+  const end=day(pair[2],pair[1]);
+  return end&&range(day(pair[1],pair[2],end),end);
+ }
+ if((a=s.match(/\b(after|since|from|before|until|through) (.+)$/))){
+  const d=/^(?:my )?(?:last )?(?:salary|paycheck|payday)$/.test(a[2])?
+   S.tx.filter(x=>x.type==='income'&&x.date<=now&&/salary|paycheck|payroll|paycheque|wages/i.test(x.note)).map(x=>parse(x.date)).sort((a,b)=>b-a)[0]:day(a[2]);
+  if(!d)return null;
+  if(/before|until|through/.test(a[1]))return range(new Date(d.getFullYear(),d.getMonth(),1),addDays(d,a[1]==='before'?-1:0));
+  return range(addDays(d,a[1]==='after'?1:0),t);
+ }
+ if((a=s.match(/\b(?:last|past|previous) (\d+) days?\b/)))return +a[1]>0&&+a[1]<=36500?range(addDays(t,1-a[1]),t):null;
+ if(/\bweekend\b/.test(s)){
+  const sat=addDays(t,-((t.getDay()+6)%7)+5-(/last weekend/.test(s)?7:0));return range(sat,addDays(sat,1));
+ }
+ if(/\b\d{1,2}\b/.test(s)){const d=day(s);return range(d,d)}
+ if((a=s.match(month13))){
+  const m=MONTHS.indexOf(a[1].slice(0,3)),y=Number(s.match(/\b20\d\d\b/)?.[0]||year-(m>t.getMonth()?1:0));
+  return range(new Date(y,m,1),new Date(y,m+1,0));
+ }
+ if(/last year/.test(s))return range(new Date(year-1,0,1),new Date(year,0,0));
+ if(/\b20\d\d\b/.test(s)){const y=+s.match(/\b20\d\d\b/)[0];return range(new Date(y,0,1),new Date(y,11,0))}
+ const p=parsePeriod(s);return range(parse(p.from),parse(p.to));
+}
+function stats13(p,f={}){
+ const rows=S.tx.filter(x=>x.type==='expense'&&x.date>=p.from&&x.date<=p.to&&(!f.cat||x.cat===f.cat)&&(!f.shop||hasWord(x.note||'',f.shop))&&(!f.day||([0,6].includes(parse(x.date).getDay())?'Weekend':'Weekday')===f.day));
+ const groups=new Map(),dates=new Map(),shops=new Map();
+ let total=0;
+ for(const x of rows){
+  const c=cents10(x.amount);total+=c;
+  for(const [map,k] of [[groups,catById(x.cat)?.name||'Other'],[dates,x.date],[shops,(x.note||'No note').trim().toLowerCase()]])map.set(k,(map.get(k)||0)+c);
+ }
+ return {total,groups,dates,shops,rows};
+}
+function bars13(title,map){
+ const rows=[...map].sort((a,b)=>b[1]-a[1]),max=rows[0]?.[1]||1;
+ return '<details class="plot13"><summary>'+esc(title)+'</summary>'+rows.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+dollars(v)+'</b></div><meter min="0" max="'+max+'" value="'+v+'"></meter>').join('')+'</details>';
+}
+function compare13(p,q,f,split=false){
+ const a=stats13(p,split?{...f,day:'Weekday'}:f),b=stats13(q,split?{...f,day:'Weekend'}:f);
+ const names=[...new Set([...a.groups.keys(),...b.groups.keys()])];
+ const diff=names.map(k=>[k,(b.groups.get(k)||0)-(a.groups.get(k)||0)]).sort((x,y)=>y[1]-x[1]);
+ const delta=b.total-a.total;
+ context13={p:q,prev:p,f,split};
+ botSay('<b>'+esc(f.shop||catById(f.cat)?.name||'Spending')+'</b><br>'+(split?p.label+'<br>Weekdays':p.label)+' · '+dollars(a.total)+'<br>'+(split?'Weekends':q.label)+' · '+dollars(b.total)+'<br><b>'+(delta?dollars(Math.abs(delta))+(delta>0?' more':' less')+(a.total?' ('+(100*Math.abs(delta)/a.total).toFixed(1)+'%)':''):'No change')+'</b> in the second total.'+(diff.length?'<details class="plot13" open><summary>Category changes</summary>'+diff.map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+(v>0?'+':v<0?'−':'')+dollars(Math.abs(v))+'</b></div>').join('')+'</details>':''));
+}
+function insights13(){
+ const out=[],seen=new Set(),t=today(),now=ymd(t),start=ymd(addDays(t,-30)),prev=new Map();
+ for(const x of S.tx){
+  if(x.type!=='expense'||x.date>now||!x.note)continue;
+  const note=x.note.trim().toLowerCase(),k=JSON.stringify([x.date,note,x.amount]);
+  if(x.date>=start&&seen.has(k)&&!out.length)out.push({lvl:'warn',msg:'Possible duplicate · '+esc(x.note)+' · '+money(x.amount)+' on '+x.date+'. Check History.'});
+  seen.add(k);
+  if(x.date>=ymd(addDays(t,-65))&&(x.bill||/netflix|spotify|subscription|membership|prime video|icloud/i.test(note))){
+   const key=x.bill||note,list=prev.get(key)||[];list.push(x);prev.set(key,list);
+  }
+ }
+ for(const list of prev.values()){
+  const [a,b]=list.sort((x,y)=>y.date.localeCompare(x.date));
+  if(b&&a.date>=start&&a.date>b.date&&a.amount>b.amount){out.push({lvl:'warn',msg:esc(a.note)+' increased from '+money(b.amount)+' to '+money(a.amount)+'.'});break}
+ }
+ return out;
+}
+function forecast13(s){
+ const t=today(),d=dailyAllowance(t),est=d.income-d.forecast;let amt=parseAmount(s.replace(/(\d)%/g,'$1 %'))?.value;
+ const explain='<br><small>Estimate from this month’s daily non-bill spending plus recorded expenses and reserved bills. Only tracked data is included.</small>';
+ if(/what if|how long|reduce .*%/.test(s)){
+  if(!amt)return botSay('Try “What if I save $500 every month?”');
+  if(/reduce|cut|less/.test(s)){
+   const c=findCategory(s);
+   if(!c||!s.includes('%')||amt>100)return botSay('Use a category and a percentage from 1 to 100, like “Reduce groceries by 20%”.');
+   const base=stats13(period13('this month'),{cat:c.id}).total,cut=Math.round(base*amt/100);
+   return botSay(esc(c.name)+' this month · '+dollars(base)+'<br>With a '+amt+'% cut · '+dollars(base-cut)+'<br>Potential savings · <b>'+dollars(cut)+'</b>');
+  }
+  if(/how long/.test(s)){
+   const rate=parseAmount(s.split(/\b(?:at|saving|by saving)\b/).pop()===s?'':s.split(/\b(?:at|saving|by saving)\b/).pop())?.value||S.settings.savingsGoal;
+   return botSay(rate?'From zero, saving '+money(rate)+'/month would take <b>'+Math.ceil(amt/rate)+' months</b> to reach '+money(amt)+' without interest.':'Include a monthly amount, like “How long to save $10000 at $500 per month?”');
+  }
+  if(/salary|income/.test(s))return botSay('With unchanged expenses, estimated month-end balance · <b>'+dollars(d.forecast+(/decrease|drops?|less/.test(s)?-1:1)*cents10(amt))+'</b>'+explain);
+  return botSay('Saving '+money(amt)+' per month adds <b>'+money(amt*12)+'</b> in a year without interest.'+(d.income?'<br>Monthly spending target · '+dollars(d.income-cents10(amt)):''));
+ }
+ if(/afford|can i (buy|get|spend)|should i buy/.test(s)){
+  if(/\$\s*\d/.test(s))amt=parseAmount(s.slice(s.lastIndexOf('$')))?.value;
+  if(!amt)return botSay('Include the price, like “Can I buy headphones for $250?”');
+  const cash=freeStatus(),limits=[],ws=weekStart(t),[a,b]=monthRange(t);
+  if(d.income)limits.push(d.monthLeft);
+  if(cash)limits.push(cents10(cash.free)-d.goal);
+  if(S.settings.monthlyLimit)limits.push(cents10(S.settings.monthlyLimit-spentBetween(a,b))-d.reserve);
+  if(S.settings.weeklyLimit)limits.push(cents10(S.settings.weeklyLimit-spentBetween(ymd(ws),ymd(addDays(ws,6))))-unpaidBills(ymd(ws),ymd(addDays(ws,6))).reduce((a,x)=>a+cents10(x.amount),0));
+  if(!limits.length)return botSay('Set income or a spending limit first.');
+  const left=Math.min(...limits),after=left-cents10(amt);
+  return botSay('<b>'+(after<0?'Over budget':d.income&&d.forecast-cents10(amt)<d.goal?'Fits now, but savings are at risk':'Fits your tracked budget')+'</b>'+(cash?'<br>Tracked balance · '+money(cash.bal.now)+'<br>After bills to payday and card debt · '+money(cash.free):'')+'<br>Monthly income · '+dollars(d.income)+'<br>Reserved bills · '+dollars(d.reserve)+'<br>Savings goal · '+dollars(d.goal)+'<br>Available within limits · '+dollars(left)+'<br>After '+money(amt)+' · <b>'+dollars(after)+'</b>'+(d.income?'<br>Projected month-end balance after purchase · '+dollars(d.forecast-cents10(amt))+explain:'<br>Limits only. Income is unset.'));
+ }
+ if(/next month/.test(s))return botSay('If income and spending repeat, next month’s estimated net change is '+dollars(d.forecast)+'.'+explain);
+ if(/run out/.test(s)){
+  const room=d.monthLeft+d.goal,rate=(room-d.forecast)/Math.max(1,d.days-1);
+  return botSay(!d.income?'Set income first.':(room<=0?'Tracked income is already committed.':d.forecast>=0?'Tracked income should last this month.':'Estimated depletion around '+date13(addDays(t,Math.ceil(room/rate)))+'.')+explain);
+ }
+ botSay('<b>Month-end estimate</b><br>Spending · '+dollars(est)+'<br>Reserved bills included · '+dollars(d.reserve)+(d.income?'<br>Balance · '+dollars(d.forecast)+(d.goal?'<br>'+dollars(Math.abs(d.forecast-d.goal))+(d.forecast>=d.goal?' above':' below')+' your savings goal':''):'<br>Set income to estimate savings.')+explain,[chip('Can I afford $100?'),chip('What if I save $500 monthly?')]);
+}
+function smart13(raw,s){
+ s=s.replace(/[?.!]+$/,'').trim();
+ let m;
+ if(/^add \$?\d/.test(s)&&!/\band\s+\$?\d/.test(s)&&/\b(for|on)\b/.test(s)&&!/(?:income|salary|wishlist|wish list|envelope|task|goal|bill|remind|savings|category)/.test(s))return askAddMoney(raw.slice(4),'expense');
+ if(/^(?:add|spent|log)\b/.test(s)&&/\band\s+\$?\d/.test(s)&&!/^add (?:a )?(task|note|goal|bill)/.test(s)){
+  const parts=raw.replace(/^(?:add|spent|log)\s+/i,'').split(/\s+and\s+(?=\$?\d)/i);
+  const batch=parts.map(v=>{
+   const w=parseWhen(v,'past'),a=parseAmount(w.text),c=findCategory(w.text)||S.categories.at(-1);
+   if(!a||!c||w.date>today()||/\d/.test(w.text.replace(a.match,''))||/\b(shared|split|income|salary)\b/i.test(v))return null;
+   return {id:uid(),created:Date.now(),date:ymd(w.date||today()),type:'expense',cat:c.id,note:cleanNote(w.text,a.match)||c.name,amount:a.value,by:myDeviceId()};
+  });
+  if(batch.includes(null))return botSay('Please enter these separately with one price per item.');
+  const summary=batch.map(x=>x.date+' · '+x.note+' · '+money(x.amount)+' · '+catById(x.cat).name).join('\n');
+  if(!confirm('Add these expenses?\n'+summary))return botSay('Nothing added.');
+  batch.forEach((x,i)=>x.created+=i);
+  S.tx.push(...batch);save();lastTxId=batch.at(-1).id;
+  lastAction={label:'removed the batch',undo:()=>{S.tx=S.tx.filter(x=>!batch.some(b=>b.id===x.id))}};
+  return botSay('Added '+batch.length+' expenses · <b>'+dollars(batch.reduce((n,x)=>n+cents10(x.amount),0))+'</b><br>'+esc(summary).replace(/\n/g,'<br>'),[{label:'Undo',act:'undo'}]);
+ }
+ if(/^(?:delete|remove) (?:my |the )?(?:last|latest) (?:transaction|expense|purchase|income)$/.test(s))return withTx(s.replace(/^(delete|remove) /,''),deleteTx);
+ if((m=s.match(/^(?:change|edit|update) (?:my |the )?(last (?:expense|purchase|transaction|income)) to (\$?[\d,.]+)$/))){
+  const amt=parseAmount(m[2]);if(!amt)return botSay('Enter a positive price.');
+  return withTx(m[1],x=>editTx(x,{amount:amt.value},'amount'));
+ }
+ if((m=s.match(/^move (?:my |the )?(.+?) (?:expense|purchase|transaction) to (.+)$/))){
+  const c=catByName(m[2]);if(!c)return botSay('Choose an existing category.');
+  return withTx(m[1]+' expense',x=>x.type==='expense'?editTx(x,{cat:c.id},'category'):botSay('Choose an expense.'));
+ }
+ if(/^(?:what if|how long .*save|can i (?:buy|get|spend|afford)|should i buy|afford|forecast|predict|when will i run out|will i .*sav|how much (?:will|might) i (?:spend|save|have)|reduce .*%)/.test(s))return forecast13(s);
+ if(/^(?:show (?:me )?(?:my )?)?(?:insights|alerts|financial insights|duplicates|check for duplicates)$/.test(s)){
+  const list=s.includes('duplicate')?insights13().filter(x=>x.msg.includes('duplicate')):computeAlerts();
+  return botSay(list.length?list.map(x=>x.msg).join('<br>'):'No alerts found in tracked activity.');
+ }
+ if(/^(?:add|remind|task|schedule|set|delete|remove|change|move|edit|log|create|new|update|mark|put|pay |record|note|goal|i need)\b/.test(s))return false;
+ const follow=/^(what about|how about|and |why|which category|break (?:it|that) down|show (?:me )?(?:a |the )?(?:chart|graph)|by (?:category|day|merchant))/.test(s);
+ const compare=/\b(compare|vs|versus|compared|than last|difference between)\b/.test(s);
+ const query=/\b(spen[dt]|spending|expenses?|purchases?|breakdown|transactions?|cost|orders?|ordered|how many times|total|money go)\b/.test(s);
+ if(!follow&&!compare&&!query){
+  if(/\b(?:after|since|between|before)\b/.test(s)&&(/\d/.test(s)||month13.test(s))&&!/^(?:paid|got paid|income|earned)\b/.test(s))return botSay('Try “Total spent after December 15”. No entry added.');
+  return false;
+ }
+ if(/\b(tasks?|planner|habits?|income|earned|goals?|left|limit|budget|tips|afford|remaining)\b/.test(s)&&!compare)return false;
+ if(/^(?:(?:i )?(?:spent|paid|bought)|expense)\s+\$?\d/.test(s)&&!s.includes(' after '))return false;
+ if(/^(?:total|expenses?|spending|purchases?)\b/.test(s)&&/\b(?:after|since|between|from)\b/.test(s)&&/\d[\/-]\d/.test(s)&&!s.match(/\d{4}-\d\d-\d\d/))return botSay('Use a month name to avoid date ambiguity, like “after December 15”.');
+ if(!follow&&!compare&&parseAmount(s)&&!/^((how|what|where|when|did|show|tell|list|total|expenses?|spending|purchases?|transactions?)\b)/.test(s)&&!s.match(month13)&&!/(?:after|since|from|between|last|past) /.test(s))return false;
+ const old=context13;
+ if(follow&&old&&/^(why|which category)/.test(s)){
+  const pair=[old.prev||period13('last month'),old.p].sort((a,b)=>a.from.localeCompare(b.from));
+  return compare13(...pair,old.f,old.split);
+ }
+ const time=/\b(?:after|before|from|between|since|today|yesterday|days?|week|weekend|month|year|20\d\d)\b/.test(s)||month13.test(s);
+ let f=follow&&old?old.f:{};
+ const tail=s.split(/\s+(?:after|before|since|from|between|during|in|on (?=\d)|this|last|past|today|yesterday|for the)\b\s*/)[0];
+ const shop=tail.match(/\b(?:at|order(?:ed)?(?: from)?|merchant|from)\s+(.+)/)?.[1]||s.match(/\bfrom (?!\d|today|yesterday)(.+?)(?: in | this | last |$)/)?.[1]||tail.match(/^(?:total |show )?(.+?) (?:purchases|orders)$/)?.[1];
+ const category=findCategory(s.replace(/restaurants?/g,'eating out').replace(/\bgrocery\b/g,'groceries'));
+ if(shop&&!month13.test(shop)&&!/^\d/.test(shop)&&!/(?:all|my|how many|how much|show|list|recent)$/.test(shop))f={shop:shop.trim()};
+ else if(category&&!/^(why|which category)/.test(s))f={cat:category.id};
+ else if((m=tail.match(/\b(?:spend|spent|spending) (?:on|for) (.+)$/))&&!month13.test(m[1]))f={shop:m[1]};
+ let p=follow&&old&&!time?old.p:period13(s);
+ if(!old&&/^which category/.test(s))return compare13(period13('last month'),period13('this month'),f);
+ if(compare||/weekday.*weekend/.test(s)){
+  if(/weekday.*weekend/.test(s)){p=period13(s.replace(/weekends?/g,''));return compare13(p,p,f,true)}
+  let parts=s.replace(/^.*?difference between /,'').split(/\s+(?:and|vs|versus|with|to|compared to)\s+/);
+  let a,b;
+  if(parts.length===2){a=period13(parts[0]);b=period13(parts[1])}
+  else if(/last (month|week|year)/.test(s)){a=period13(s);b=period13(s.replace('last ','this '))}
+  if(!a||!b)return botSay('Try “Compare November and December” or “Compare last week and this week”.');
+  return compare13(a,b,f);
+ }
+ if(!p&&/this weekend/.test(s))return botSay('This weekend hasn’t started yet. Try “Spending last weekend”.');
+ if(!p)return botSay('I couldn’t match that period. Try “Spending between December 5 and 20” or check that your salary is labeled.');
+ if(follow&&old&&time&&p.from!==old.p.from){const pair=[old.p,p].sort((x,y)=>x.from.localeCompare(y.from));return compare13(...pair,f)}
+ if(!(follow&&old&&!time)||f!==old?.f)context13={p,f};
+ const r=stats13(p,f),n=r.rows.length,days=Math.round((parse(p.to)-parse(p.from))/864e5)+1;
+ const name=f.shop?'Notes matching “'+esc(f.shop)+'”':esc(catById(f.cat)?.name||'All expenses');
+ botSay('<span class="sub">'+p.label+'</span><br><b>'+name+' · '+dollars(r.total)+'</b><br>'+n+' purchase'+(n===1?'':'s')+' · '+dollars(Math.round(r.total/days))+'/day'+(n?'<br>Top category · '+esc([...r.groups].sort((a,b)=>b[1]-a[1])[0][0])+' · '+dollars(Math.max(...r.groups.values()))+bars13('By category',r.groups)+bars13('By date',r.dates)+bars13('By merchant or note',r.shops):'<br>No matching expenses.'),[chip('What about last month?'),chip('Forecast'),chip('Insights')]);
+}
+
 function respond(raw) {
   raw = raw.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').trim()
     .replace(/^(ok|okay|hey|hi|hello)[,!\s]+(?=\S)/i, '')
@@ -3952,6 +4158,7 @@ function respond(raw) {
     .replace(/[\s,]*(please|pls|plz|thanks|thank you)[.!]*$/i, '').trim();
   const s = raw.toLowerCase(); let m0;
   if (!s) return askHelp();
+  if(smart13(raw,s)!==false)return;
   if (/^(clear|delete|erase|reset|wipe)\s+(the\s+|my\s+|this\s+)?(chat|conversation|chat history|messages)\b/.test(s)) { clearChat(); return; }
   if ((m0 = s.match(/^(?:(?:switch|change|turn|set|use|go)\s+(?:to\s+|on\s+)?)?(dark|light|auto|automatic|system)\s*(?:mode|theme|appearance)?(?:\s+on)?$/))) {
     const v = m0[1] === 'dark' ? 'dark' : m0[1] === 'light' ? 'light' : 'auto'; setTheme(v);
@@ -4059,7 +4266,8 @@ function featureQuery(s) {
   return false;
 }
 function askHelp() {
-  botSay(`Here's what I can do, all on this device:<ul>
+  botSay(`Try these questions and commands on this device.<ul>
+    <li>Spending between December 5 and 20</li><li>Compare November and December</li><li>How much did I spend at Tim Hortons?</li><li>What about last month?</li><li>What if I reduce groceries by 20%?</li><li>Change my last expense to $30</li><li>Delete my last transaction</li>
     <li><b>Log spending:</b> "spent 20 on lunch", "uber 15 yesterday", "rent 900 on dec 1"</li>
     <li><b>Log income:</b> "got paid 650"</li>
     <li><b>Wish list:</b> "add AirPods 249 to my wish list", "show my wish list"</li>
@@ -4377,6 +4585,7 @@ function editTx(x, changes, what) {
   botSay(`Updated ${what}: <b>${txLabel(x)}</b>${x.type === 'expense' ? ` · ${esc((catById(x.cat) || { name: 'Uncategorized' }).name)}` : ''}.${statusLine()}`, [{ label: 'Undo', act: 'undo' }, { label: 'Edit', act: 'editTx', id: x.id }]);
 }
 function deleteTx(x) {
+  if(!confirm('Delete '+x.date+' · '+x.note+' · '+money(x.amount)+'?'))return botSay('Nothing deleted.');
   const copy = Object.assign({}, x);
   S.tx = S.tx.filter(t => t.id !== x.id); save();
   lastAction = { label: `restored ${txLabel(copy)}`, undo: () => { S.tx.push(copy); } };
@@ -4667,7 +4876,7 @@ function restoreDrafts() {
   }
 }
 function clearChat() {
-  chat.length = 0; lastAction = null; pendingPick = null;
+  context13=null; chat.length = 0; lastAction = null; pendingPick = null;
   for (const d in drafts) if (d.startsWith('askForm|')) delete drafts[d];
   saveUI(); if (ui.tab === 'ask') render();
 }
@@ -4883,7 +5092,7 @@ async function lockApp() {
   await drainWrites();
   stopSync();
   unlocked = false; vaultKey = null; sharedKey = null; cfg = null; remoteCache = null; lastRec = null;
-  S = defaults(); chat.length = 0; drafts = {}; currentModal = null; lastAction = null; pendingPick = null;
+  S = defaults(); context13=null; chat.length = 0; drafts = {}; currentModal = null; lastAction = null; pendingPick = null;
   stopScanner();
   document.getElementById('modal').innerHTML = ''; document.getElementById('view').innerHTML = ''; document.getElementById('tabs').innerHTML = '';
   showLock('unlock');
