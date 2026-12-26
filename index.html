@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Privacy: this policy blocks every network request. The app cannot send data anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src https://api.github.com; media-src mediastream: blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; media-src mediastream: blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#F3F6F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1163,6 +1163,50 @@ body nav#tabs button.on,body nav#tabs button[data-tab=ask].on{color:var(--accent
 #view .prefs11 .chips11 button{font-size:13px;background:var(--accent-soft);padding:9px 12px;border-radius:13px;font-weight:550}
 #lock .cover .logo{flex:none;width:40px;height:40px}
 #lock .cover h1{margin:0}
+
+body[data-sky16=morning]{--glow15:#438b79}
+body[data-sky16=sunset]{--glow15:#b77a58}
+body[data-sky16=night]{--glow15:#3a5680}
+body[data-sky16]:not([data-sky16=off]){--mist:radial-gradient(ellipse 105% 440px at 100% 0,color-mix(in srgb,var(--glow15) 10%,transparent),transparent),var(--bg)}
+body.quiet16{--mist:var(--bg)}
+#add16{border:0;border-radius:50%;display:grid;place-items:center;flex:none;width:37px;height:37px;color:var(--accent-ink);background:var(--accent);box-shadow:0 2px 7px #0c393527,inset 0 1px 2px #fff4}
+body .tools16{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+body .tools16 button,body .focus16 button,body .note16 .pick11,.cluster16 .pick11,#view .clean12 [data-v16=steps],#capture16 .pick11{font-size:13px;font-weight:580;background:var(--accent-soft);border:none;color:var(--accent);padding:9px 12px;border-radius:13px}
+.quick16{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.quick16 button{display:grid;justify-items:center;gap:9px;min-height:84px;background:var(--bg);border-radius:18px;border:1px solid var(--rule15);padding:15px 0;font-size:14px;color:var(--ink)}
+.quick16 svg{color:var(--accent)}
+.note16{margin:-5px 0 14px;padding:0 4px;color:var(--muted);font-size:13px}
+.note16>button{display:flex;justify-content:space-between;align-items:center;padding:7px 0;gap:10px;color:inherit;background:none;text-align:left;border:none;width:100%;font-size:13px;line-height:1.42}
+.note16 svg{flex:none}.note16 b{color:var(--ink)}
+.note16 summary{padding:8px 0;cursor:pointer;font-weight:600;color:var(--accent)}
+.note16 details[open]{background:var(--card);border-radius:15px;padding:8px 12px}
+.focus16{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:17px;padding:12px 15px;margin-top:12px;font-size:14px}
+.focus16 small{display:block;color:var(--muted);margin-top:4px}
+#session16 h2{font-size:28px;text-align:center;padding:24px 0;letter-spacing:-.03em}
+#session16 .tools16{justify-content:center}
+#view .setup16 summary{cursor:pointer;font-weight:600}
+#view .setup16{margin-bottom:12px}
+#view .clean12 [data-v16=steps]{padding:7px;font-size:12px;max-width:75px}
+#view .clean12 .t{min-width:0}
+#view .customize14 select[data-size16]{padding:7px;max-width:118px;font-size:13px}
+#view .customize14 .line14{flex-wrap:wrap;padding-top:10px}
+#view .customize14 .line14 label{min-width:125px}
+#view [data-size=small].card .clean12 li:nth-child(n+2),#view [data-size=small].card .tx~.tx,#view [data-size=small].rail14 .track14,#view [data-size=small].rail14 small,#view [data-size=small] .pet11{display:none}
+#view .card[data-size=large]{padding:21px}
+#view .rail14[data-size=large] .snap14{flex-basis:82%;padding:18px}
+#view [data-size=large] .snap14 strong,#view .rail14[data-size=large] strong{font-size:26px}
+#view [data-size=large] .hint12{font-size:17px}
+#capture16 input,#capture16 textarea,#file16{width:100%;max-width:100%;margin:9px 0}
+#capture16 textarea{min-height:113px}
+#view .wallet14 .plastic14{transition:box-shadow .2s,transform .2s}
+#view .wallet14 .plastic14:active{transform:perspective(650px) rotateX(3deg)}
+@media(hover:hover){#view .plastic14:hover{transform:translateY(-2px) rotate(-.35deg)}}
+@media(max-width:380px){header.top{padding-inline:9px}header.top .lock{gap:3px}header.top #add16{width:32px;height:32px}header.top h1{font-size:15px}header.top:has(#extras10:not([hidden])) h1{font-size:0}#view .focus16 button{max-width:120px}}
+@media(prefers-reduced-motion:reduce){#view .plastic14{transform:none!important}}
+body.masked16 .hero14 .track14,body.masked16 .wallet14 .track14,body.masked16 .snap14 .track14{visibility:hidden}
+
+#view .wallet14:has(.plastic14:nth-child(2)){padding-top:13px}
+#view .wallet14:has(.plastic14:nth-child(2)) .plastic14{box-shadow:0 -8px 0 -3px #648494,0 -16px 0 -6px #abbfc6,0 5px 12px #10233725}
 </style></head>
 <body>
 <div id="banner"></div>
@@ -1197,7 +1241,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '15.0.0';
+const APP_VERSION = '16.0.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1234,10 +1278,13 @@ function normalize(d) {
     })) : [],
     habits: Array.isArray(d.habits)?d.habits.filter(h=>h&&h.id&&typeof h.name==='string').map(h=>({id:String(h.id),name:h.name.slice(0,60),log:Array.isArray(h.log)?h.log.filter(v=>typeof v==='string'&&DATE_RE.test(v)):[]})):[],
     tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && DATE_RE.test(t.date) && typeof t.text === 'string').map(t => ({
-      id: String(t.id || uid()), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined, date: t.date, text: t.text.slice(0, 200), ...(t.priority==='High'||t.priority==='Low'?{priority:t.priority}:{}), ...(DATE_RE.test(t.deadline||'')?{deadline:t.deadline}:{}), ...(t.series&&typeof t.series==='string'?{series:t.series}:{}), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
+      id: String(t.id || uid()), by: typeof t.by === 'string' ? t.by.slice(0, 40) : undefined, date: t.date, text: t.text.slice(0, 200), ...(Array.isArray(t.steps16)?{steps16:t.steps16.filter(q=>q&&typeof q.text==='string').slice(0,30).map(q=>({text:q.text.slice(0,120),done:!!q.done}))}:{}), ...(t.priority==='High'||t.priority==='Low'?{priority:t.priority}:{}), ...(DATE_RE.test(t.deadline||'')?{deadline:t.deadline}:{}), ...(t.series&&typeof t.series==='string'?{series:t.series}:{}), time: /^\d{2}:\d{2}$/.test(t.time) ? t.time : '', done: !!t.done, created: Number(t.created) || 0
     })) : [],
     weekNotes: {}
   };
+  if(Array.isArray(d.removed16)){
+   out.removed16=d.removed16.filter(x=>x&&x.at>Date.now()-30*864e5&&x.item&&DATE_RE.test(x.item.date)&&num(x.item.amount)>0).slice(0,100).map(x=>({at:Number(x.at),item:normalize({tx:[x.item]}).tx[0]})).filter(x=>x.item);
+  }
   if (d.weekNotes && typeof d.weekNotes === 'object') for (const k in d.weekNotes) if (DATE_RE.test(k)) out.weekNotes[k] = String(d.weekNotes[k]).slice(0, 2000);
   if (!out.categories.length) out.categories = base.categories;
   normalizeStructure(d, out);
@@ -1288,6 +1335,7 @@ function loadPlain() {
 let S = defaults();   // filled in after unlocking
 function save() {
   if (!unlocked) return;
+  if(S.removed16)S.removed16=bin16();
   stampChanges();
   queueWrite(DATA_KEY, JSON.stringify(S));
   renderBanner();
@@ -1593,7 +1641,7 @@ function renderTabs(){
 }
 function tasks12(list,move=false){
  return `<ul class="tasks clean12">${list.map(x=>`<li class="${x.done?'done':''}" data-priority="${esc(x.priority||'')}" data-task12="${esc(x.id)}"><input type="checkbox" aria-label="Complete ${esc(x.text)}" data-act="toggle" data-id="${esc(x.id)}" ${x.done?'checked':''}>
- <button class="t" data-act="revise" data-id="${esc(x.id)}">${esc(x.text)}${x.time||x.deadline||x.priority||x.series?`<small>${[x.time?esc(fmtTime(x.time)):'',x.priority?esc(x.priority)+' priority':'',x.deadline?'Due '+shortDue(x.deadline):'',x.series?'Repeats':''].filter(Boolean).join(' · ')}</small>`:''}</button>${move?`<button class="grip12" data-act="revise" data-id="${esc(x.id)}" aria-label="Move or edit ${esc(x.text)}">${icon12('grip')}</button>`:''}</li>`).join('')}</ul>`
+ <button class="t" data-act="revise" data-id="${esc(x.id)}">${esc(x.text)}${x.time||x.deadline||x.priority||x.series?`<small>${[x.time?esc(fmtTime(x.time)):'',x.priority?esc(x.priority)+' priority':'',x.deadline?'Due '+shortDue(x.deadline):'',x.series?'Repeats':''].filter(Boolean).join(' · ')}</small>`:''}</button>${x.steps16?.length?btn16('steps',stepLabel16(x),x.id):''}${move?`<button class="grip12" data-act="revise" data-id="${esc(x.id)}" aria-label="Move or edit ${esc(x.text)}">${icon12('grip')}</button>`:''}</li>`).join('')}</ul>`
 }
 function overview12(){
  const d=today(),t=ymd(d),a=dailyAllowance(d),list=S.tasks.filter(x=>x.date===t).sort(taskOrder),late=S.tasks.filter(x=>x.date<t&&!x.done).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1652,6 +1700,7 @@ function money12(){
  const d=today(),a=dailyAllowance(d),bal=balanceNow(),recent=S.tx.filter(x=>x.date<=ymd(d)).sort(sortTx).slice(0,5);
  const tile=(ico,title,value,action)=>`<button class="tile12" ${action}><span>${icon12(ico,19)}${icon12('arrow',14)}</span>${title}<b>${value}</b></button>`;
  return `<div class="col"><div class="vhead"><h2>Money</h2>${link12('summary','Insights ›')}</div>
+ ${tools16(btn16('plan','Money plan'),btn16('report','Weekly report'),btn16('receipt','Scan receipt'))}
  <div class="tiles12">${tile('wallet','Account balance',bal?money(bal.now):'Set balance','data-act="balanceSheet"')}${tile('spent','Spent this month',dollars(a.prior+a.used),'data-do12="month"')}
  ${S.cards.length?'':credit122()}
  ${tile('goal','Savings jars',money(S.wishes.filter(x=>!x.done).reduce((n,x)=>n+x.saved,0)),'data-act="tab" data-tab="goals12"')}${tile('bills','Bills left this month',dollars(a.reserve),'data-act="tab" data-tab="bills12"')}</div>
@@ -1677,9 +1726,11 @@ function planner12(){
  const strip=Array.from({length:7},(_,i)=>{const p=addDays(ws,i),ds=ymd(p);return `<button data-plus="cal" data-k="${ds}" class="${ds===k?'selected12':''}" aria-label="${ds}"><small>${fmtDay(p,{weekday:'short'})}</small><b>${p.getDate()}</b><i>${week.some(x=>x.date===ds)||billOccs(ds,ds).length?'•':''}</i></button>`}).join('');
  return `<div class="col planner12"><div class="vhead"><h2>Planner</h2><button class="linkbtn" data-ui14="list">${list14?'Day':'List'}</button><button class="linkbtn" data-do12="calendar">${icon12('calendar',18)} ${monthOpen12?'Week':'Month'}</button></div>
  <div class="move12"><button class="iconbtn" data-do12="prev" aria-label="Previous day">${icon12('back',16)}</button><button class="linkbtn" data-plus="cal" data-k="${day11()}">Today</button><button class="iconbtn" data-do12="next" aria-label="Next day">${icon12('arrow',16)}</button></div>
+ ${productivity16(k)}
  ${monthOpen12?month10(k):`<div class="strip12">${strip}</div>`}
  <section class="card"><div class="cardhead"><h2>${fmtDay(d,{weekday:'short',month:'short',day:'numeric'})}</h2>${taskButton(k)}</div>
  ${list14?weekList14(ws):plan14(xs)}
+ ${S.tx.some(x=>x.date===k)?btn16('day','Transactions · '+money(spentBetween(k,k)),k):''}
  ${due.length?'<h2>Due today</h2>'+tasks12(due,true):''}
  ${bills.map(x=>`<button class="vline" data-act="occEdit" data-id="${esc(x.b.id)}" data-day="${k}">${esc(x.b.name)} · ${x.paid?'Paid':'Due'}<b>${money(x.amount)}</b></button>`).join('')}</section>
  ${over.length?`<details class="card"><summary>Unfinished tasks · ${over.length}</summary>${dayTasks(over,true)}</details>`:''}
@@ -1746,7 +1797,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-task12]')
 document.addEventListener('pointerdown',e=>{
  if(!unlocked||!e.isPrimary||e.button!==0||!e.target.closest('#view')||e.target.closest('input,select,textarea,.tx'))return;
  const row=e.target.closest('[data-task12]'),move=!!e.target.closest('.grip12');
- if(!row&&!e.target.closest('.planner12'))return;
+ if(!row&&(!e.target.closest('.planner12')||opt16.swipes&&!e.target.closest('.strip12,.cal10')))return;
  clear12();
  const g=gesture12={row,move,x:e.clientX,y:e.clientY,id:e.pointerId};
  if(row){
@@ -1820,17 +1871,21 @@ function render() {
   saveUISoon();
 }
 function renderView() {
-  renderTabs(); renderBanner();
+  dashboardPaint16();document.body.classList.toggle('masked16',shield);
+  if(!document.getElementById('add16'))document.querySelector('header .lock').insertAdjacentHTML('afterbegin',bar16());
+  if(active16!==ui.tab||!document.querySelector('#tabs button'))renderTabs();else mask10();
+  active16=ui.tab;renderBanner();
   const v = document.getElementById('view');
   v.className = ui.tab === 'planner' ? 'wide' : '';
   if(!['today','planner','money','ask','settings',...pages12].includes(ui.tab)&&!S.tabs.some(t=>t.id===ui.tab))ui.tab='today';
   if(ui.tab==='goals12'||ui.tab==='tools12')ui.month=new Date(today().getFullYear(),today().getMonth(),1);
   const sub=(html)=>'<div class="col">'+back12()+'</div>'+html;
-  v.innerHTML=ui.tab==='today'?home14():ui.tab==='planner'?planner12():ui.tab==='money'?money12():
+  cache16=new Map();
+  try{v.innerHTML=ui.tab==='today'?home16():ui.tab==='planner'?planner12():ui.tab==='money'?money12():
     ui.tab==='summary'?sub(insights10()+'<div class="col">'+link12('reports12','Monthly reports →')+'</div>'):
     ui.tab==='history'?sub(viewHistory()+viewSections('history')):
     ui.tab==='ask'?back12(previous12,'Back')+viewAsk():ui.tab==='settings'?viewSettings():
-    pages12.includes(ui.tab)?detail12():viewCustom(ui.tab);
+    pages12.includes(ui.tab)?detail12():viewCustom(ui.tab)}finally{cache16=null}ticks16();
   if(ui.tab==='ask'&&!archive14)requestAnimationFrame(()=>{if(ui.tab==='ask')window.scrollTo(0,document.body.scrollHeight)});
   align15();v.classList.toggle('reply14',reply14&&ui.tab==='ask');reply14=false;
   if(v.dataset.screen!==ui.tab){v.dataset.screen=ui.tab;v.classList.add('arrive14');setTimeout(()=>v.classList.remove('arrive14'),230)}
@@ -1967,7 +2022,7 @@ function quickAdds() {
 function quickAdd(i) {
   const q = lastQuick[i]; if (!q) return;
   const tx = { id: uid(), created: Date.now(), type: 'expense', amount: q.amount, cat: catById(q.cat) ? q.cat : S.categories[0].id, date: ymd(today()), note: q.note, by: myDeviceId() };
-  S.tx.push(tx); save(); render();
+  if(!allow16(tx))return;S.tx.push(tx); save(); render();
   const inc = monthIncome(today()), [a, b] = monthRange(today());
   const fr = freeNow(); toast(`Added ${esc(q.note)} ${money(q.amount)}${fr !== null ? ` · ${fr < 0 ? `${money(-fr)} short` : `${money(fr)} free to spend`}` : ''}`, 4000, 'Undo', () => { S.tx = S.tx.filter(x => x.id !== tx.id); save(); render(); toast('Removed'); });
 }
@@ -2834,7 +2889,9 @@ function viewHistory() {
   h += `<div class="histtop"><select data-act="histCat" aria-label="Filter">${opts}</select>
       <div class="histtotal"><b>${money(spent)}</b><span class="sub">${q ? `${list.length} result${list.length === 1 ? '' : 's'}, all months` : `spent · ${list.length} item${list.length === 1 ? '' : 's'}`}</span></div></div>`;
   h+='</div>'+(q?'':monthNav())+'<div class="card"><small class="sub">Swipe right to edit or left to delete</small>';
-  h += list.length ? groupedRows(list) : `<div class="empty">${q ? `Nothing matches "${esc(ui.histQ)}".` : 'No entries this month. <button class="linkbtn" data-x11="quick">Add one</button>'}</div>`;
+  const key16=JSON.stringify([q,ui.histCat,monthKey(ui.month)]);if(hist16!==key16){page16=60;hist16=key16}
+  h+=tools16(btn16('bin','Recently deleted'));
+  h += list.length ? groupedRows(list.sort(sortTx).slice(0,page16))+(list.length>page16?btn16('more','Load more · '+(list.length-page16)+' left'):'') : `<div class="empty">${q ? `Nothing matches "${esc(ui.histQ)}".` : 'No entries this month. <button class="linkbtn" data-x11="quick">Add one</button>'}</div>`;
   return `<div class="col">${h}</div></div>`;
 }
 
@@ -3133,6 +3190,10 @@ document.addEventListener('submit',e=>{
 
 
 function dailyAllowance(d){
+ if(!cache16)return calculate16(d);
+ const k=ymd(d);if(!cache16.has(k))cache16.set(k,calculate16(d));return cache16.get(k)
+}
+function calculate16(d){
  const key=ymd(d),[start,end]=monthRange(d),days=parse(end).getDate()-d.getDate()+1;
  const income=cents10(monthIncome(d)),goal=cents10(feat('savings')?S.settings.savingsGoal:0);
  const prior=cents10(spentBetween(start,ymd(addDays(d,-1)))),used=cents10(spentBetween(key,key));
@@ -3218,7 +3279,7 @@ function chartRead(d){
  const [a,b]=monthRange(d),s=spentBetween(a,b<ymd(today())?b:ymd(today()));
  return vrow(fmtDay(d,{month:'long'})+' spent',money(s))+vrow('Income less spending',money(monthIncome(d)-s))
 }
-function taskOrder(a,b){return Number(b.priority==='High')-Number(a.priority==='High')||byTime(a,b)}
+function taskOrder(a,b){return priority16(b)-priority16(a)||byTime(a,b)}
 function taskButton(day){return `<button class="linkbtn" data-plus="newtask" data-k="${day}">+ Task</button>`}
 function taskTag(x){
  return (x.priority?`<span class="sub" style="color:var(--${x.priority==='High'?'bad':'muted'})">${esc(x.priority)} · </span>`:'')+(x.series?'↻ ':'')+(x.deadline?`<span class="sub ${x.deadline<ymd(today())&&!x.done?'badtxt':''}">Due ${shortDue(x.deadline)} · </span>`:'')
@@ -3226,15 +3287,16 @@ function taskTag(x){
 function taskEditor(x){if(!x)return;
  panel(x.id?'Edit task':'New task',`<form id="task10" data-id="${esc(x.id||'')}" data-nodraft>
  <label class="f">Task<input type="text" name="text" maxlength="200" value="${esc(x.text||'')}" required></label>
+ <details ${x.steps16?.length?'open':''}><summary>Checklist</summary><label class="f">One step per line · up to 30<textarea name="steps16" rows="3">${esc((x.steps16||[]).map(y=>y.text).join('\n'))}</textarea></label></details>
  <details ${x.id||!simple11?"open":""}><summary>${x.id?"Schedule and priority":shortDue(x.date)+" · Time, repeat and more"}</summary><div class="split"><label class="f">Scheduled date<input type="date" name="date" required value="${esc(x.date)}"></label><label class="f">Time<input type="time" name="time" value="${esc(x.time||'')}"></label></div>
  <div class="split"><label class="f">Priority<select name="priority">${['Normal','High','Low'].map(n=>`<option ${x.priority===n?'selected':''}>${n}</option>`).join('')}</select></label>
  <label class="f">Deadline<input type="date" name="deadline" value="${esc(x.deadline||'')}"></label></div>
- ${x.series?'<p class="sub">Edits apply to this occurrence only.</p><button type="button" class="linkbtn" data-plus="stop" data-k="'+esc(x.id)+'">Remove later unfinished occurrences</button>':`<label class="f">Repeat<select name="repeat"><option value="">Once</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
+ ${x.series?'<p class="sub">Edits apply to this occurrence only.</p><button type="button" class="linkbtn" data-plus="stop" data-k="'+esc(x.id)+'">Remove later unfinished occurrences</button>':`<label class="f">Repeat<select name="repeat"><option value="">Once</option><option value="day">Daily</option><option value="workdays">Weekdays</option><option value="week">Weekly</option><option value="fortnight">Every two weeks</option><option value="month">Monthly</option></select></label>
  <label class="f" hidden id="times10">Occurrences including this one (2–365)<input type="number" min="2" max="365" name="count" value="7"></label>`}
  </details><div class="split">${x.id?`<button class="btn" type="button" data-act="removeDayTask" data-id="${esc(x.id)}">Delete</button>`:'<button type="button" class="btn" data-act="closeModal">Cancel</button>'}<button class="btn primary">Save task</button></div></form>`)
 }
 function repeatDate(ds,kind,i){
- const d=parse(ds);if(kind!=='month')return ymd(addDays(d,i*(kind==='week'?7:1)));
+ let d=parse(ds);if(kind==='fortnight')return ymd(addDays(d,i*14));if(kind==='workdays'){while([0,6].includes(d.getDay()))d=addDays(d,1);return ymd(addDays(d,i+2*Math.floor((d.getDay()-1+i)/5)))}if(kind!=='month')return ymd(addDays(d,i*(kind==='week'?7:1)));
  return ymd(new Date(d.getFullYear(),d.getMonth()+i,Math.min(d.getDate(),new Date(d.getFullYear(),d.getMonth()+i+1,0).getDate())))
 }
 function commitTask(f){
@@ -3246,9 +3308,11 @@ function commitTask(f){
  for(let i=0;i<count;i++){
   const item=i===0&&x?x:{id:uid(),done:false,created:Date.now()+i,by:myDeviceId()};
   Object.assign(item,{text:txt,date:repeatDate(day,repeat,i),time:e.time.value,deadline:e.deadline.value?repeatDate(e.deadline.value,repeat,i):'',priority:e.priority.value==='Normal'?'':e.priority.value,series});
+  const old=item.steps16||[];
+  item.steps16=e.steps16.value.split(/\r?\n/).map(q=>q.trim()).filter(Boolean).slice(0,30).map(q=>({text:q.slice(0,120),done:old.find(o=>o.text===q)?.done||false}));
   if(item!==x)S.tasks.push(item);
  }
- if(ui.tab==='planner'){ui.week=weekStart(parse(day));ui.planDay=day}
+ if(ui.tab==='planner'){ui.planDay=repeatDate(day,repeat,0);ui.week=weekStart(parse(ui.planDay))}
  save();closeModal();render();toast(count>1?count+' tasks scheduled':'Task saved')
 }
 function streak10(h){
@@ -3316,20 +3380,6 @@ document.addEventListener('click',e=>{
  case 'unhabit':if(confirm('Remove this habit and its check-ins?')){S.habits=S.habits.filter(x=>x.id!==k);save();closeModal();render()}break
  }
 });
-let swipe10;
-document.addEventListener('touchstart',e=>{
- const el=e.target.closest('#view .tx[data-act="editTx"]'),p=e.touches[0];swipe10=el&&e.touches.length===1?{el,x:p.clientX,y:p.clientY}:null
-},{passive:true});
-document.addEventListener('touchend',e=>{
- const s=swipe10;swipe10=null;if(!s||!unlocked)return;
- const p=e.changedTouches[0],dx=p.clientX-s.x;if(Math.abs(dx)<68||Math.abs(p.clientY-s.y)>35)return;
- if(e.cancelable)e.preventDefault();
- const x=S.tx.find(x=>x.id===s.el.dataset.id);if(!x)return;
- if(dx>0)openTx(x.id);
- else if(confirm('Delete this transaction?')){S.tx=S.tx.filter(z=>z.id!==x.id);save();render();toast('Transaction deleted',5000,'Undo',()=>{if(!S.tx.some(z=>z.id===x.id))S.tx.push(x);save();render()})}
-},{passive:false});
-
-
 /* ---------- Settings tab ---------- */
 const SETTINGS_PAGES = { features: 'Features', income: 'Pay, limits and goals', cats: 'Categories', tabs: 'Tabs & sections', sharing: 'Sharing', security: 'Lock & security', look: 'Appearance', chat: 'Assistant chat', backup: 'Backup', updates: 'Updates', reset: 'Erase all data' };
 const LOCK_LABELS = { 0: 'Locks right away', 1: 'Locks after 1 minute', 5: 'Locks after 5 minutes', 15: 'Locks after 15 minutes' };
@@ -3389,7 +3439,7 @@ function settingsPage(p) {
     <label class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px"><span>Save chat history on this device<br><span class="sub">Off: the chat is forgotten when the app closes.</span></span>
       <input type="checkbox" data-act="saveChat" ${S.settings.saveChat ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
     <button class="btn" data-act="clearChat">Clear chat history</button></div>`;
-    case 'backup': return `<div class="card"><h2 class="vh">Privacy & backup</h2>
+    case 'backup': return `<div class="card"><h2 class="vh">Privacy & backup</h2>${tools16(btn16('check','Verify encrypted backup'),btn16('bin','Recently deleted'))}
     <p class="sub" style="margin-top:0">Your data is encrypted on this phone. The app can only connect to GitHub, and only when sharing is on, to pass encrypted data to the other phone. The assistant runs inside the app with no AI service. Backups are encrypted too: to open one, you need the passcode you had when you made it.</p>
     <div class="split"><button class="btn" data-act="export">Export backup</button>
     <label class="btn" style="text-align:center">Import backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
@@ -3412,7 +3462,7 @@ function viewSettings() {
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const group = (label, rows) => `<section class="sgroup"><h2 class="slabel">${label}</h2><div class="card mlist">${rows.join('')}</div></section>`;
   const shareRight = !cfg ? ['Off', ''] : [esc(syncLabel()), ['token', 'repo', 'key', 'full'].includes(syncState.status) ? 'bad' : 'good'];
-  return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="${esc(previous12)}" aria-label="Back">‹</button><h1>Profile & settings</h1></div><div class="settings">${options14()}
+  return `<div class="pagehead"><button class="iconbtn" data-act="tab" data-tab="${esc(previous12)}" aria-label="Back">‹</button><h1>Profile & settings</h1></div><div class="settings">${options14()}${settings16()}
   <input type="search" id="filter11" aria-label="Search settings" placeholder="Search settings">
   <div class="prefs11">${mode11()}<div class="chips11">${opt11('pal','Name, companion & background')}${link12('cards12','My cards')}<button class="linkbtn" data-act="lockNow">Lock now</button></div></div>
   ${group('Money', [
@@ -3794,7 +3844,7 @@ function openTx(id, preset) {
   restoreDrafts();
   if (!t) setTimeout(() => { const a = document.querySelector('#txForm [name=amount]'); if (a) a.focus(); }, 50);
 }
-function closeModal() {
+function closeModal() {cancelMedia16();
   const back = ui.backTo, sub = !!document.querySelector('#envForm,#wishForm,#cardForm'); ui.backTo = null;
   stopScanner();
   const f = document.querySelector('#modal form'); if (f) clearDrafts(f);
@@ -3816,9 +3866,9 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, id = el.dataset.id;
   switch (act) {
-    case 'tab': if(['settings','ask'].includes(el.dataset.tab)&&!['settings','ask'].includes(ui.tab))previous12=ui.tab;
+    case 'tab': scroll16[ui.tab]=window.scrollY; if(['settings','ask'].includes(el.dataset.tab)&&!['settings','ask'].includes(ui.tab))previous12=ui.tab;
     if(el.dataset.tab==='planner'&&ui.tab!=='planner'){ui.planDay=day11();ui.week=weekStart(today());monthOpen12=false}
-    if (document.getElementById('modal').innerHTML && el.closest('#modal')) closeModal(); ui.tab = el.dataset.tab; if (ui.tab === 'settings') ui.spage = el.dataset.page || null; render(); window.scrollTo(0, 0); break;
+    if (document.getElementById('modal').innerHTML && el.closest('#modal')) closeModal(); ui.tab = el.dataset.tab; if (ui.tab === 'settings') ui.spage = el.dataset.page || null; render(); window.scrollTo(0,el.closest('#tabs')&&ui.tab!=='settings'?scroll16[ui.tab]||0:0); break;
     case 'pview': ui.pview = el.dataset.kind; render(); saveUISoon(); break;
     case 'search': openSearch(); break;
     case 'goDay': { list14=false;monthOpen12=false;const d = parse(el.dataset.day); closeModal(); ui.tab = 'planner'; ui.week = weekStart(d); ui.planDay = el.dataset.day; render(); window.scrollTo(0, 0); break; }
@@ -3846,7 +3896,7 @@ document.addEventListener('click', e => {
     case 'spage': if (el.closest('#modal')) closeModal(); ui.tab = 'settings'; ui.spage = el.dataset.kind || null; render(); window.scrollTo(0, 0); saveUISoon(); break;
     case 'addTx': openTx(); break;
     case 'addIncome': openTx(undefined, 'income'); break;
-    case 'say': askSend(el.dataset.say); break;
+    case 'money16':planMoney16();break;case 'say': askSend(el.dataset.say); break;
     case 'editGoal': ui.editGoal = true; render(); setTimeout(() => { const i = document.querySelector('#saveGoalForm [name=goal]'); if (i) i.focus(); }, 50); break;
     case 'cancelGoal': ui.editGoal = false; render(); break;
     case 'removeGoal': { const undo = snapshotState(); S.settings.savingsGoal = 0; ui.editGoal = false; save(); render(); toast('Savings goal removed', 4000, 'Undo', () => { undo(); save(); render(); }); break; }
@@ -4022,7 +4072,7 @@ document.addEventListener('submit', e => {
     const existing = f.dataset.id ? S.tx.find(x => x.id === f.dataset.id) : null;
     const data = Object.assign({ type, amount, cat: type === 'income' ? '' : f.cat.value, date: f.date.value, note: f.note.value.trim().slice(0, 120) },
       type === 'income' ? { paid: undefined, split: undefined, splitAmt: undefined } : readSplit(f, existing));
-    const undoTx11=existing?{...existing}:null,added11=uid();
+    if(!existing&&!allow16(data))return;const undoTx11=existing?{...existing}:null,added11=uid();
     const before = computeAlerts().map(a => a.msg).join('|');
     if (f.dataset.id) { const t = S.tx.find(x => x.id === f.dataset.id); if (t) Object.assign(t, data); }
     else S.tx.push(Object.assign({ id: added11, created: Date.now(), by: myDeviceId() }, data));
@@ -4094,9 +4144,9 @@ setInterval(() => {
   if (banner && banner.dataset.today !== ymd(today())) render();
 }, 30000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return flush(); }
+  if (document.hidden) {hiddenAt=Date.now();if(unlocked&&lockAfterMs()===0){document.body.classList.add('locked');return lockApp()}return flush()}ticks16();
   if (unlocked && hiddenAt && Date.now() - hiddenAt >= lockAfterMs()) { lockApp(); return; }
-  if (ymd(today()) !== lastDay) { lastDay = ymd(today()); render(); }
+  if (ymd(today()) !== lastDay) { lastDay = ymd(today());move16();render(); }
   if (unlocked) { runBills(); maybeRecap(); syncNow(); }
 });
 window.addEventListener('pagehide', flush);
@@ -4213,7 +4263,7 @@ function viewAsk() {
   const bubbles = (archive14?chat:chat.slice(-6)).map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
     c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''} ${c.kind ? `data-kind="${c.kind}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
   return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div><details class="plot13 guide13"><summary>Explore assistant tools</summary><div class="chips">${['Spending in the last 10 days','Compare last month and this month','Forecast','Insights','Can I afford $100?','What if I save $500 monthly?','How much did I spend at Amazon?','Help'].map(x=>`<button data-act="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="sub">Tap a chart heading to explore totals. Follow-ups use the current session. “After” excludes the date. “Since” includes it. Try “Add $5 for coffee and $10 for lunch”.</p></details><div class="chatlog">${chat.length>6?`<button class="linkbtn" data-ui14="archive">${archive14?'Collapse history':'Show '+(chat.length-6)+' earlier messages'}</button>`:''}${bubbles}</div>
-    <form id="askForm" class="askbar"><input type="text" name="q" placeholder="Ask or log an entry…" aria-label="Message assistant" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
+    <form id="askForm" class="askbar"><button aria-label="Voice entry" type="button" class="speak16" data-v16="voice"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button><input type="text" name="q" placeholder="Ask or log an entry…" aria-label="Message assistant" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
 }
 function askSend(q) {
   q = String(q || '').trim(); if (!q) return;
@@ -4276,7 +4326,7 @@ function period13(input){
  const p=parsePeriod(s);return range(parse(p.from),parse(p.to));
 }
 function stats13(p,f={}){
- const rows=S.tx.filter(x=>x.type==='expense'&&x.date>=p.from&&x.date<=p.to&&(!f.cat||x.cat===f.cat)&&(!f.shop||hasWord(x.note||'',f.shop))&&(!f.day||([0,6].includes(parse(x.date).getDay())?'Weekend':'Weekday')===f.day));
+ const rows=S.tx.filter(x=>matchFilter16(x,f)&&x.type==='expense'&&x.date>=p.from&&x.date<=p.to&&(!f.cat||x.cat===f.cat)&&(!f.shop||hasWord(x.note||'',f.shop))&&(!f.day||([0,6].includes(parse(x.date).getDay())?'Weekend':'Weekday')===f.day));
  const groups=new Map(),dates=new Map(),shops=new Map();
  let total=0;
  for(const x of rows){
@@ -4351,7 +4401,8 @@ function forecast13(s){
  }
  botSay('<b>Month-end estimate</b><br>Spending · '+dollars(est)+'<br>Reserved bills included · '+dollars(d.reserve)+(d.income?'<br>Balance · '+dollars(d.forecast)+(d.goal?'<br>'+dollars(Math.abs(d.forecast-d.goal))+(d.forecast>=d.goal?' above':' below')+' your savings goal':''):'<br>Set income to estimate savings.')+explain,[chip('Can I afford $100?'),chip('What if I save $500 monthly?')]);
 }
-function smart13(raw,s){
+function smart13(raw,s,prepared=false){
+ if(!prepared&&assistant16(raw,s)!==false)return;
  s=s.replace(/[?.!]+$/,'').trim();
  let m;
  if(/^add \$?\d/.test(s)&&!/\band\s+\$?\d/.test(s)&&/\b(for|on)\b/.test(s)&&!/(?:income|salary|wishlist|wish list|envelope|task|goal|bill|remind|savings|category)/.test(s))return askAddMoney(raw.slice(4),'expense');
@@ -4363,7 +4414,7 @@ function smart13(raw,s){
    return {id:uid(),created:Date.now(),date:ymd(w.date||today()),type:'expense',cat:c.id,note:cleanNote(w.text,a.match)||c.name,amount:a.value,by:myDeviceId()};
   });
   if(batch.includes(null))return botSay('Please enter these separately with one price per item.');
-  const summary=batch.map(x=>x.date+' · '+x.note+' · '+money(x.amount)+' · '+catById(x.cat).name).join('\n');
+  const summary=(batch.some((x,i)=>duplicate16(x)||duplicate16(x,batch.slice(0,i)))?'Possible duplicates in this group.\n':'')+batch.map(x=>x.date+' · '+x.note+' · '+money(x.amount)+' · '+catById(x.cat).name).join('\n');
   if(!confirm('Add these expenses?\n'+summary))return botSay('Nothing added.');
   batch.forEach((x,i)=>x.created+=i);
   S.tx.push(...batch);save();lastTxId=batch.at(-1).id;
@@ -4610,7 +4661,7 @@ function askAddMoney(raw, type) {
   }
   const note = cleanNote(text, amt.match) || (type === 'income' ? 'Income' : cat.name);
   const tx = Object.assign({ id: uid(), created: Date.now(), type, amount: amt.value, cat: cat ? cat.id : '', date: ymd(date), note, by: myDeviceId() }, splitOpt);
-  S.tx.push(tx); save(); lastTxId = tx.id;
+  if(!allow16(tx))return botSay('Nothing added.');S.tx.push(tx); save(); lastTxId = tx.id;
   lastAction = { label: `removed ${money(tx.amount)} ${esc(note)}`, undo: () => { S.tx = S.tx.filter(x => x.id !== tx.id); } };
   const fresh = computeAlerts().filter(a => !before.includes(a.msg)).sort((a, b) => (b.lvl === 'bad') - (a.lvl === 'bad'));
   let html = type === 'income'
@@ -4865,8 +4916,8 @@ function editTx(x, changes, what) {
 function deleteTx(x) {
   if(!confirm('Delete '+x.date+' · '+x.note+' · '+money(x.amount)+'?'))return botSay('Nothing deleted.');
   const copy = Object.assign({}, x);
-  S.tx = S.tx.filter(t => t.id !== x.id); save();
-  lastAction = { label: `restored ${txLabel(copy)}`, undo: () => { S.tx.push(copy); } };
+  trash16(x);S.tx = S.tx.filter(t => t.id !== x.id); save();
+  lastAction = { label: `restored ${txLabel(copy)}`, undo: () => { if(!S.tx.some(x=>x.id===copy.id))S.tx.push(copy); } };
   botSay(`Deleted ${txLabel(copy)}.${statusLine()}`, [{ label: 'Undo', act: 'undo' }]);
 }
 // "change X to Y" when X might be an expense or a task
@@ -5292,7 +5343,7 @@ function showLock(mode, msg) {clear12();
   <label>Confirm passcode<input type="password" name="p2" autocomplete="new-password" placeholder="Repeat your passcode" required minlength="6"></label>
   <button class="btn primary">Create planner →</button></form>
   <div class="sub" style="font-size:13px">Keep your passcode safe. If you forget it, you won’t be able to open your local data.</div>`:
-  `<form id="lockUnlock" data-nodraft><label>Passcode<input type="password" name="pass" autocomplete="current-password" placeholder="Your passcode" required></label><button class="btn primary">Unlock</button></form><button class="linkbtn" data-act="lockForgot">Forgot passcode?</button>`}
+  `<form id="lockUnlock" data-nodraft><label>Passcode<input type="password" name="pass" autocomplete="current-password" placeholder="Your passcode" required></label><button class="btn primary">Unlock</button></form>${lsGet(bio16)?btn16('unlock','Unlock with device'):''}<button class="linkbtn" data-act="lockForgot">Forgot passcode?</button>`}
   <div id="lockMsg" role="alert" class="lockmsg">${msg?esc(msg):''}</div></div></div>`;
   if(matchMedia('(pointer:coarse)').matches)return;
   setTimeout(() => { const i = el.querySelector('input'); if (i) i.focus(); }, 60);
@@ -5353,7 +5404,7 @@ async function unlockWith(pass) {
 async function enterApp(u) {
   unlocked = true;
   initStamps();
-  if (u) applyUI(u);
+  move16();if (u) applyUI(u);
   if(prefs14.start!=='resume'&&!currentModal){ui.tab=prefs14.start;pendingScroll=0;if(ui.tab==='planner')ui.planDay=day11()}
   const el = document.getElementById('lock'); if (el) el.remove();
   document.body.classList.remove('locked');
@@ -5369,7 +5420,7 @@ async function lockApp() {
   if (!unlocked) return;
   flush();
   await drainWrites();
-  stopSync();
+  stopSync();clean16();
   unlocked = false; vaultKey = null; sharedKey = null; cfg = null; remoteCache = null; lastRec = null;
   S = defaults(); context13=null; chat.length = 0; drafts = {}; currentModal = null; lastAction = null; pendingPick = null;
   stopScanner();
@@ -5378,7 +5429,7 @@ async function lockApp() {
 }
 function forgotPasscode() {
   if (!confirm('Erase the data on this phone and start again?\n\nIf you share your planner with another phone, you can get everything back afterwards: set a new passcode, then go to Settings → Sharing → Join and scan the code on the other phone.')) return;
-  [VAULT_KEY, DATA_KEY, UIENC_KEY, SYNC_KEY, FAILS_KEY, KEY, UI_KEY].forEach(lsDel);
+  [bio16,VAULT_KEY, DATA_KEY, UIENC_KEY, SYNC_KEY, FAILS_KEY, KEY, UI_KEY].forEach(lsDel);
   showLock('create', 'This phone was reset.');
 }
 async function verifyPasscode(pass) { const meta = vaultMeta(); if (!meta) return null; try { return await unwrapDataKey(pass, meta); } catch (e) { return null; } }
@@ -5388,7 +5439,7 @@ async function changePasscode(cur, p1, p2) {
   const raw = await verifyPasscode(cur); if (!raw) return toast('Current passcode is wrong.');
   const meta = await newMeta(p1, raw);
   if (!lsSet(VAULT_KEY, JSON.stringify(meta))) return toast("Couldn't save the new passcode.");
-  closeModal(); toast('Passcode changed');
+  lsDel(bio16);closeModal();toast('Passcode changed. Enable device unlock again if needed.');
 }
 async function exportBackup() {
   if (!unlocked) return;
@@ -5396,7 +5447,7 @@ async function exportBackup() {
   const file = { app: 'pocket-planner-backup', v: 1, salt: meta.salt, iter: meta.iter, wrapped: meta.wrapped, box: await sealStr(vaultKey, JSON.stringify(S)) };
   const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `pocket-planner-backup-${ymd(today())}.json`; document.body.appendChild(a); a.click();
+  a.download = `pocket-planner-backup-${ymd(today())}.json`; document.body.appendChild(a); a.click();pref('backup16',Date.now());
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 async function openBackup(d) {
@@ -5448,7 +5499,7 @@ function fromRecords(recs, base) {
   const strip = o => { const c = Object.assign({}, o); delete c.order; return c; };
   const d = {
     settings: Object.assign({}, recs.settings || base.settings, { saveChat: base.settings.saveChat }),
-    life:recs.life11, shopping:pick('shopping:'), tx: pick('tx:'), tasks: pick('task:'), habits: pick('habit:'),
+    removed16:base.removed16,life:recs.life11, shopping:pick('shopping:'), tx: pick('tx:'), tasks: pick('task:'), habits: pick('habit:'),
     categories: pick('cat:').sort(ord).map(strip), tabs: pick('tab:').sort(ord).map(strip),
     sections: pick('sec:').sort(ord).map(x => Object.assign(strip(x), { items: pick('si:' + x.id + ':').sort(ord).map(strip) })),
     weekNotes: {}, settlements: pick('set:'), bills: pick('bill:'), envelopes: pick('env:').sort((a, b) => (a.created || 0) - (b.created || 0)), wishes: pick('wish:'), cards: pick('card:').sort((a, b) => (a.created || 0) - (b.created || 0))
@@ -5916,7 +5967,7 @@ function options14(){
  '<label class="f">Theme<select data-pref14="theme">'+o([['auto','Automatic'],['light','Light'],['dark','Dark'],['midnight','OLED black'],['forest','Forest']],themeChoice())+'</select></label>'+
  '<label class="f">Spacing<select data-pref14="space">'+o([['regular','Comfortable'],['compact','Compact']],prefs14.compact?'compact':'regular')+'</select></label>'+
  '<label class="f">Open on<select data-pref14="start">'+o([['resume','Last screen'],['today','Home'],['money','Money'],['ask','Assistant'],['planner','Planner'],['history','History'],['summary','Insights']],prefs14.start)+'</select></label>'+
- '<h3>Home cards</h3>'+prefs14.order.map((k,i)=>'<div class="line14"><label><input type="checkbox" data-pref14="module" value="'+k+'" '+(prefs14.hide.includes(k)?'':'checked')+'> '+modules14[k]+'</label><button data-ui14="up" data-v="'+i+'" aria-label="Move '+modules14[k]+' up" '+(!i?'disabled':'')+'>↑</button><button data-ui14="down" data-v="'+i+'" aria-label="Move '+modules14[k]+' down" '+(i===3?'disabled':'')+'>↓</button></div>').join('')+'</details>';
+ '<h3>Home cards</h3>'+prefs14.order.map((k,i)=>'<div class="line14"><label><input type="checkbox" data-pref14="module" value="'+k+'" '+(prefs14.hide.includes(k)?'':'checked')+'> '+modules14[k]+'</label><select data-size16="'+k+'" aria-label="'+modules14[k]+' size">'+o([['small','Small'],['regular','Regular'],['large','Large']],opt16['size'+k]||'regular')+'</select><button data-ui14="up" data-v="'+i+'" aria-label="Move '+modules14[k]+' up" '+(!i?'disabled':'')+'>↑</button><button data-ui14="down" data-v="'+i+'" aria-label="Move '+modules14[k]+' down" '+(i===3?'disabled':'')+'>↓</button></div>').join('')+'</details>';
 }
 function setLook14(){
  pref('look14',prefs14);paint14();
@@ -6009,11 +6060,11 @@ function home14(){
  tasks:'<section class="card"><div class="cardhead"><h2>Today’s tasks <small>'+done+'/'+tasks.length+'</small></h2>'+taskButton(t)+'</div>'+(tasks.length?progress14(done,tasks.length)+tasks12(tasks.slice(0,3))+(tasks.length>3?link12('planner','See all tasks'):''):'<p class="sub">Your day is open. Add your first task above.</p>')+'</section>',
  recent:'<section class="card"><div class="cardhead"><h2>Recent activity</h2>'+link12('history','History ›')+'</div>'+(recent.map(txRow).join('')||'<button class="linkbtn" data-x11="quick">Log your first expense</button>')+'</section>',
  tip:'<div class="intro11 note12">'+pal11()+'<button class="hint12" data-act="tab" data-tab="goals12">'+tip11(d)+'</button></div>'};
- return '<div class="col home12"><div class="welcome14"><div><small>'+fmtDay(d,{weekday:'long',month:'long',day:'numeric'})+'</small><h2>Good '+(hr<5?'evening':hr<12?'morning':hr<18?'afternoon':'evening')+(name?', '+esc(name):'')+'</h2></div><button class="round14" data-act="goDay" data-day="'+t+'" aria-label="Today’s planner">'+icon12('calendar')+'</button></div>'+
+ return '<div class="col home12" data-today="'+t+'"><div class="welcome14"><div><small>'+fmtDay(d,{weekday:'long',month:'long',day:'numeric'})+'</small><h2>Good '+(hr<5?'evening':hr<12?'morning':hr<18?'afternoon':'evening')+(name?', '+esc(name):'')+'</h2></div><button class="round14" data-act="goDay" data-day="'+t+'" aria-label="Today’s planner">'+icon12('calendar')+'</button></div>'+
  '<section class="hero14">'+lines15()+'<button class="balance14" '+(a.income?'data-do12="budget"':'data-x11="guide"')+'><span>Available to spend today '+icon12('arrow',15)+'</span><strong>'+(a.income?moneyBig(a.left/100,'daily10'):'Set budget')+'</strong><small>'+(a.daily>a.budget&&a.income?dollars(a.daily-a.budget)+' over today’s allowance':dollars(a.used)+' spent today')+'</small></button>'+
  '<button class="dial14" data-do12="budget" aria-label="Daily allowance used"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="35" pathLength="100" stroke-dasharray="'+(shield?0:pc)+' 100"/></svg><b>'+(shield?'••':a.budget?pc+'%':'—')+'</b><small>used</small></button></section>'+
  '<div class="actions14"><button class="btn primary" data-x11="quick">'+symbol15('add',18)+' Add expense</button><button class="btn" data-ui14="income">'+symbol15('income',18)+' Income</button></div>'+
- prefs14.order.filter(k=>!prefs14.hide.includes(k)).map(k=>cards[k]).join('')+'</div>';
+ prefs14.order.filter(k=>!prefs14.hide.includes(k)).map(k=>cards[k].replace('class="','data-widget16="'+k+'" class="')).join('')+'</div>';
 }
 function wallet14(){
  if(!feat('cards')||!S.cards.length)return '';
@@ -6067,12 +6118,12 @@ document.addEventListener('submit',e=>{
  if(!DATE_RE.test(date))return toast('Choose a date');
  const cat=f.querySelector('[data-ui14=category][aria-pressed=true]')?.dataset.v||'';
  const tx={id:uid(),created:Date.now(),type,date,amount,cat,note:f.elements.note.value.trim()||catById(cat)?.name||'Income',by:myDeviceId()};
- S.tx.push(tx);save();tap14();closeModal();render();
+ if(!allow16(tx))return;S.tx.push(tx);save();tap14();closeModal();render();
  toast('✓ Saved '+money(amount),5200,'Undo',()=>{S.tx=S.tx.filter(x=>x.id!==tx.id);save();render()})
 });
 function remove14(id){
  const t=S.tx.find(x=>x.id===id);if(!t||!confirm('Delete '+t.note+' · '+money(t.amount)+' on '+t.date+'?'))return;
- S.tx=S.tx.filter(x=>x.id!==id);save();closeModal();render();toast('Entry deleted',5200,'Undo',()=>{if(!S.tx.some(x=>x.id===id))S.tx.push(t);save();render()});
+ trash16(t);S.tx=S.tx.filter(x=>x.id!==id);save();closeModal();render();toast('Entry deleted',5200,'Undo',()=>{if(!S.tx.some(x=>x.id===id))S.tx.push(t);save();render()});
 }
 function plan14(xs){
  const pending=xs.filter(x=>!x.done),done=xs.filter(x=>x.done);
@@ -6139,6 +6190,370 @@ function keyboard14(){
 }
 window.visualViewport?.addEventListener('resize',keyboard14);
 document.addEventListener('focusin',keyboard14);document.addEventListener('focusout',()=>setTimeout(keyboard14,20));
+
+
+
+const opt16={minimal:false,adaptive:true,background:true,swipes:true,roll:false,remind:true,weekly:true,...readPref('options16',{})};
+const places16=['today','money','ask','planner','settings'],scroll16={},bio16=KEY+'.passkey16';
+let page16=60,hist16='',focus16=null,voice16=null,scanner16=null,cache16=null,active16='',run16=0;
+const btn16=(action,text,v='')=>'<button type="button" class="pick11" data-v16="'+action+'" data-val16="'+esc(v)+'">'+text+'</button>';
+const tools16=(...items)=>'<div class="tools16">'+items.join('')+'</div>';
+const dateGap16=(x,y)=>Math.round((parse(x)-parse(y))/864e5);
+function duplicate16(x,other=S.tx){
+ return other.some(y=>x.date===y.date&&x.type===y.type&&cents10(x.amount)===cents10(y.amount)&&(x.note||'').trim().toLowerCase()===(y.note||'').trim().toLowerCase()&&x.id!==y.id);
+}
+function allow16(x){return !duplicate16(x)||confirm('Possible duplicate on '+x.date+' · '+x.note+' · '+money(x.amount)+'. Save another entry?')}
+function bin16(){
+ const cutoff=Date.now()-30*864e5;
+ return (S.removed16||[]).filter(r=>r.at>cutoff&&!S.tx.some(t=>t.id===r.item.id));
+}
+function trash16(x){
+ S.removed16=[{at:Date.now(),item:{...x}},...bin16()].slice(0,100);
+}
+function binView16(){
+ panel('Recently deleted','<p class="sub">Up to 100 deleted entries on this device for 30 days. Restoring an entry also updates a shared planner.</p>'+ (bin16().map(({item:x})=>'<div class="vline"><span>'+esc(x.note||x.type)+'<br><small>'+esc(x.date)+' · '+money(x.amount)+'</small></span>'+btn16('restore','Restore',x.id)+'</div>').join('')||'<p>No entries to restore.</p>'));
+}
+function repeats16(){
+ const groups=new Map(),out=[];
+ for(const x of S.tx){
+  if(x.type!=='expense'||x.bill||x.date>day11()||!x.note||dateGap16(day11(),x.date)>420)continue;
+  const name=x.note.toLowerCase().trim();if(!name||S.bills.some(b=>b.name.toLowerCase().trim()===name))continue;
+  if(!groups.has(name))groups.set(name,[]);groups.get(name).push(x);
+ }
+ for(const xs of groups.values()){
+  const [x,y,z]=xs.sort(sortTx);if(!y)continue;
+  const period=(a,b)=>{const n=dateGap16(a.date,b.date);return n>=27&&n<=33?'monthly':n>=6&&n<=8?'weekly':n>=360&&n<=370?'yearly':''};
+  const freq=period(x,y);if(!freq||Math.abs(x.amount-y.amount)>x.amount*.2)continue;
+  if(freq==='weekly'&&(!z||period(y,z)!==freq))continue;
+  const due=repeatDate(x.date,freq==='weekly'?'week':'month',freq==='yearly'?12:1);
+  if(dateGap16(day11(),due)>7)continue;
+  out.push({x,due,freq});
+ }
+ return out.sort((a,b)=>a.due.localeCompare(b.due));
+}
+function health16(a){
+ if(!a.income)return null;
+ const lim=feat('limits')&&S.settings.monthlyLimit?cents10(S.settings.monthlyLimit):a.income-a.goal;
+ const pace=lim>0?Math.min(1,lim/Math.max(1,a.income-a.forecast)):0;
+ const saved=Math.min(1,Math.max(0,a.forecast)/Math.max(1,a.goal||a.income*.1));
+ const overdue=unpaidBills(monthRange(today())[0],day11()).some(x=>x.ds<day11())||cardsOwed().some(x=>x.due&&x.due<day11());
+ return Math.round(45*pace+35*saved+(overdue?0:20));
+}
+function planMoney16(){
+ const a=dailyAllowance(today()),cash=freeStatus(),score=health16(a),np=nextPayday(),next=a.days>1?Math.max(0,Math.floor(a.monthLeft/(a.days-1))):null;
+ const net=cash?Math.min(cents10(cash.free)-a.goal,a.income?a.monthLeft:Infinity):0;
+ const cards=cardsOwed().map(c=>{const days=c.due?Math.max(1,dateGap16(c.due,day11())+1):0;return vrow(esc(c.name)+' · '+(days?cardDueText(c):'no due date'),days?dollars(Math.ceil(cents10(c.owed)/days))+'/day':money(c.owed))}).join('');
+ const goals=S.wishes.filter(x=>!x.done&&x.price>x.saved).map(x=>vrow(esc(x.name),x.weekly?date13(addDays(today(),7*Math.ceil((x.price-x.saved)/x.weekly))):'Set weekly amount')).join('');
+ const subs=repeats16().map(r=>'<div class="vline"><span>'+esc(r.x.note)+' · '+money(r.x.amount)+'<br><small>'+r.freq+' · '+r.due+'</small></span>'+btn16('renew','Review',r.x.id)+'</div>').join('');
+ const last=period13('last week'),top=catRows(last.from,last.to).filter(r=>!fixedIdsSet().has(r.c.id))[0];
+ panel('Your money plan','<div class="cluster16"><h3>Daily rollover</h3>'+vrow('Available today',dollars(a.left))+vrow('If nothing else is spent today',next===null?'Month ends today':dollars(next)+' tomorrow')+'<p class="sub">Unused money and overspending are spread over the remaining days of this month. Bills and your savings goal are reserved first.</p><h3>'+(np?'Until '+date13(np):'Until month end')+'</h3>'+(cash?vrow('Balance',money(cash.bal.now))+vrow('Bills and card balances',money(cash.billSum+cash.cardSum))+vrow('Monthly savings reserve',dollars(a.goal))+vrow('Estimated spending room',dollars(Math.max(0,net)))+vrow('Per day',dollars(Math.max(0,Math.floor(net/cash.days))))+'<p class="sub">Uses the lower of available cash and remaining monthly income after reserves. Assumes card debt and bills are separate.</p>':'<button class="linkbtn" data-act="balanceSheet">Set your balance for a cash estimate</button>')+
+ '<h3>Budget health · '+(score===null?'Set income':score+'/100')+'</h3>'+(score===null?'':progress14(score,100))+'<p class="sub">A planning estimate. Spending pace counts for 45 points, projected savings against your goal for 35 (10% of income when unset), and no recorded overdue cards or current-month bills for 20.</p>'+
+ '<h3>Card payment plan</h3>'+(cards||'No balances due.')+'<p class="sub">Set aside the amount shown daily, including the due date. No payments are sent.</p><h3>Savings targets</h3>'+(goals||link12('goals12','Add a savings goal'))+
+ '<h3>Possible renewals</h3><p class="sub">Estimated from repeated notes, prices and dates. Review before adding a bill.</p>'+(subs||'No new patterns yet.')+
+ '<h3>This week’s challenge</h3>'+(top?'Try keeping '+esc(top.c.name)+' below '+money(top.v*.9)+' this week, 10% under last week. '+money(spentBetween(ymd(weekStart(today())),day11(),x=>x.cat===top.c.id))+' spent so far.':'Try a no-spend day this week.')+tools16(link12('goals12','Challenges'),btn16('report','Weekly report'))+'</div>');
+}
+function weekly16(){
+ const end=addDays(weekStart(today()),-1),a=ymd(addDays(end,-6)),b=ymd(end),x=spentBetween(a,b),prev=spentBetween(ymd(addDays(end,-13)),ymd(addDays(end,-7))),tasks=tasksBetween(a,b),cats=catRows(a,b);
+ return '<b>Weekly report</b><br>'+date13(parse(a))+' – '+date13(end)+vrow('Spent',money(x))+vrow('Daily average',money(x/7))+vrow('Change from previous week',(x>prev?'+':'')+money(x-prev))+vrow('Tasks finished',tasks.filter(z=>z.done).length+' / '+tasks.length)+cats.slice(0,5).map(r=>vrow(esc(r.c.name),money(r.v))).join('');
+}
+function productivity16(day){
+ const xs=S.tasks.filter(x=>x.date===day),n=xs.filter(x=>x.done).length,days=new Set(S.tasks.filter(x=>x.done).map(x=>x.date));
+ let t=days.has(day11())?today():addDays(today(),-1),streak=0;
+ while(days.has(ymd(t))){streak++;t=addDays(t,-1)}
+ return '<div class="focus16"><div><b>'+(xs.length?pct14(n,xs.length)+'% complete':'No tasks yet')+'</b><small>'+streak+' day task streak</small></div>'+btn16('focus','<span data-clock16>Focus timer</span>')+'</div>';
+}
+function priority16(x){return (x.done?-100:0)+(x.deadline&&x.deadline<=day11()?12:x.deadline&&dateGap16(x.deadline,day11())<=1?6:0)+(x.priority==='High'?4:x.priority==='Low'?-1:0)}
+function move16(){
+ if(!opt16.roll||!unlocked)return;
+ let n=0;for(const x of S.tasks)if(!x.done&&!x.series&&x.date<day11()){x.date=day11();n++}
+ if(n){save();toast('Moved '+n+' unfinished tasks to today')}
+}
+function ticks16(){
+ if(!unlocked||!focus16)return;
+ const seconds=focus16.end?Math.max(0,Math.ceil((focus16.end-Date.now())/1000)):focus16.left;
+ if(!seconds&&focus16.end){focus16.end=0;focus16.left=0;tap14();toast('✓ '+focus16.kind+' complete');if(document.querySelector('#session16'))session16()}
+ const label=focus16.kind+' · '+pad(Math.floor(seconds/60))+':'+pad(seconds%60);
+ document.querySelectorAll('[data-clock16]').forEach(x=>{if(x.textContent!==label)x.textContent=label});
+}
+let interval16;
+function session16(){
+ panel('Focus timer','<div id="session16"><h2 data-clock16>Focus · 25:00</h2>'+tools16(btn16('start','25 min focus',25),btn16('start','5 min break',5),btn16('start','15 min break',15))+(focus16&&focus16.left?tools16(btn16('pause',focus16.end?'Pause':'Resume'),btn16('stop','Reset')):'')+'<p class="sub">Choose a session to begin. The timer stays active while the planner is open and resets at lock.</p></div>');ticks16()
+}
+function dashboard16(){
+ if(shield)return '';
+ const a=dailyAllowance(today()),next=a.days>1?dollars(Math.max(0,Math.floor(a.monthLeft/(a.days-1)))):'New month',suggest=computeAlerts().sort((x,y)=>(y.lvl==='bad')-(x.lvl==='bad'))[0],urgent=S.tasks.filter(x=>!x.done&&(x.deadline||x.date)<=day11()).sort(taskOrder)[0];
+ const summary=opt16.adaptive&&(suggest||urgent)?suggest?.msg||'Next task · '+esc(urgent.text):a.income&&a.days>1?'Tomorrow if you stop spending now · <b>'+next+'</b>':'Review your bills and spending room';
+ const key=ymd(weekStart(today())),weekly=opt16.weekly&&!opt16.minimal&&readPref('report16','')!==key&&S.tx.some(x=>x.date<key);
+ const remind=opt16.remind&&S.tx.length&&Date.now()-readPref('backup16',0)>30*864e5;
+ return '<div class="note16"><button data-v16="'+(suggest&&opt16.adaptive?'alerts':urgent&&opt16.adaptive?'urgent':'plan')+'"><span>'+summary+'</span>'+icon12('arrow',16)+'</button>'+(weekly?'<details><summary>Last week’s report</summary>'+weekly16()+btn16('read','Mark as read')+'</details>':'')+(remind?'<button data-act="tab" data-tab="settings" data-page="backup">Back up your planner · review options '+icon12('arrow',14)+'</button>':'')+'</div>'
+}
+function home16(){
+ const m=home14(),box=document.createElement('div');box.innerHTML=m;
+ const root=box.firstElementChild;
+ root.querySelector('.actions14').insertAdjacentHTML('afterend',dashboard16());
+ for(const [i,k] of prefs14.order.filter(k=>!prefs14.hide.includes(k)).entries()){
+  const el=root.querySelector('[data-widget16="'+k+'"]');if(!el)continue;
+  if(opt16.minimal)el.remove();else el.dataset.size=opt16['size'+k]||'regular'
+ }
+ return root.outerHTML;
+}
+function settings16(){
+ const switches={minimal:'Minimal home',adaptive:'Prioritize alerts and urgent tasks',background:'Background follows time of day',swipes:'Swipe between tabs',roll:'Move unfinished one-off tasks to today on open',weekly:'Automatic weekly report',remind:'Monthly backup reminder'};
+ return '<details class="card setup16"><summary>Smart tools & privacy</summary>'+Object.entries(switches).map(([k,v])=>'<label class="featrow"><span>'+v+'</span><input class="switch" type="checkbox" data-switch16="'+k+'" '+(opt16[k]?'checked':'')+'></label>').join('')+
+ '<p class="sub">Automatic rescheduling changes task dates, including shared tasks. Deadlines stay unchanged.</p>'+tools16(btn16('bin','Recently deleted'),btn16('check','Verify backup'),btn16('bio',lsGet(bio16)?'Disable device unlock':'Enable device unlock'))+
+ '<p class="sub">Device unlock requires a compatible passkey. Your device chooses face, fingerprint or device PIN. Keep your original passcode.</p></details>';
+}
+function bar16(){
+ return '<button id="add16" aria-label="Quick add" data-v16="add">'+symbol15('add',23)+'</button>'
+}
+function quick16(){
+ panel('Quick add','<div class="quick16">'+[['expense','spent','Expense'],['income','income','Income'],['task','calendar','Task'],['reminder','bills','Reminder'],['receipt','book','Receipt'],['voice','spark','Voice']].map(([k,i,n])=>btn16(k,symbol15(i)+n)).join('')+'</div><p class="sub">Reminders appear in your planner. Voice and receipt entries are reviewed before saving.</p>')
+}
+
+
+function matchFilter16(x,f){
+ if(f.over!=null&&x.amount<=f.over||f.under!=null&&x.amount>=f.under)return false;
+ const name=catById(x.cat)?.name||'';
+ return !(f.exclude||[]).some(k=>hasWord(x.note||'',k)||hasWord(name,k))
+}
+function assistant16(raw,s){
+ const norm=s.replace(/\b(spned|spemd|spennd|spnd)\b/g,'spend').replace(/\b(spnet|sepnt)\b/g,'spent').replace(/\b(expence|expences|expnses|expeses)\b/g,'expenses').replace(/\b(decemeber|decemebr|decembr)\b/g,'december').replace(/\bgroceri?es?\b/g,'groceries').replace(/\byesterdy\b/g,'yesterday').replace(/\b(spendng|spendig)\b/g,'spending');
+ if(norm!==s)return smart13(norm,norm);
+ if(/weekly (?:financial )?report|week in review/.test(s))return botSay(weekly16());
+ if(/(?:safe|available|spend).*payday|daily rollover|budget health|financial health/.test(s))return botSay('Review your estimates and payment dates.',[{label:'Open money plan',act:'money16'}]);
+ if(/^(?:why|how come).*(more|higher|increase)/.test(s)&&(!context13?.prev||/this month/.test(s)))return compare13(period13('last month'),period13('this month'),{});
+ if(/^what (?:happens |would happen )?if i (buy|purchase|spend|get)\b/.test(s))return forecast13('can i buy '+s);
+ if(/^(?:add|log|spent) /.test(s)&&/(?:,\s+| and )/.test(s)&&!/\b(task|goal|income|paid|bill|split|shared|remind|schedule|wish list)\b/.test(s)){
+  const list=raw.replace(/^(add|log|spent)\s+/i,'').split(/,\s*(?:and\s+)?(?=[^\d]|\$)|\s+and\s+/i);
+  if(list.length>1){
+   const lines=list.map(v=>{const a=parseAmount(v);if(!a)return '';const note=v.replace(a.match,' ').replace(/^\s*(?:on |for )?/i,'').trim();return note&&!/\d/.test(note)?'$'+a.value+' for '+note:''});
+   if(!lines.every(Boolean))return botSay('Use one amount per item, like “Add coffee $5, groceries $60 and petrol $40”.');
+   const cmd='add '+lines.join(' and ');return smart13(cmd,cmd.toLowerCase(),true);
+  }
+ }
+ const price=/\b(above|over|more than|under|below|less than)\s*\$?\s*(\d+(?:\.\d{1,2})?)/.exec(s);
+ const omit=/\b(?:excluding|exclude|without|except)\s+(.+?)(?= from | after | since | this | last | in |[?.!]|$)/.exec(s);
+ if(!(price||omit)||/^(?:add|set|edit|delete|move|change|log|task|remind)\b/.test(s))return false;
+ const q=s.replace(price?.[0]||'','').replace(omit?.[0]||'','').trim(),old=context13;
+ const follow=/^(exclude|without|except|only|and |now )/.test(s);
+ const p=follow&&old&&!/after|since|yesterday|today|last |this /.test(q)?old.p:period13(q);
+ if(!p)return botSay('Please specify a valid date range.');
+ const f=follow&&old?{...old.f}:{};
+ const shop=q.match(/\bat (.+?)(?= after| before| since| in | last | this |$)/);
+ if(shop)f.shop=shop[1].trim();else if(findCategory(q))f.cat=findCategory(q).id;
+ if(price)f[/above|over|more/.test(price[1])?'over':'under']=Number(price[2]);
+ if(omit)f.exclude=[...new Set([...(f.exclude||[]),...omit[1].split(/, | and /)])];
+ context13={p,f};const r=stats13(p,f);
+ botSay('<span class="sub">'+p.label+'</span><br><b>'+dollars(r.total)+' · '+r.rows.length+(r.rows.length===1?' purchase':' purchases')+'</b><br>'+esc([f.shop,catById(f.cat)?.name,f.exclude?.length?'Excluding '+f.exclude.join(', '):'',f.over!=null?'Above '+f.over:'',f.under!=null?'Below '+f.under:''].filter(Boolean).join(' · '))+
+ r.rows.sort(sortTx).slice(0,10).map(x=>vrow(esc(x.note)+' · '+x.date,money(x.amount))).join('')+(r.rows.length>10?'Showing latest 10.':'')+bars13('By category',r.groups),[chip('What about last month?')]);
+}
+function receipt16(text){
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const label=lines.find(x=>/[a-z]{3}/i.test(x)&&!/receipt|invoice|^\d|total|thank you/i.test(x))||'';
+ const sums=lines.filter(x=>!/(sub\s*total|tax|change|cash|discount|savings|tip|balance forward)/i.test(x)&&/\b(total|amount due|balance due|paid|grand total)\b/i.test(x));
+ const amount=sums.map(x=>x.match(/\d[\d,]*[.,]\d{2}\b/g)?.at(-1)).filter(Boolean).at(-1);
+ const iso=text.match(/\b(20\d\d)[\/-](\d\d)[\/-](\d\d)\b/);
+ const date=iso?iso.slice(1).join('-'):'';
+ return {note:label.slice(0,70),amount:amount?num(amount.replace(/,(\d\d)$/,'.$1').replace(/,/g,'')):0,date:date&&ymd(parse(date))===date?date:''};
+}
+function capture16(voice=false){
+ panel(voice?'Voice entry':'Scan a receipt','<div id="capture16">'+(voice?'<p class="sub">Use on-device English speech recognition where available, or tap the text box and use keyboard dictation. Your keyboard’s privacy settings apply.</p>'+btn16('listen','Start listening'):'<p class="sub">Choose a clear English receipt. The photo is processed on this device. Check the store, total and date before saving.</p><input id="photo16" type="file" accept="image/*" aria-label="Receipt photo">')+
+ '<p id="status16" role="status"></p><label class="f">'+(voice?'Spoken entry':'Receipt text')+'<textarea id="text16" rows="5" placeholder="'+(voice?'Coffee $5 yesterday':'Or paste text from your photo')+'"></textarea></label>'+tools16(btn16(voice?'spoken':'parsed','Review entry'),voice?btn16('send','Use in assistant'):'')+'</div>');
+}
+let engine16;
+async function read16(file){
+ const status=document.getElementById('status16'),box=document.getElementById('text16');if(!file||!box)return;
+ const key=++run16;
+ status.textContent='Reading image…';
+ let worker;
+ try{
+  if(file.size>24*1024*1024)throw Error();
+  const bitmap=await createImageBitmap(file),scale=Math.min(2,2100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  if(!window.Tesseract)await(engine16??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='./ocr/tesseract.min.js';script.onload=resolve;script.onerror=()=>{engine16=null;reject(Error())};document.head.append(script)}));
+  const base=new URL('./ocr/',location.href).href;
+  if(!box.isConnected||key!==run16)return;
+  worker=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',workerBlobURL:false,corePath:base+'tesseract-core-lstm.js',langPath:base.slice(0,-1),gzip:false,cacheMethod:'none',logger:m=>{if(key===run16)status.textContent=m.status==='recognizing text'?'Reading · '+Math.round(m.progress*100)+'%':'Preparing scanner…'}});
+  if(!box.isConnected||key!==run16)return;
+  scanner16=worker;await worker.setParameters({tessedit_pageseg_mode:'6'});
+  const result=await worker.recognize(canvas);
+  if(box.isConnected&&key===run16){box.value=result.data.text;status.textContent='Check the text, then review the entry.'}
+ }catch{if(key===run16)status.textContent='Could not read that image. Try a smaller JPEG or paste the receipt text.'}
+ finally{if(scanner16===worker)scanner16=null;worker?.terminate()}
+}
+async function listen16(){
+ const status=document.getElementById('status16'),box=document.getElementById('text16');
+ try{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R||!('processLocally' in R.prototype))throw Error();
+  voice16?.abort();const speech=voice16=new R();speech.processLocally=true;speech.lang='en-US';speech.continuous=false;
+  speech.onresult=e=>{if(unlocked&&box.isConnected){box.value=e.results[0][0].transcript;status.textContent='Review the transcript.'}};
+  speech.onerror=()=>status.textContent='On-device speech unavailable. Use keyboard dictation below.';
+  speech.onend=()=>{if(voice16===speech)voice16=null};speech.start();status.textContent='Listening…';
+ }catch{status.textContent='Use your keyboard microphone to dictate below.';box.focus()}
+}
+function cancelMedia16(){run16++;voice16?.abort();voice16=null;scanner16?.terminate();scanner16=null}
+function privacy16(){
+ return '<p class="sub">Your passcode remains available. Use only on a device you control. Removing the local link does not remove a passkey saved by your device.</p>';
+}
+const random16=()=>crypto.getRandomValues(new Uint8Array(32));
+async function deviceKey16(info){
+ const cred=await navigator.credentials.get({publicKey:{challenge:random16(),allowCredentials:[{type:'public-key',id:fromB64(info.id)}],userVerification:'required',extensions:{prf:{eval:{first:fromB64(info.salt)}}}}});
+ const key=cred.getClientExtensionResults().prf?.results?.first;
+ if(!key||key.byteLength!==32)throw Error();
+ return aesKeyFrom(key);
+}
+async function setup16(pass){
+ const meta=lsGet(VAULT_KEY),raw=await verifyPasscode(pass);
+ if(!raw||!unlocked)return toast('Check your passcode');
+ try{
+  const salt=random16(),cred=await navigator.credentials.create({publicKey:{challenge:random16(),rp:{name:'Pocket Planner'},user:{id:random16(),name:'Local planner',displayName:'Pocket Planner'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},extensions:{prf:{eval:{first:salt}}}}});
+  const info={id:toB64(cred.rawId),salt:toB64(salt)},k=await deviceKey16(info);
+  info.box=await sealStr(k,toB64(raw));
+  if(!unlocked||lsGet(VAULT_KEY)!==meta||!lsSet(bio16,JSON.stringify(info)))throw Error();
+  closeModal();render();toast('Device unlock enabled');
+ }catch{toast('Device unlock unavailable or cancelled. Keep using your passcode.')}
+ finally{raw.fill(0)}
+}
+async function unlock16(){
+ const saved=lsGet(bio16);
+ try{
+  const info=JSON.parse(saved),key=await deviceKey16(info),raw=fromB64(await openStr(key,info.box)),k=await aesKeyFrom(raw);raw.fill(0);
+  const d=await readBox(k,DATA_KEY);
+  if(!d||!Array.isArray(d.tx)||!Array.isArray(d.tasks)||unlocked||saved!==lsGet(bio16))return;
+  const u=await readBox(k,UIENC_KEY).catch(()=>null),config=await readBox(k,SYNC_KEY).catch(()=>null);
+  if(unlocked||saved!==lsGet(bio16))return;
+  vaultKey=k;S=normalize(d);cfg=config;lsDel(FAILS_KEY);await enterApp(u);
+ }catch{lockMsg('Device unlock unavailable or cancelled. Enter your passcode.')}
+}
+async function verify16(file){
+ try{
+  if(!file||file.size>50000000)throw Error();
+  const v=JSON.parse(await file.text());if(v.app!=='pocket-planner-backup'||!v.box||!v.wrapped||!Number.isSafeInteger(v.iter)||v.iter>2000000||v.iter<1)throw Error();
+  if(!unlocked)return;
+  panel('Verify backup','<form id="verify16" data-nodraft><label class="f">Backup passcode<input name="pass" type="password" required autocomplete="off"></label><button class="btn primary">Verify without importing</button></form>');
+  document.getElementById('verify16').onsubmit=async e=>{
+   e.preventDefault();const form=e.target,pass=form.elements.pass.value;form.elements.pass.value='';
+   try{
+    const key=await aesKeyFrom(await unwrapDataKey(pass,v)),data=JSON.parse(await openStr(key,v.box));
+    if(!Array.isArray(data.tx)||!Array.isArray(data.tasks))throw Error();
+    const check=normalize(data);if(check.tx.length!==data.tx.length||check.tasks.length!==data.tasks.length)throw Error();
+    if(unlocked&&form.isConnected){pref('backup16',Date.now());panel('Backup verified','<p>Decrypted and validated '+check.tx.length+' entries and '+check.tasks.length+' tasks. No planner data was imported.</p>')}
+   }catch{toast('Could not verify. Check the file and passcode.')}
+  }
+ }catch{toast('Choose a valid encrypted Pocket Planner backup.')}
+}
+
+
+function subtasks16(id){
+ const x=S.tasks.find(x=>x.id===id);if(!x)return;
+ panel('Checklist','<h3>'+esc(x.text)+'</h3>'+x.steps16.map((c,i)=>'<label class="featrow"><span>'+esc(c.text)+'</span><input type="checkbox" data-step16="'+i+'" data-parent16="'+esc(id)+'" '+(c.done?'checked':'')+'></label>').join('')+btn16('edit','Edit checklist',id));
+}
+function dashboardPaint16(){
+ const hr=new Date().getHours();document.body.dataset.sky16=opt16.background?(hr<6||hr>=20?'night':hr<11?'morning':hr>=17?'sunset':'day'):'off';
+ document.body.classList.toggle('quiet16',!!opt16.minimal);
+}
+function showMore16(){
+ const start=page16;page16+=60;
+ const old=document.querySelector('[data-v16=more]');
+ if(!old)return;
+ const html=document.createElement('div');html.innerHTML=viewHistory();
+ const into=old.parentElement;
+ const open=Array.from(into.querySelectorAll('details')).map(x=>x.open);
+ const next=html.querySelector('.daygroup')?.parentElement;if(!next){page16=start;return}
+ next.querySelectorAll('details').forEach((x,i)=>{if(i<open.length)x.open=open[i]});
+ into.replaceWith(next)
+}
+document.addEventListener('change',e=>{
+ if(!unlocked)return;
+ const x=e.target,k=x.dataset.switch16;
+ if(k){
+  if(k==='roll'&&x.checked&&!confirm('Move unfinished one-off tasks to today now and on future opens? Shared tasks will move too.')){x.checked=false;return}
+  opt16[k]=x.checked;pref('options16',opt16);dashboardPaint16();if(k==='roll')move16()
+ }
+ if(x.dataset.size16){opt16['size'+x.dataset.size16]=x.value;pref('options16',opt16)}
+ if(x.dataset.step16!==undefined){
+  const item=S.tasks.find(t=>t.id===x.dataset.parent16),step=item?.steps16?.[Number(x.dataset.step16)];
+  if(step){step.done=x.checked;save();for(const b of document.querySelectorAll('[data-v16=steps]'))if(b.dataset.val16===item.id)b.textContent=stepLabel16(item)}
+ }
+ if(x.id==='photo16')read16(x.files?.[0]);
+ if(x.id==='file16')verify16(x.files?.[0])
+});
+function stepLabel16(x){return x.steps16.filter(p=>p.done).length+'/'+x.steps16.length+' steps'}
+function devicePanel16(){
+ if(lsGet(bio16)){if(confirm('Remove device unlock from this browser?')){lsDel(bio16);render()}return}
+ if(!window.PublicKeyCredential||!navigator.credentials||!window.isSecureContext)return toast('Device unlock needs a compatible browser and secure site.');
+ panel('Enable device unlock',privacy16()+'<form data-nodraft id="setup16"><label class="f">Current passcode<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn primary">Create passkey</button></form>');
+ document.querySelector('#setup16').onsubmit=e=>{e.preventDefault();const x=e.target.elements.pass;setup16(x.value);x.value=''}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v16]');if(!b)return;const k=b.dataset.v16,v=b.dataset.val16;
+ if(k==='unlock'&&!unlocked)return unlock16();
+ if(!unlocked)return;
+ switch(k){
+ case 'add':return quick16();
+ case 'plan':return planMoney16();
+ case 'alerts':return panel('Heads up',computeAlerts().map(x=>'<p>'+x.msg+'</p>').join('')+btn16('plan','Money plan'));
+ case 'urgent':return taskEditor(S.tasks.filter(x=>!x.done&&(x.deadline||x.date)<=day11()).sort(taskOrder)[0]);
+ case 'day':return openListSheet(date13(parse(v)),S.tx.filter(x=>x.date===v));case 'task':case 'reminder':taskEditor({date:ui.tab==='planner'?ui.planDay||day11():day11()});if(k==='reminder'){const f=document.getElementById('task10');f.elements.time.closest('details').open=true;f.elements.time.required=true;f.elements.time.focus()}return;
+ case 'expense':case 'income':return entry14(k);
+ case 'bin':return binView16();
+ case 'restore':{
+  const item=bin16().find(r=>r.item.id===v)?.item;if(!item||!allow16(item))return;
+  S.tx.push(item);S.removed16=bin16();save();closeModal();render();return toast('Restored')
+ }
+ case 'more':return showMore16();
+ case 'report':return panel('Last full week',weekly16());
+ case 'read':pref('report16',ymd(weekStart(today())));return render();
+ case 'renew':{
+  const r=repeats16().find(x=>x.x.id===v);if(!r)return;
+  billForm();const f=document.getElementById('billForm').elements;
+  f.namedItem('name').value=r.x.note.slice(0,40);f.due.value=r.due;f.amount.value=r.x.amount;f.freq.value=r.freq;
+  if(catById(r.x.cat))f.cat.value=r.x.cat;f.sub.checked=true;return
+ }
+ case 'focus':return session16();
+ case 'start':focus16={kind:v==='25'?'Focus':'Break',end:Date.now()+Number(v)*60000,left:Number(v)*60};break;
+ case 'pause':if(!focus16)return;if(focus16.end){focus16.left=Math.max(0,Math.ceil((focus16.end-Date.now())/1000));focus16.end=0}else focus16.end=Date.now()+focus16.left*1000;break;
+ case 'stop':focus16=null;document.querySelectorAll('[data-clock16]').forEach(el=>el.textContent='Focus timer');break;
+ case 'steps':return subtasks16(v);
+ case 'edit':return taskEditor(S.tasks.find(t=>t.id===v));
+ case 'voice':case 'receipt':return capture16(k==='voice');
+ case 'listen':return listen16();
+ case 'spoken':case 'send':case 'parsed':{
+  const text=document.getElementById('text16').value.trim();if(!text)return toast('Add some text first');
+  cancelMedia16();
+  if(k==='send'){if(shield)return toast('Show amounts first');closeModal();ui.tab='ask';render();const q=document.querySelector('#askForm input');q.value=text.slice(0,300);q.focus();return}
+  if(k==='spoken')return reviewFast(text.replace(/(\d+)\s+dollars? and (\d+)\s+cents?/i,(_,a,b)=>a+'.'+b.padStart(2,'0')));
+  const data=receipt16(text);entry14();const f=document.getElementById('entry14');
+  f.elements.amount.value=data.amount||'';f.elements.note.value=data.note;if(data.date)f.elements.date.value=data.date;select14(f,'date',f.elements.date.value);guess14(f);
+  return toast('Check the amount, date and category before saving.')
+ }
+ case 'bio':return devicePanel16();
+ case 'check':return panel('Check an encrypted backup','<p>Select your exported JSON file to test recovery without replacing your data.</p><input aria-label="Backup file" type="file" id="file16" accept=".json,application/json">');
+ default:return;
+ }
+ clearInterval(interval16);if(focus16?.end)interval16=setInterval(()=>{if(!focus16?.end){clearInterval(interval16);return}if(!document.hidden)ticks16()},1000);
+ session16()
+});
+let start16;
+document.addEventListener('touchstart',e=>{
+ start16=null;
+ if(!opt16.swipes||!unlocked||e.touches.length!==1||!e.target.closest('#view')||e.target.closest('.tx,.rail14,.strip12,.cal10,.clean12,.chips,.chips11,input,textarea,select,.scroll14,[contenteditable],.bars10,.flow14'))return;
+ const p=e.touches[0];if(p.clientX<25||p.clientX>innerWidth-25)return;
+ start16=[p.clientX,p.clientY,ui.tab]
+},{passive:true});
+document.addEventListener('touchend',e=>{
+ const g=start16;start16=null;
+ if(!g||!unlocked||g[2]!==ui.tab||document.querySelector('#modal .sheet'))return;
+ const p=e.changedTouches[0],dx=p.clientX-g[0],dy=p.clientY-g[1],i=places16.indexOf(ui.tab);
+ if(i<0||Math.abs(dx)<85||Math.abs(dy)>35)return;
+ const k=places16[i+(dx<0?1:-1)];if(k)document.querySelector('#tabs [data-tab="'+k+'"]')?.click()
+},{passive:true});
+function clean16(){
+ clearInterval(interval16);focus16=null;cancelMedia16();cache16=null;active16='';page16=60;hist16='';for(const k in scroll16)delete scroll16[k];
+ document.getElementById('toast').replaceChildren();toastAction=null
+}
 
 
 boot();
