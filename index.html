@@ -510,6 +510,16 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 .askbar input{flex:1;border-radius:999px;padding-left:16px;background:var(--card)}
 .askbar .btn{border-radius:999px}
 .plot13{margin-top:9px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:7px 0 0}.plot13 summary{cursor:pointer;font-weight:600;padding:4px 0}.plot13>div:not(.chips){display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:.93em}.plot13 span{overflow-wrap:anywhere;min-width:0}.plot13 meter{display:block;width:100%;height:12px;accent-color:#14856b}.guide13{margin:0 0 14px;font-size:14px}.plot13 meter::-webkit-meter-optimum-value{background:#159b80}
+
+#view .wallet14 article.plastic14{scroll-snap-align:start;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#view .wallet14 article.plastic14>span{display:flex;gap:10px;align-items:center}
+#view .wallet14 article.plastic14>span b{font-weight:600}
+.due162,.actions162{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.actions162{margin-top:8px}
+#view .actions162 button{flex:1 0 auto;min-height:44px;padding:8px 10px;background:#ffffff18;border:1px solid #ffffff40;border-radius:14px;font-size:14px;font-weight:600;color:white}
+#view .actions162 button[data-act=cardPay]{background:#f4fffb;color:#122931}
+.ledger162,.preview162{background:var(--accent-soft);border-radius:16px;padding:12px 16px;margin:12px 0;font-variant-numeric:tabular-nums}
+.ledger162 .vline:last-child{border-top:1px solid var(--rule15);margin-top:7px;padding-top:10px;color:var(--accent)}
 </style>
 <style>html:root{--pocket:#123e39;--pocket2:#25665a}
 html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink:#163831;--muted:#566d66;--line:#dce5df}
@@ -1241,7 +1251,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '16.0.1';
+const APP_VERSION = '16.0.2';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1298,7 +1308,7 @@ function normalize(d) {
     id: String(x.id || uid()), name: x.name.slice(0, 30), amount: num(x.amount), cats: Array.isArray(x.cats) ? x.cats.map(String).slice(0, 40) : [], icon: typeof x.icon === 'string' ? x.icon.slice(0, 8) : '', created: Number(x.created) || 0 })) : [];
   out.cards = Array.isArray(d.cards) ? d.cards.filter(x => x && typeof x.name === 'string').slice(0, 20).map(x => ({
     ...(typeof x.last14==='string'&&/^\d{4}$/.test(x.last14)?{last14:x.last14}:{}),...([0,1,2,3].includes(x.tone14)?{tone14:x.tone14}:{}),
-    id: String(x.id || uid()), name: x.name.slice(0, 40), owed: num(x.owed), ...(num(x.creditLimit)>0?{creditLimit:num(x.creditLimit)}:{}), due: DATE_RE.test(x.due || '') ? x.due : '', monthly: x.monthly !== false,
+    id: String(x.id || uid()), name: x.name.slice(0, 40), owed: num(x.owed), ...(num(x.paid162)?{paid162:num(x.paid162)}:{}), ...(num(x.creditLimit)>0?{creditLimit:num(x.creditLimit)}:{}), due: DATE_RE.test(x.due || '') ? x.due : '', monthly: x.monthly !== false,
     pays: Array.isArray(x.pays) ? x.pays.filter(p => p && DATE_RE.test(p.date || '') && num(p.amount) > 0).slice(-60).map(p => ({ date: p.date, amount: num(p.amount), at: Number(p.at) || 0, by: typeof p.by === 'string' ? p.by.slice(0, 40) : undefined })) : [],
     created: Number(x.created) || 0 })) : [];
   out.wishes = Array.isArray(d.wishes) ? d.wishes.filter(x => x && typeof x.name === 'string').slice(0, 100).map(x => ({
@@ -2154,21 +2164,23 @@ function cardsCard() {
 function cardForm(id) {
   const c = id ? S.cards.find(x => x.id === id) : null, td = ymd(today());
   document.getElementById('modal').innerHTML = `<div class="overlay" data-act="closeBg"><div class="sheet" role="dialog" aria-modal="true"><h2>${c ? esc(c.name) : 'Add a credit card'}</h2>
+        ${c?progress162(c):''}
+      ${c && c.owed > 0 ? `<button type="button" class="btn primary wide" data-act="cardPay" data-id="${esc(c.id)}">Record payment</button>` : ''}
     <form id="cardForm" data-id="${c ? esc(c.id) : ''}">
       <div class="split"><label class="f">Last 4 digits<input type="text" name="last14" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" placeholder="Optional" value="${esc(c?.last14||'')}"></label><label class="f">Card colour<select name="tone14">${['Emerald','Indigo','Ocean','Berry'].map((n,i)=>`<option value="${i}" ${i===(c?.tone14??(c?S.cards.indexOf(c):S.cards.length)%4)?'selected':''}>${n}</option>`).join('')}</select></label></div>
       <label class="f"><span>Card name</span><input type="text" name="name" maxlength="40" required value="${c ? esc(c.name) : ''}" placeholder="e.g. Visa or Amex"></label>
-      <div class="split"><label class="f"><span>Amount to pay</span><input class="amountin" type="number" name="owed" min="0" step="0.01" inputmode="decimal" value="${c && c.owed ? c.owed : ''}" placeholder="0.00"></label>
+      <div class="split"><label class="f"><span>Current balance</span><input class="amountin" type="number" name="owed" min="0" step="0.01" inputmode="decimal" value="${c && c.owed ? c.owed : ''}" placeholder="0.00"></label>
       <label class="f"><span>Due date</span><input type="date" name="due" value="${c ? c.due : ''}"></label></div>
       <label class="f"><span>Credit limit (optional)</span><input type="number" name="creditLimit" min="0.01" step="0.01" inputmode="decimal" value="${c?.creditLimit||''}" placeholder="e.g. 3000"></label>
       <label class="check"><input type="checkbox" name="monthly" ${!c || c.monthly ? 'checked' : ''}> Due on the same day every month</label>
-      <p class="sub">Enter what you owe now. Available credit is estimated from your limit minus what you owe. Update the amount here after purchases.</p>
-      ${c && c.owed > 0 ? `<button type="button" class="btn primary wide" data-act="cardPay">Mark ${money(c.owed)} as paid</button>` : ''}
+      <p class="sub">Changing the balance starts a new payment progress bar. Past payments stay in history. Save edits before recording a payment.</p>
+      ${c?.pays.length?'<details><summary>Payment history</summary>'+c.pays.slice(-60).reverse().map(x=>vrow(esc(x.date),money(x.amount))).join('')+'</details>':''}
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${c ? '<button type="button" class="btn danger" data-act="cardDel" style="margin-right:auto">Delete card</button>' : '<button type="button" class="btn" data-act="closeModal">Cancel</button>'}<button class="btn ${c && c.owed > 0 ? '' : 'primary'}">Save</button></div>
     </form></div></div>`;
 }
 function payCard(c, amount) {
   const pay = { date: ymd(today()), amount, at: Date.now(), by: myDeviceId() };
-  c.pays.push(pay); c.owed = Math.max(0, Math.round((c.owed - amount) * 100) / 100);
+  c.pays.push(pay); c.paid162=(paid162(c)+cents10(amount))/100; c.owed=(cents10(c.owed)-cents10(amount))/100;
   if (c.owed === 0 && c.monthly && c.due) { const d = parse(c.due), n = new Date(d.getFullYear(), d.getMonth() + 1, 1); c.due = ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(d.getDate(), new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate()))); }
   return pay;
 }
@@ -3874,15 +3886,8 @@ document.addEventListener('click', e => {
     case 'goDay': { list14=false;monthOpen12=false;const d = parse(el.dataset.day); closeModal(); ui.tab = 'planner'; ui.week = weekStart(d); ui.planDay = el.dataset.day; render(); window.scrollTo(0, 0); break; }
     case 'cardEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; cardForm(el.dataset.id); break; }
     case 'cardDel': { const f = document.getElementById('cardForm'), c = S.cards.find(x => x.id === f.dataset.id); if (c && confirm(`Delete ${c.name}? Payments you already made stay counted.`)) { S.cards = S.cards.filter(x => x !== c); save(); closeModal(); render(); toast(`${esc(c.name)} deleted`); } break; }
-    case 'cardPay': {
-      const f = document.getElementById('cardForm'), c = S.cards.find(x => x.id === f.dataset.id); if (!c) break;
-      if(!f.creditLimit.reportValidity())break;
-      c.creditLimit=num(f.creditLimit.value)||undefined;
-      const v = num(f.owed.value) || c.owed; c.owed = v; const before = JSON.stringify(c), pay = payCard(c, v);
-      save(); closeModal(); render();
-      toast(`${esc(c.name)} paid: ${money(v)}${c.monthly && c.due ? ` · next due ${shortDue(c.due)}` : ''}`, 6000, 'Undo', () => { const cc = S.cards.find(x => x.id === c.id); if (cc) { Object.assign(cc, JSON.parse(before)); save(); render(); toast('Payment undone'); } });
-      break;
-    }
+    case 'cardPay': payment162(S.cards.find(x=>x.id===id));break;
+    case 'full162': {const f=el.closest('form');f.elements.payment.value=(Number(f.dataset.balance)/100).toFixed(2);preview162(f);break}
     case 'envEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; envForm(el.dataset.id); break; }
     case 'envDel': { const f = document.getElementById('envForm'), e = S.envelopes.find(x => x.id === f.dataset.id); if (e && confirm(`Delete the "${e.name}" envelope? Your expenses stay.`)) { S.envelopes = S.envelopes.filter(x => x !== e); save(); closeModal(); render(); toast('Envelope deleted'); } break; }
     case 'wishEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; wishForm(el.dataset.id); break; }
@@ -4030,12 +4035,12 @@ document.addEventListener('submit', e => {
     const q = f.q.value; f.q.value = ''; askSend(q);
     const nf = document.querySelector('#askForm input'); if (nf) nf.focus();
   } else if (f.id === 'envForm') { saveEnvForm(f);
-  } else if (f.id === 'cardForm') {
+  } else if (f.id === 'payment162') {record162(f)} else if (f.id === 'cardForm') {
     const name = f.name.value.trim(); if (!name) return;
     if(/(?:\d[ -]?){8,}/.test(name))return toast('Use a nickname instead of the card number');
     const v = { name,last14:f.last14.value||undefined,tone14:Number(f.tone14.value), creditLimit:num(f.creditLimit.value)||undefined, owed: num(f.owed.value), due: DATE_RE.test(f.due.value) ? f.due.value : '', monthly: f.monthly.checked };
     let c = S.cards.find(x => x.id === f.dataset.id);
-    if (!c) { c = { id: uid(), pays: [], created: Date.now(), ...v }; S.cards.push(c); } else Object.assign(c, v);
+    if (!c) { c = { id: uid(), pays: [], created: Date.now(), ...v }; S.cards.push(c); } else {if(c.owed!==v.owed)c.paid162=0; Object.assign(c, v);}
     save(); closeModal(); render(); toast(`${esc(name)} saved`);
   } else if (f.id === 'balForm') {
     const v = Number(f.amount.value); if (!isFinite(v) || f.amount.value === '') return toast('Enter an amount');
@@ -6066,11 +6071,46 @@ function home14(){
  '<div class="actions14"><button class="btn primary" data-x11="quick">'+symbol15('add',18)+' Add expense</button><button class="btn" data-ui14="income">'+symbol15('income',18)+' Income</button></div>'+
  prefs14.order.filter(k=>!prefs14.hide.includes(k)).map(k=>cards[k].replace('class="','data-widget16="'+k+'" class="')).join('')+'</div>';
 }
+function paid162(c){return cents10(c.paid162||0)}
+function progress162(c){
+ const paid=paid162(c),due=cents10(c.owed),total=due+paid;
+ return '<div class="ledger162">'+vrow('Original balance',dollars(total))+vrow('Already paid',dollars(paid))+vrow('Remaining',dollars(due))+'</div>'
+}
+function payment162(c){
+ if(!c||!c.owed)return;
+ if(shield)return toast('Show amounts to record a payment');
+ panel('Record payment','<h3>'+esc(c.name)+'</h3>'+progress162(c)+'<form id="payment162" data-nodraft="true" data-id="'+esc(c.id)+'" data-balance="'+cents10(c.owed)+'"><label class="f">Amount paid<input name="payment" required type="number" min="0.01" max="'+c.owed+'" step="0.01" inputmode="decimal" placeholder="0.00"></label><button class="linkbtn" type="button" data-act="full162">Use full balance</button><div class="preview162" role="status"></div><p class="sub">Record a payment you already made. This updates your tracked account balance without adding another expense. No money is sent.</p><button class="btn primary wide" type="submit">Save payment</button></form>');
+ const f=document.getElementById('payment162');
+ f.elements.payment.oninput=()=>preview162(f);preview162(f);
+}
+function preview162(f){
+ const v=f.elements.payment,left=Number(f.dataset.balance)-cents10(num(v.value));
+ f.querySelector('.preview162').innerHTML=left<0?'Payment exceeds the balance':v.value&&!v.validity.valid?'Enter a positive amount with up to two decimal places':vrow('After payment',dollars(left));
+ f.querySelector('[type=submit]').disabled=!v.validity.valid
+}
+function record162(f){
+ const c=S.cards.find(x=>x.id===f.dataset.id);
+ if(!c||shield||!f.isConnected||Number(f.dataset.balance)!==cents10(c.owed)){closeModal();return toast('Reopen the card to check its current balance')}
+ const a=Number(f.elements.payment.value);
+ if(!f.reportValidity()||!(a>0&&a<=c.owed)||num(a)!==a)return toast('Check the payment amount');
+ const before=JSON.stringify(c);
+ payCard(c,a);
+ const after=JSON.stringify(c);
+ save();closeModal();render();
+ toast(money(a)+' paid · '+(c.owed?money(c.owed)+' remaining':'Paid in full'),7000,'Undo',()=>{
+ const card=S.cards.find(x=>x.id===c.id);
+ if(JSON.stringify(card)!==after)return toast('Card changed. Review the balance first.');
+ Object.assign(card,JSON.parse(before));if(!JSON.parse(before).paid162)delete card.paid162;
+ save();render();toast('Payment undone')
+ })
+}
 function wallet14(){
  if(!feat('cards')||!S.cards.length)return '';
  return '<section><div class="cardhead"><h2>My cards</h2><button class="linkbtn" data-act="cardEdit">＋ Card</button></div><div class="rail14 wallet14">'+S.cards.map((c,i)=>{
- const p=c.creditLimit?Math.round(c.owed/c.creditLimit*100):0,days=c.due?Math.round((parse(c.due)-today())/864e5):null;
- return '<button class="plastic14 tone'+(c.tone14??i%4)+'" data-act="cardEdit" data-id="'+esc(c.id)+'">'+lines15()+'<span>'+chip15()+esc(c.name.replace(/(?:\d[ -]?){8,}/g,x=>'•••• '+x.replace(/\D/g,'').slice(-4)))+'<small>•••• '+(shield?'':esc(c.last14||''))+'</small></span><small>Outstanding</small><strong>'+money(c.owed)+'</strong><span>Available '+(c.creditLimit?dollars(available122(c)):'—')+'<small>'+(c.creditLimit&&!shield?p+'% used':'')+'</small></span>'+progress14(p,100)+'<small>'+(c.owed?days===null?'No due date':days<0?-days+' days overdue':days===0?'Due today':'Due in '+days+' days · '+shortDue(c.due):'Paid in full')+'</small></button>'
+ const paid=paid162(c),total=paid+cents10(c.owed),pct=total?Math.round(paid/total*100):0,id=esc(c.id);
+ const days=c.due?dateGap16(c.due,ymd(today())):null;
+ const due=!c.owed?'Paid in full':days===null?'No due date':days<0?'Overdue · '+shortDue(c.due):days===0?'Due today':'Due '+shortDue(c.due);
+ return '<article class="plastic14 tone'+(c.tone14??i%4)+'">'+lines15()+'<span>'+chip15()+'<b>'+esc(c.name.replace(/(?:\\d[ -]?){8,}/g,x=>'•••• '+x.replace(/\\D/g,'').slice(-4)))+'</b><small>'+(shield||!c.last14?'':'•• '+esc(c.last14))+'</small></span><div class="due162"><small>Remaining balance</small><small>'+due+'</small></div><strong>'+money(c.owed)+'</strong><div class="due162"><small>Paid '+dollars(paid)+'</small><small>of '+dollars(total)+'</small></div>'+progress14(shield?0:pct,100)+(c.creditLimit?'<small>Available '+dollars(available122(c))+(shield?'':' · '+Math.round(c.owed/c.creditLimit*100)+'% used')+'</small>':'')+'<div class="actions162">'+(c.owed?'<button data-act="cardPay" data-id="'+id+'">Record payment</button>':'')+'<button data-act="cardEdit" data-id="'+id+'">Details</button></div></article>'
  }).join('')+'</div></section>';
 }
 function analysis14(){
