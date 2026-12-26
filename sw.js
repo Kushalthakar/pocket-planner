@@ -2,9 +2,9 @@
 // Its only job is to keep a copy of the app's own files so the app opens offline.
 // It never reads, stores or sends your expenses, tasks, notes or chat, and it fetches nothing from other websites.
 // Updates are manual: a new version installs only after you tap "Check for updates" in Settings.
-const VERSION = '16.0.0';   // major.minor.patch
+const VERSION = '16.0.1';   // major.minor.patch
 const CACHE = 'pocket-planner-v' + VERSION;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './ocr/eng.traineddata', './ocr/tesseract-core-lstm.js', './ocr/tesseract-core-lstm.wasm', './ocr/tesseract.min.js', './ocr/worker.min.js'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 async function allowedToInstall() {
   const keys = await caches.keys();
   const installed = keys.map(k => (k.match(/^pocket-planner-v(\d+)(?:\.\d+\.\d+)?$/) || [])[1]).filter(Boolean).map(Number);   // major numbers

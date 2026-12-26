@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Privacy: this policy blocks every network request. The app cannot send data anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; media-src mediastream: blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; media-src mediastream: blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#F3F6F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1172,7 +1172,7 @@ body.quiet16{--mist:var(--bg)}
 #add16{border:0;border-radius:50%;display:grid;place-items:center;flex:none;width:37px;height:37px;color:var(--accent-ink);background:var(--accent);box-shadow:0 2px 7px #0c393527,inset 0 1px 2px #fff4}
 body .tools16{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
 body .tools16 button,body .focus16 button,body .note16 .pick11,.cluster16 .pick11,#view .clean12 [data-v16=steps],#capture16 .pick11{font-size:13px;font-weight:580;background:var(--accent-soft);border:none;color:var(--accent);padding:9px 12px;border-radius:13px}
-.quick16{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.quick16 button:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:52px}.quick16{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .quick16 button{display:grid;justify-items:center;gap:9px;min-height:84px;background:var(--bg);border-radius:18px;border:1px solid var(--rule15);padding:15px 0;font-size:14px;color:var(--ink)}
 .quick16 svg{color:var(--accent)}
 .note16{margin:-5px 0 14px;padding:0 4px;color:var(--muted);font-size:13px}
@@ -1241,7 +1241,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '16.0.0';
+const APP_VERSION = '16.0.1';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1700,7 +1700,7 @@ function money12(){
  const d=today(),a=dailyAllowance(d),bal=balanceNow(),recent=S.tx.filter(x=>x.date<=ymd(d)).sort(sortTx).slice(0,5);
  const tile=(ico,title,value,action)=>`<button class="tile12" ${action}><span>${icon12(ico,19)}${icon12('arrow',14)}</span>${title}<b>${value}</b></button>`;
  return `<div class="col"><div class="vhead"><h2>Money</h2>${link12('summary','Insights ›')}</div>
- ${tools16(btn16('plan','Money plan'),btn16('report','Weekly report'),btn16('receipt','Scan receipt'))}
+ ${tools16(btn16('plan','Money plan'),btn16('report','Weekly report'))}
  <div class="tiles12">${tile('wallet','Account balance',bal?money(bal.now):'Set balance','data-act="balanceSheet"')}${tile('spent','Spent this month',dollars(a.prior+a.used),'data-do12="month"')}
  ${S.cards.length?'':credit122()}
  ${tile('goal','Savings jars',money(S.wishes.filter(x=>!x.done).reduce((n,x)=>n+x.saved,0)),'data-act="tab" data-tab="goals12"')}${tile('bills','Bills left this month',dollars(a.reserve),'data-act="tab" data-tab="bills12"')}</div>
@@ -6195,7 +6195,7 @@ document.addEventListener('focusin',keyboard14);document.addEventListener('focus
 
 const opt16={minimal:false,adaptive:true,background:true,swipes:true,roll:false,remind:true,weekly:true,...readPref('options16',{})};
 const places16=['today','money','ask','planner','settings'],scroll16={},bio16=KEY+'.passkey16';
-let page16=60,hist16='',focus16=null,voice16=null,scanner16=null,cache16=null,active16='',run16=0;
+let page16=60,hist16='',focus16=null,voice16=null,cache16=null,active16='';
 const btn16=(action,text,v='')=>'<button type="button" class="pick11" data-v16="'+action+'" data-val16="'+esc(v)+'">'+text+'</button>';
 const tools16=(...items)=>'<div class="tools16">'+items.join('')+'</div>';
 const dateGap16=(x,y)=>Math.round((parse(x)-parse(y))/864e5);
@@ -6307,7 +6307,7 @@ function bar16(){
  return '<button id="add16" aria-label="Quick add" data-v16="add">'+symbol15('add',23)+'</button>'
 }
 function quick16(){
- panel('Quick add','<div class="quick16">'+[['expense','spent','Expense'],['income','income','Income'],['task','calendar','Task'],['reminder','bills','Reminder'],['receipt','book','Receipt'],['voice','spark','Voice']].map(([k,i,n])=>btn16(k,symbol15(i)+n)).join('')+'</div><p class="sub">Reminders appear in your planner. Voice and receipt entries are reviewed before saving.</p>')
+ panel('Quick add','<div class="quick16">'+[['expense','spent','Expense'],['income','income','Income'],['task','calendar','Task'],['reminder','bills','Reminder'],['voice','spark','Voice']].map(([k,i,n])=>btn16(k,symbol15(i)+n)).join('')+'</div><p class="sub">Reminders appear in your planner. Voice entries are reviewed before saving.</p>')
 }
 
 
@@ -6347,40 +6347,9 @@ function assistant16(raw,s){
  botSay('<span class="sub">'+p.label+'</span><br><b>'+dollars(r.total)+' · '+r.rows.length+(r.rows.length===1?' purchase':' purchases')+'</b><br>'+esc([f.shop,catById(f.cat)?.name,f.exclude?.length?'Excluding '+f.exclude.join(', '):'',f.over!=null?'Above '+f.over:'',f.under!=null?'Below '+f.under:''].filter(Boolean).join(' · '))+
  r.rows.sort(sortTx).slice(0,10).map(x=>vrow(esc(x.note)+' · '+x.date,money(x.amount))).join('')+(r.rows.length>10?'Showing latest 10.':'')+bars13('By category',r.groups),[chip('What about last month?')]);
 }
-function receipt16(text){
- const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const label=lines.find(x=>/[a-z]{3}/i.test(x)&&!/receipt|invoice|^\d|total|thank you/i.test(x))||'';
- const sums=lines.filter(x=>!/(sub\s*total|tax|change|cash|discount|savings|tip|balance forward)/i.test(x)&&/\b(total|amount due|balance due|paid|grand total)\b/i.test(x));
- const amount=sums.map(x=>x.match(/\d[\d,]*[.,]\d{2}\b/g)?.at(-1)).filter(Boolean).at(-1);
- const iso=text.match(/\b(20\d\d)[\/-](\d\d)[\/-](\d\d)\b/);
- const date=iso?iso.slice(1).join('-'):'';
- return {note:label.slice(0,70),amount:amount?num(amount.replace(/,(\d\d)$/,'.$1').replace(/,/g,'')):0,date:date&&ymd(parse(date))===date?date:''};
-}
-function capture16(voice=false){
- panel(voice?'Voice entry':'Scan a receipt','<div id="capture16">'+(voice?'<p class="sub">Use on-device English speech recognition where available, or tap the text box and use keyboard dictation. Your keyboard’s privacy settings apply.</p>'+btn16('listen','Start listening'):'<p class="sub">Choose a clear English receipt. The photo is processed on this device. Check the store, total and date before saving.</p><input id="photo16" type="file" accept="image/*" aria-label="Receipt photo">')+
- '<p id="status16" role="status"></p><label class="f">'+(voice?'Spoken entry':'Receipt text')+'<textarea id="text16" rows="5" placeholder="'+(voice?'Coffee $5 yesterday':'Or paste text from your photo')+'"></textarea></label>'+tools16(btn16(voice?'spoken':'parsed','Review entry'),voice?btn16('send','Use in assistant'):'')+'</div>');
-}
-let engine16;
-async function read16(file){
- const status=document.getElementById('status16'),box=document.getElementById('text16');if(!file||!box)return;
- const key=++run16;
- status.textContent='Reading image…';
- let worker;
- try{
-  if(file.size>24*1024*1024)throw Error();
-  const bitmap=await createImageBitmap(file),scale=Math.min(2,2100/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
-  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-  if(!window.Tesseract)await(engine16??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='./ocr/tesseract.min.js';script.onload=resolve;script.onerror=()=>{engine16=null;reject(Error())};document.head.append(script)}));
-  const base=new URL('./ocr/',location.href).href;
-  if(!box.isConnected||key!==run16)return;
-  worker=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',workerBlobURL:false,corePath:base+'tesseract-core-lstm.js',langPath:base.slice(0,-1),gzip:false,cacheMethod:'none',logger:m=>{if(key===run16)status.textContent=m.status==='recognizing text'?'Reading · '+Math.round(m.progress*100)+'%':'Preparing scanner…'}});
-  if(!box.isConnected||key!==run16)return;
-  scanner16=worker;await worker.setParameters({tessedit_pageseg_mode:'6'});
-  const result=await worker.recognize(canvas);
-  if(box.isConnected&&key===run16){box.value=result.data.text;status.textContent='Check the text, then review the entry.'}
- }catch{if(key===run16)status.textContent='Could not read that image. Try a smaller JPEG or paste the receipt text.'}
- finally{if(scanner16===worker)scanner16=null;worker?.terminate()}
+function capture16(){
+ panel('Voice entry','<div id="capture16"><p class="sub">Use on-device English speech recognition where available, or tap the text box and use keyboard dictation. Your keyboard’s privacy settings apply.</p>'+btn16('listen','Start listening')+
+ '<p id="status16" role="status"></p><label class="f">Spoken entry<textarea id="text16" rows="5" placeholder="Coffee $5 yesterday"></textarea></label>'+tools16(btn16('spoken','Review entry'),btn16('send','Use in assistant'))+'</div>');
 }
 async function listen16(){
  const status=document.getElementById('status16'),box=document.getElementById('text16');
@@ -6393,7 +6362,7 @@ async function listen16(){
   speech.onend=()=>{if(voice16===speech)voice16=null};speech.start();status.textContent='Listening…';
  }catch{status.textContent='Use your keyboard microphone to dictate below.';box.focus()}
 }
-function cancelMedia16(){run16++;voice16?.abort();voice16=null;scanner16?.terminate();scanner16=null}
+function cancelMedia16(){voice16?.abort();voice16=null}
 function privacy16(){
  return '<p class="sub">Your passcode remains available. Use only on a device you control. Removing the local link does not remove a passkey saved by your device.</p>';
 }
@@ -6477,7 +6446,7 @@ document.addEventListener('change',e=>{
   const item=S.tasks.find(t=>t.id===x.dataset.parent16),step=item?.steps16?.[Number(x.dataset.step16)];
   if(step){step.done=x.checked;save();for(const b of document.querySelectorAll('[data-v16=steps]'))if(b.dataset.val16===item.id)b.textContent=stepLabel16(item)}
  }
- if(x.id==='photo16')read16(x.files?.[0]);
+
  if(x.id==='file16')verify16(x.files?.[0])
 });
 function stepLabel16(x){return x.steps16.filter(p=>p.done).length+'/'+x.steps16.length+' steps'}
@@ -6518,16 +6487,13 @@ document.addEventListener('click',e=>{
  case 'stop':focus16=null;document.querySelectorAll('[data-clock16]').forEach(el=>el.textContent='Focus timer');break;
  case 'steps':return subtasks16(v);
  case 'edit':return taskEditor(S.tasks.find(t=>t.id===v));
- case 'voice':case 'receipt':return capture16(k==='voice');
+ case 'voice':return capture16();
  case 'listen':return listen16();
- case 'spoken':case 'send':case 'parsed':{
+ case 'spoken':case 'send':{
   const text=document.getElementById('text16').value.trim();if(!text)return toast('Add some text first');
   cancelMedia16();
   if(k==='send'){if(shield)return toast('Show amounts first');closeModal();ui.tab='ask';render();const q=document.querySelector('#askForm input');q.value=text.slice(0,300);q.focus();return}
-  if(k==='spoken')return reviewFast(text.replace(/(\d+)\s+dollars? and (\d+)\s+cents?/i,(_,a,b)=>a+'.'+b.padStart(2,'0')));
-  const data=receipt16(text);entry14();const f=document.getElementById('entry14');
-  f.elements.amount.value=data.amount||'';f.elements.note.value=data.note;if(data.date)f.elements.date.value=data.date;select14(f,'date',f.elements.date.value);guess14(f);
-  return toast('Check the amount, date and category before saving.')
+  return reviewFast(text.replace(/(\d+)\s+dollars? and (\d+)\s+cents?/i,(_,a,b)=>a+'.'+b.padStart(2,'0')));
  }
  case 'bio':return devicePanel16();
  case 'check':return panel('Check an encrypted backup','<p>Select your exported JSON file to test recovery without replacing your data.</p><input aria-label="Backup file" type="file" id="file16" accept=".json,application/json">');
