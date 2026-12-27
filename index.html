@@ -1419,7 +1419,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '16.3.0';
+const APP_VERSION = '16.4.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1556,11 +1556,12 @@ function normalize(d) {
   }
   out.sync = { stamps: {}, tombs: {} };
   if (d.sync && typeof d.sync === 'object') for (const f of ['stamps', 'tombs']) { const o = d.sync[f]; if (o && typeof o === 'object') for (const k in o) if (typeof o[k] === 'number' && isFinite(o[k])) out.sync[f][k] = o[k]; }
+  if(s.house166&&typeof s.house166==='object')out.settings.house166=Object.fromEntries(Object.entries(s.house166).filter(([k,v])=>/^\d{4}-(0[1-9]|1[012])$/.test(k)&&Number.isFinite(v)&&v>=0).map(([k,v])=>[k,num(v)]));
   if(Array.isArray(s.debits165))out.settings.debits165=s.debits165.filter(c=>c&&typeof c.id==='string'&&c.id.startsWith('@debit:')&&typeof c.name==='string').map(c=>({id:c.id,name:c.name.slice(0,40),last14:/^[0-9]{4}$/.test(c.last14||'')?String(c.last14):''}));
   if(s.plans164&&typeof s.plans164==='object'){
  out.settings.plans164={};
  for(const [k,v] of Object.entries(s.plans164))if(/^\d{4}-(0[1-9]|1[012])$/.test(k)&&v&&typeof v==='object'){
- const plan={};for(const field of ['pay','goal'])if(Number.isFinite(v[field])&&v[field]>=0)plan[field]=num(v[field]);
+ const plan={};for(const field of ['pay','other','goal'])if(Number.isFinite(v[field])&&v[field]>=0)plan[field]=num(v[field]);
  if(Object.keys(plan).length)out.settings.plans164[k]=plan
  }}
  reconcile163(out);return out;
@@ -1814,23 +1815,23 @@ function forecast164(d=next164()){
  }
  items.sort((a,b)=>a.day.localeCompare(b.day));
  const bills=sum('Bills'),subs=sum('Subscriptions'),cards=sum('Card payments'),other=sum('Other expenses');
- const base=cents10(baseIncome(d)),extra=cents10(incomeBetween(start,end)),goal=cents10(target164(d)),fixed=bills+subs+cards+other;
+ const base=cents10(mine166(d)),second=cents10(other166(d)),extra=cents10(incomeBetween(start,end)),goal=cents10(target164(d)),fixed=bills+subs+cards+other;
  const cap=feat('limits')&&S.settings.monthlyLimit?Math.max(0,cents10(S.settings.monthlyLimit)-bills-subs-other):Infinity;
- return {key,name,items,bills,subs,cards,other,base,extra,goal,fixed,cap,days:parse(end).getDate()}
+ return {key,name,items,bills,subs,cards,other,base,second,extra,goal,fixed,cap,days:parse(end).getDate()}
 }
 function result164(p,base=p.base,goal=p.goal){
- const net=base+p.extra-p.fixed-goal,free=Math.max(0,Math.min(net,p.cap));
+ const net=base+p.second+p.extra-p.fixed-goal,free=Math.max(0,Math.min(net,p.cap));
  return {net,free,day:Math.floor(free/p.days),week:Math.floor(free*7/p.days)}
 }
 function tile164(){
  const p=forecast164(),r=result164(p);
- return (S.settings.plans164?.[monthKey(today())]?'<button class="linkbtn" data-v16="this164">Edit this month’s saved plan ›</button>':'')+'<button class="future164" data-v16="future"><span>Next month · '+p.name+'<b>'+(!p.base&&!p.extra?'Plan your income':r.net<0?dollars(-r.net)+' short':dollars(r.free)+' to spend')+'</b><small>Income '+dollars(p.base+p.extra)+' · Savings target '+dollars(p.goal)+'</small></span>'+icon12('arrow',20)+'</button>'
+ return (S.settings.plans164?.[monthKey(today())]?'<button class="linkbtn" data-v16="this164">Edit this month’s saved plan ›</button>':'')+'<button class="future164" data-v16="future"><span>Next month · '+p.name+'<b>'+(!p.base&&!p.second&&!p.extra?'Plan your income':r.net<0?dollars(-r.net)+' short':dollars(r.free)+' to spend')+'</b><small>Income '+dollars(p.base+p.second+p.extra)+' · Savings target '+dollars(p.goal)+'</small></span>'+icon12('arrow',20)+'</button>'
 }
 function output164(p,base,goal){
  const r=result164(p,base,goal);
  return '<div class="future164"><span>Available to spend<b>'+dollars(r.free)+'</b><small>'+dollars(r.day)+' / day · '+dollars(r.week)+' / week</small></span></div>'+
  (r.net<0?'<p class="badtxt">'+dollars(-r.net)+' short. Maximum savings after commitments are '+dollars(Math.max(0,r.net+goal))+'.</p>':r.net>p.cap?'<p class="sub">Your monthly spending limit reduces this allowance.</p>':'')+
- vrow('Expected income',dollars(base+p.extra))+vrow('Total commitments',dollars(p.fixed))+vrow('Savings target',dollars(goal))
+ vrow('Your income',dollars(base))+vrow('Other person',dollars(p.second))+vrow('Expected income',dollars(base+p.second+p.extra))+vrow('Total commitments',dollars(p.fixed))+vrow('Savings target',dollars(goal))
 }
 function open164(d=next164()){
  if(shield)return toast('Show amounts to edit your plan');
@@ -1841,19 +1842,48 @@ function open164(d=next164()){
  return rows.length?'<details class="list164" open><summary>'+k+' · '+dollars(total)+'</summary>'+rows.map(x=>vrow(esc(shortDue(x.day))+' · '+esc(x.title),dollars(x.n))).join('')+'</details>':vrow(k,dollars(0))
  }).join('');
  const s=S.settings,auto=cents10(scheduled164(d)),defaultGoal=cents10(feat('savings')?s.savingsGoal:0);
- panel(p.name+' plan','<form data-nodraft id="future164"><div aria-live="polite" id="out164">'+output164(p,p.base,p.goal)+'</div><div class="split">'+field('pay','Base income',saved?.pay,auto/100)+field('goal','Savings target',saved?.goal,defaultGoal/100)+'</div><p class="sub">Leave fields blank to follow your usual pay and savings settings. Changes apply only to '+p.name+'.</p>'+(p.extra?vrow('Extra income entries',dollars(p.extra)):'')+'<button class="btn primary wide">Save plan</button></form><h3>Monthly commitments</h3>'+groups+'<p class="sub">Estimates exclude cash carried over from earlier months. Card payments reserve existing balances due that month. Purchases for that month are counted separately once. No money is moved.</p>'+tools16(btn16('bills164','Manage bills & subscriptions')));
+ panel(p.name+' plan','<form data-nodraft id="future164"><div aria-live="polite" id="out164">'+output164(p,p.base,p.goal)+'</div><div class="split">'+field('pay','Your income',saved?.pay,auto/100)+field('other','Other person',saved?.other,usual166(d))+'</div><div>'+field('goal','Savings target',saved?.goal,defaultGoal/100)+'</div><p class="sub">Leave fields blank to follow your usual pay and savings settings. Changes apply only to '+p.name+'.</p>'+(p.extra?vrow('Extra income entries',dollars(p.extra)):'')+'<button class="btn primary wide">Save plan</button></form><h3>Monthly commitments</h3>'+groups+'<p class="sub">Estimates exclude cash carried over from earlier months. Card payments reserve existing balances due that month. Purchases for that month are counted separately once. No money is moved.</p>'+tools16(btn16('bills164','Manage bills & subscriptions')));
  const f=document.getElementById('future164'),x=f.elements;
  const read=k=>x[k].value===''?undefined:num(x[k].value);
- f.oninput=()=>{document.getElementById('out164').innerHTML=f.checkValidity()?output164(p,read('pay')==null?auto:cents10(read('pay')),read('goal')==null?defaultGoal:cents10(read('goal'))):'Enter a valid amount.'};
+ f.oninput=()=>{document.getElementById('out164').innerHTML=f.checkValidity()?output164({...p,second:cents10(read('other')??usual166(d))},read('pay')==null?auto:cents10(read('pay')),read('goal')==null?defaultGoal:cents10(read('goal'))):'Enter a valid amount.'};
  f.onsubmit=e=>{
   e.preventDefault();if(!unlocked||!f.isConnected)return;
   const plans=S.settings.plans164??={},v={};
-  for(const k of ['pay','goal'])if(read(k)!=null)v[k]=read(k);
+  for(const k of ['pay','other','goal'])if(read(k)!=null)v[k]=read(k);
   if(Object.keys(v).length)plans[p.key]=v;else delete plans[p.key];
   save();closeModal();render();toast(p.name+' plan saved')
  }
 }
-function baseIncome(d){return S.settings.plans164?.[monthKey(d)]?.pay??scheduled164(d)}
+function usual166(d){
+ const rows=S.settings.house166||{},k=monthKey(d);
+ return rows[Object.keys(rows).filter(x=>x<=k).sort().pop()]||0
+}
+function other166(d){return S.settings.plans164?.[monthKey(d)]?.other??usual166(d)}
+function mine166(d){return S.settings.plans164?.[monthKey(d)]?.pay??scheduled164(d)}
+function baseIncome(d){return (cents10(mine166(d))+cents10(other166(d)))/100}
+function store166(n){
+ const s=S.settings,k=monthKey(today()),v=num(n);
+ if(v!==usual166(today()))(s.house166??={})[k]=v
+}
+function field166(){
+ return '<label class="f">Other person’s monthly income<input type="number" min="0" step=".01" inputmode="decimal" name="other166" value="'+(usual166(today())||'')+'" placeholder="0.00"></label><p class="sub">Included in the household budget from this month onward. Leave blank to stop. Only enter income you haven’t already recorded.</p>'
+}
+function totals166(d,mine=mine166(d),other=other166(d)){
+ const extra=incomeBetween(...monthRange(d)),total=cents10(mine)+cents10(other);
+ return vrow('Your income',money(mine))+vrow('Other person',money(other))+vrow('Combined pay',dollars(total))+(extra?vrow('Extra entries',money(extra))+vrow('Total income',dollars(total+cents10(extra))):'')
+}
+function household166(){
+ if(shield)return toast('Show amounts before editing income');
+ const d=today(),s=S.settings,k=monthKey(d),plan=s.plans164?.[k],monthly=s.payFreq==='monthly';
+ panel('Household income','<form id="house166" data-nodraft><div class="ledger162" id="totals166" aria-live="polite">'+totals166(d)+'</div>'+
+ (monthly?'<label class="f">Your monthly take-home pay<input name="own166" type="number" min="0" step=".01" inputmode="decimal" value="'+(s.monthlyIncome||'')+'" placeholder="0.00"></label>':'<p class="sub">Your pay follows your existing pay schedule.</p>')+
+ field166()+(plan?.pay!=null||plan?.other!=null?'<p class="sub">This month uses a saved override. Edit the saved plan to change it.</p>'+btn16('this164','Edit this month’s plan'):'')+
+ '<p class="sub">The second income is a budget estimate. It does not create a bank deposit. Anyone sharing this planner can see these amounts.</p><button class="btn primary wide">Save household income</button></form>');
+ const f=document.getElementById('house166'),x=f.elements;
+ f.oninput=()=>{document.getElementById('totals166').innerHTML=totals166(d,plan?.pay??(monthly?num(x.own166.value):scheduled164(d)),plan?.other??num(x.other166.value))};
+ f.onsubmit=e=>{e.preventDefault();if(!unlocked||!f.isConnected)return;if(monthly)s.monthlyIncome=num(x.own166.value);store166(x.other166.value);save();closeModal();render();toast('Household income saved')}
+}
+
 function scheduled164(d) {
   if (monthKey(d) < firstDataMonth()) return 0;
   const s = S.settings;
@@ -2015,7 +2045,7 @@ function money12(){
  <div class="tiles12">${tile('wallet','Account balance',bal?money(bal.now):'Set balance','data-act="balanceSheet"')}${tile('spent','Spent this month',dollars(a.prior+a.used),'data-do12="month"')}
  ${S.cards.length?'':credit122()}
  ${tile('goal','Savings jars',money(S.wishes.filter(x=>!x.done).reduce((n,x)=>n+x.saved,0)),'data-act="tab" data-tab="goals12"')}${tile('bills','Bills left this month',dollars(a.reserve),'data-act="tab" data-tab="bills12"')}</div>
- ${tile164()}${wallet14()}${strip15()}${debitWallet165()}
+ <button class="card" data-v16="house166" style="width:100%;text-align:left;color:var(--ink);font-size:15px"><span class="due162"><b>Household income</b><strong>${money(monthIncome(d))} ›</strong></span><span class="sub" style="display:block;margin-top:7px">You ${money(mine166(d))} · Other person ${money(other166(d))}${incomeBetween(...monthRange(d))?' · Includes extras':''}</span></button>${tile164()}${wallet14()}${strip15()}${debitWallet165()}
  ${shield?'':computeAlerts().slice(0,2).map(x=>`<button class="alert ${x.lvl} alertbtn" data-act="detail" data-kind="alerts"><span>${x.msg}</span><span>›</span></button>`).join('')}
  <section class="card"><div class="cardhead"><h2>Recent activity</h2>${link12('history','History ›')}</div>${recent.map(txRow).join('')||'<p class="sub">Your last five entries will appear here.</p>'}<button class="linkbtn" data-x11="quick">+ New entry</button></section>
  <div class="chips11">${link12('tools12','More tools','pick11')}${feat('shared')?link12('together12','Together','pick11'):''}${opt11('guide','Edit budget','','pick11')}</div></div>`
@@ -2311,7 +2341,7 @@ function incomeSheet() {
   const [a, b] = monthRange(ui.month), list = S.tx.filter(x => x.type === 'income' && x.date >= a && x.date <= b), base = baseIncome(ui.month);
   openListSheet(`Income · ${ui.month.toLocaleDateString(undefined, { month: 'long' })}`, list, {
     head: `<div class="sheettotal"><span class="sub">Total income</span><b style="color:var(--good)">${money(monthIncome(ui.month))}</b>
-      <span class="sub">${payOn() && paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate) ? `${paydaysIn(ui.month, S.settings.payFreq, S.settings.payDate).length} paycheques ${money(base)}` : `Monthly income ${S.settings.monthlyIncome ? money(base) : 'not set'}`}${list.length ? ` + extra ${money(incomeBetween(a, b))}` : ''}</span></div>`,
+      </div>${totals166(ui.month)}`, 
     empty: 'No extra income this month.',
     foot: `<div class="split" style="margin-top:14px"><button class="btn" data-act="tab" data-tab="settings" data-page="income">Change monthly income</button><button class="btn primary" data-act="addIncome">Add extra income</button></div>`
   });
@@ -3144,6 +3174,7 @@ function viewSummary() {
   if (isCur) {
     const mi = monthMoneyIn(m), bl = unpaidBills(mf, mt), bSum = bl.reduce((a, x) => a + x.amount, 0), mname = m.toLocaleDateString(undefined, { month: 'long' }), sd = ds => fmtDay(parse(ds), { month: 'short', day: 'numeric' });
     const lines = [['Received so far', mi.got, 'data-act="incomeSheet"']];
+    if(other166(m))lines.push(['Other person’s budget contribution',other166(m),'data-act="incomeSheet"']);
     if (mi.coming) lines.push([`Still coming in ${mname}`, mi.coming, '', mi.comingList.map(c => `${money(c.amount)} on ${sd(c.ds)}`).join(', ')]);
     lines.push(['Spent so far', -spent, `data-act="monthSheet" data-month="${key}"`]);
     lines.push([`Bills still to pay${bl.length ? ` (${bl.length})` : ''}`, -bSum, 'data-act="detail" data-kind="bills"']);
@@ -3486,12 +3517,12 @@ document.addEventListener('submit',e=>{
 
 function guide11(){
  const s=S.settings;
- panel('Daily budget',`<form id="guide11" data-nodraft><div id="stepOne11"><p class="sub">Step 1 of 2 · Your pay</p>${s.payFreq==='monthly'?`<label class="f">Monthly take-home pay<input name="base11" type="number" min="0" step=".01" inputmode="decimal" value="${s.monthlyIncome||''}" placeholder="0"></label><p class="sub">Leave out income you’ve already logged in History.</p>`:vrow('Estimated monthly pay',money(baseIncome(today())))}<button type="button" class="linkbtn" data-act="spage" data-kind="income">Change pay schedule or limits</button><div class="vline">${opt11('nextstep','Next →','','btn primary')}</div></div>
+ panel('Daily budget',`<form id="guide11" data-nodraft><div id="stepOne11"><p class="sub">Step 1 of 2 · Your pay</p>${s.payFreq==='monthly'?`<label class="f">Monthly take-home pay<input name="base11" type="number" min="0" step=".01" inputmode="decimal" value="${s.monthlyIncome||''}" placeholder="0"></label><p class="sub">Leave out income you’ve already logged in History.</p>`:vrow('Your estimated monthly pay',money(mine166(today())))}${field166()}<button type="button" class="linkbtn" data-act="spage" data-kind="income">Change pay schedule or limits</button><div class="vline">${opt11('nextstep','Next →','','btn primary')}</div></div>
  <div hidden id="stepTwo11"><p class="sub">Step 2 of 2 · Set money aside</p>${feat('savings')?`<label class="f">Monthly savings goal<input name="goal11" type="number" step=".01" min="0" inputmode="decimal" value="${s.savingsGoal||''}" placeholder="0"></label>`:'<button type="button" data-act="spage" data-kind="features" class="linkbtn">Enable savings in Features</button>'}${vrow('Bills already reserved',dollars(dailyAllowance(today()).reserve))}<p class="sub">Your remaining budget is spread across the days left this month.</p><div class="split">${opt11('prevstep','Back','','btn')}<button class="btn primary">Save budget</button></div></div></form>`)
 }
 function step11(next){
  const f=document.getElementById('guide11');
- if(next&&f.elements.base11&&!f.elements.base11.reportValidity())return;
+ if(next&&!f.elements.other166.reportValidity())return; if(next&&f.elements.base11&&!f.elements.base11.reportValidity())return;
  document.getElementById('stepOne11').hidden=next;
  document.getElementById('stepTwo11').hidden=!next
 }
@@ -3499,7 +3530,7 @@ document.addEventListener('submit',e=>{
  if(!unlocked||e.target.id!=='guide11')return;
  e.preventDefault();const f=e.target.elements;
  if(!document.getElementById('stepOne11').hidden)return step11(true);
- if(f.base11)S.settings.monthlyIncome=num(f.base11.value);
+ store166(f.other166.value);if(f.base11)S.settings.monthlyIncome=num(f.base11.value);
  if(f.goal11)S.settings.savingsGoal=num(f.goal11.value);
  save();closeModal();render();toast('Budget updated')
 });
@@ -3719,7 +3750,7 @@ function settingsPage(p) {
       </div>
       <label class="f" id="fPayDate" ${freq === 'semimonthly' ? 'hidden' : ''}><span>Date of your last or next payday</span><input type="date" name="payDate" value="${s.payDate || ''}"></label>
       <p class="fhint">Your pay is added to the money you have on each payday. It isn't counted before then.</p>
-      <label class="f"><span>Default for expenses without a payment selection</span><select name="spendFrom"><option value="card" ${s.spendFrom !== 'bank' ? 'selected' : ''}>Credit card</option><option value="bank" ${s.spendFrom === 'bank' ? 'selected' : ''}>Bank account (debit)</option></select></label>
+      ${field166()}<label class="f"><span>Default for expenses without a payment selection</span><select name="spendFrom"><option value="card" ${s.spendFrom !== 'bank' ? 'selected' : ''}>Credit card</option><option value="bank" ${s.spendFrom === 'bank' ? 'selected' : ''}>Bank account (debit)</option></select></label>
       <p class="fhint">Credit card: spending is tracked but not taken off the money you have, because you pay it with your card payment. Bills you mark paid still come off.</p>
     </div>
     ${feat('limits') || feat('savings') ? `<div class="card fgroup"><h2>Limits and goals</h2>
@@ -3771,7 +3802,7 @@ function settingsPage(p) {
 function viewSettings() {
   const p = ui.spage && SETTINGS_PAGES[ui.spage] ? ui.spage : null;
   if (p) return `<div class="pagehead"><button class="iconbtn" data-act="spage" data-kind="" aria-label="Back to Settings">‹</button><h1>${SETTINGS_PAGES[p]}</h1></div><div class="spage">${settingsPage(p)}</div>`;
-  const s = S.settings, inc = s.monthlyIncome || 0, lim = s.monthlyLimit || 0;
+  const s = S.settings, inc = baseIncome(today()), lim = s.monthlyLimit || 0;
   const withLim = S.categories.filter(c => c.limit).length;
   const billM = S.bills.reduce((t, b) => t + billMonthly(b), 0);
   const la = lsGet(LOCK_AFTER_KEY) ?? '5', th = themeChoice();
@@ -4363,7 +4394,7 @@ document.addEventListener('submit', e => {
   } else if (f.id === 'settingsForm') {
     S.settings.currency = f.currency.value.trim().slice(0, 4) || '$';
     S.settings.payFreq = PAY_FREQS[f.payFreq.value] ? f.payFreq.value : 'monthly';
-    if (f.spendFrom) S.settings.spendFrom = f.spendFrom.value === 'bank' ? 'bank' : 'card';
+    if(f.other166)store166(f.other166.value);if (f.spendFrom) S.settings.spendFrom = f.spendFrom.value === 'bank' ? 'bank' : 'card';
     S.settings.payAmount = num(f.payAmount.value); S.settings.payDate = DATE_RE.test(f.payDate.value) ? f.payDate.value : '';
     if (S.settings.payFreq !== 'monthly' && S.settings.payAmount > 0) S.settings.monthlyIncome = Math.round(S.settings.payAmount * TYPICAL_PAYS[S.settings.payFreq] * 100) / 100;
     else S.settings.monthlyIncome = num(f.monthlyIncome.value);
@@ -6665,6 +6696,10 @@ function matchFilter16(x,f){
  return !(f.exclude||[]).some(k=>hasWord(x.note||'',k)||hasWord(name,k))
 }
 function assistant16(raw,s){
+ if(/\b(combined|household|our total|both of us)\b/.test(s)&&/income|pay\b|earn/.test(s)&&!/\b(add|set|change|last|previous)\b/.test(s)){
+ const d=/next month/.test(s)?next164():today();
+ return botSay('<b>'+d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</b>'+totals166(d)+btn16('house166','Household income'))
+ }
  if(/\bnext month\b/.test(s)&&/spend|save|saving|income|bill|budget|subscription|afford|left/.test(s)&&!/^add /.test(s)){
  const p=forecast164();return botSay('<b>'+p.name+'</b>'+output164(p,p.base,p.goal)+vrow('Bills',dollars(p.bills))+vrow('Subscriptions',dollars(p.subs))+vrow('Card payments',dollars(p.cards))+vrow('Other expenses',dollars(p.other))+btn16('future','Open plan'))
  }
@@ -6813,6 +6848,7 @@ document.addEventListener('click',e=>{
  if(!unlocked)return;
  switch(k){
  case 'add':return quick16();
+ case 'house166':return household166();
  case 'future':return open164();
  case 'this164':return open164(today());
  case 'bills164':closeModal();ui.tab='bills12';render();window.scrollTo(0,0);return;
