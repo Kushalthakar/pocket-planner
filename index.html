@@ -557,6 +557,52 @@ body .hub17{display:flex;gap:7px;overflow:auto;padding:5px 0;scrollbar-width:non
 .row17 small{display:block;font-size:11px}
 #matches17 details{padding:12px 0;border-bottom:1px solid var(--rule15);overflow-wrap:anywhere}
 #query17{width:100%}
+:root[data-palette18]:not([data-palette18="0"]){--bg:var(--wash18)}
+html[data-font18="1"] body{font-family:system-ui,sans-serif}
+html[data-font18="2"] :is(h1,h2,h3,.feature18 strong){font-family:Georgia,serif}
+html[data-size18="1"] body{font-size:18px}
+body:has(.home12){background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--deep18) 15%,transparent),transparent 55%),var(--bg);background-attachment:fixed}
+#view .home12 .hero14,.feature18{background:radial-gradient(ellipse at 110% -40%,#4fbcaecc,transparent 65%),linear-gradient(124deg,var(--deep18),#101f32);color:#fff;border-radius:26px;box-shadow:0 10px 24px -14px #152a41aa;background-size:125% 125%;animation:shine18 12s ease-in-out infinite alternate}
+@keyframes shine18{to{background-position:90% 25%}}
+@keyframes rise18{from{opacity:.2;transform:translateY(5px)}}
+#view .balance14 strong,.sheet .page18,.jar18{animation:rise18 .32s ease-out}
+.strip18,.nav18,.orb18{display:flex;align-items:center;gap:8px;margin:10px 0}
+.nav18{justify-content:space-between}.strip18{overflow:auto;scrollbar-width:none}
+.strip18 button,.studio18 button,.nav18 button,.orb18 button{background:var(--accent-soft);color:var(--accent);border:0;border-radius:13px;min-height:42px;padding:9px 13px;font-size:14px;font-weight:600}
+.strip18 button{flex:none}.strip18 button:first-child{background:var(--accent);color:var(--accent-ink)}
+.studio18{padding:14px;background:var(--card);border:1px solid var(--rule15);border-radius:19px;margin:10px auto;max-width:680px}
+.studio18 summary{font-weight:600;cursor:pointer}
+.studio18>div{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin-top:12px}
+.feature18{padding:22px 18px;margin:12px 0;overflow-wrap:anywhere}
+.feature18 strong{display:block;font-size:30px;margin:10px 0;letter-spacing:-.04em}
+.feature18 :is(span,b,small,h3,.vline){color:white!important}
+.page18{overflow-wrap:anywhere;min-width:0}
+.page18 .vline{gap:10px;flex-wrap:wrap}
+.page18 .vline b{margin-left:auto}
+.page18 meter,.slider18 input{width:100%;accent-color:var(--accent);height:22px}
+.slider18{display:block;margin:14px 0}.slider18 output{float:right;color:var(--accent)}
+.slides18{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}
+.slides18 section{flex:0 0 94%;scroll-snap-align:start;min-width:0}
+.slides18 section:nth-child(even){--deep18:#583b77}
+.stack18 details{margin:0;border-radius:20px;background:var(--card);box-shadow:0 5px 14px #0002}
+.stack18 details:not([open]){margin-bottom:-22px}
+.stack18{padding-bottom:30px}
+.stack18 section,.jar18{padding:14px;margin:10px 0}
+.stack18 summary{background:linear-gradient(127deg,#ffffff18,transparent 35%,#fff2 45%,transparent 60%),linear-gradient(110deg,var(--paint),#101928);border-radius:20px;color:white;padding:18px 18px 40px;font-size:19px;cursor:pointer}
+.stack18 small{display:block;color:#ffffffcf;margin-top:6px;font-size:14px}
+.jar18{background:var(--accent-soft);border-radius:20px;border-top:5px solid var(--paint)}
+.jar18 meter{accent-color:var(--paint)}
+.grid18{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.grid18 button{background:var(--accent-soft);color:var(--ink);border:none;height:46px;padding:0;border-radius:10px}
+.grid18 i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:1px;background:#899295}
+.grid18 .task{background:#477af1}.grid18 .pay{background:#17af83}.grid18 .due{background:#e19b23}.grid18 .risk{background:#e44268}.grid18 .now18{outline:2px solid var(--accent)}
+.orb18{max-width:640px;margin:auto}.orb18 b{flex:1;overflow-wrap:anywhere}
+.orb18 i{width:37px;height:37px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#d5ffff,#2cada5 34%,#305384 71%,#bddff4);box-shadow:0 0 14px #16aba64a;animation:orb18 3s ease infinite alternate}
+@keyframes orb18{to{transform:scale(.86);filter:hue-rotate(45deg)}}
+#view .track14 i{transition:width .4s}
+html[data-motion18="1"] *{animation-duration:.12s!important;animation-iteration-count:1!important}
+html[data-motion18="2"] *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style>html:root{--pocket:#123e39;--pocket2:#25665a}
 html[data-theme=light]{--bg:#f4f5ef;--accent:#146354;--accent-soft:#e1f0e7;--ink:#163831;--muted:#566d66;--line:#dce5df}
@@ -1547,7 +1593,7 @@ function applyTheme() {
 function setTheme(v) { try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
 applyTheme();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
-const APP_VERSION = '17.0.0';
+const APP_VERSION = '18.0.0';
 const PALETTE = ['#0f766e','#2563eb','#d97706','#7c3aed','#db2777','#059669','#dc2626','#0891b2','#64748b','#65a30d'];
 const DEFAULT_CATS = ['Groceries','Eating out','Transport','Rent & bills','Shopping','Entertainment','Health','School','Other'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1596,11 +1642,11 @@ function picker163(t,inc=false,bill=false){
 function debitWallet165(){
  if(!feat('cards'))return '';
  return '<section class="card"><div class="cardhead"><h2>Debit cards</h2><button class="linkbtn" data-act="debit165">＋ Debit card</button></div>'+
- (debits165().map(c=>'<div class="debit165"><div class="due162"><strong>'+esc(c.name)+'</strong><small>DEBIT '+(!shield&&c.last14?'•• '+esc(c.last14):'')+'</small></div>'+summary163(c)+'<div class="due162"><button data-act="purchase163" data-id="'+esc(c.id)+'">＋ Expense</button><button data-act="debit165" data-id="'+esc(c.id)+'">Details</button></div></div>').join('')||'<p class="sub">Track spending by debit card. All debit cards draw from the same tracked bank balance.</p>')+'</section>'
+ (debits165().map(c=>'<div class="debit165"><div class="due162"><strong>'+esc(c.name)+'</strong><small>DEBIT '+(!shield&&c.last14?'•• '+esc(c.last14):'')+'</small></div>'+debitLabel18(c)+summary163(c)+'<div class="due162"><button data-act="purchase163" data-id="'+esc(c.id)+'">＋ Expense</button><button data-act="debit165" data-id="'+esc(c.id)+'">Details</button></div></div>').join('')||'<p class="sub">Track spending by debit card. Open Wallet to track independent account balances.</p>')+'</section>'
 }
 function debitForm165(id){
  const c=debits165().find(x=>x.id===id);
- panel(c?'Debit card details':'Add debit card','<form id="debit165" data-nodraft data-id="'+esc(c?.id||'')+'"><label class="f">Card nickname<input name="nickname" maxlength="40" required autocomplete="off" placeholder="e.g. TD Everyday" value="'+esc(c?.name||'')+'"></label><label class="f">Last four digits (optional)<input name="digits" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="off" value="'+esc(c?.last14||'')+'"></label><p class="sub">Purchases reduce your tracked bank balance immediately. Enter only a nickname and optional last four digits.</p><button class="btn primary wide">Save debit card</button>'+(c?'<button type="button" class="linkbtn" data-act="remove165" data-id="'+esc(id)+'">Remove debit card</button>':'')+'</form>')
+ panel(c?'Debit card details':'Add debit card','<form id="debit165" data-nodraft data-id="'+esc(c?.id||'')+'"><label class="f">Card nickname<input name="nickname" maxlength="40" required autocomplete="off" placeholder="e.g. TD Everyday" value="'+esc(c?.name||'')+'"></label><label class="f">Last four digits (optional)<input name="digits" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="off" value="'+esc(c?.last14||'')+'"></label><p class="sub">Wallet settings let you assign a separate balance. Enter only a nickname and optional last four digits.</p><button class="btn primary wide">Save debit card</button>'+(c?'<button type="button" class="linkbtn" data-act="remove165" data-id="'+esc(id)+'">Remove debit card</button>':'')+'</form>')
 }
 function saveDebit165(f){
  const name=f.elements.nickname.value.trim(),last14=f.elements.digits.value;
@@ -1671,7 +1717,7 @@ function normalize(d) {
   out.cards = Array.isArray(d.cards) ? d.cards.filter(x => x && typeof x.name === 'string').slice(0, 20).map(x => ({
     ...(typeof x.last14==='string'&&/^\d{4}$/.test(x.last14)?{last14:x.last14}:{}),...([0,1,2,3].includes(x.tone14)?{tone14:x.tone14}:{}),
     id: String(x.id || uid()), name: x.name.slice(0, 40), owed: num(x.owed), ...(Number.isSafeInteger(x.base163)?{base163:x.base163}:{}), ...(num(x.paid162)?{paid162:num(x.paid162)}:{}), ...(num(x.creditLimit)>0?{creditLimit:num(x.creditLimit)}:{}), due: DATE_RE.test(x.due || '') ? x.due : '', monthly: x.monthly !== false,
-    pays: Array.isArray(x.pays) ? x.pays.filter(p => p && DATE_RE.test(p.date || '') && num(p.amount) > 0).slice(-60).map(p => ({ date: p.date, amount: num(p.amount), at: Number(p.at) || 0, by: typeof p.by === 'string' ? p.by.slice(0, 40) : undefined })) : [],
+    pays: Array.isArray(x.pays) ? x.pays.filter(p => p && DATE_RE.test(p.date || '') && num(p.amount) > 0).map(p => ({ ...(typeof p.source18==='string'?{source18:p.source18}:{}),date: p.date, amount: num(p.amount), at: Number(p.at) || 0, by: typeof p.by === 'string' ? p.by.slice(0, 40) : undefined })) : [],
     created: Number(x.created) || 0 })) : [];
   out.wishes = Array.isArray(d.wishes) ? d.wishes.filter(x => x && typeof x.name === 'string').slice(0, 100).map(x => ({
     id: String(x.id || uid()), name: x.name.slice(0, 60), price: num(x.price), ...(num(x.weekly)?{weekly:num(x.weekly)}:{}), saved: num(x.saved), goal: /^\d{4}-(0[1-9]|1[0-2])$/.test(x.goal) ? x.goal : '', done: DATE_RE.test(x.done) ? x.done : '', by: typeof x.by === 'string' ? x.by.slice(0, 40) : undefined, created: Number(x.created) || 0 })) : [];
@@ -1684,7 +1730,12 @@ function normalize(d) {
   }
   out.sync = { stamps: {}, tombs: {} };
   if (d.sync && typeof d.sync === 'object') for (const f of ['stamps', 'tombs']) { const o = d.sync[f]; if (o && typeof o === 'object') for (const k in o) if (typeof o[k] === 'number' && isFinite(o[k])) out.sync[f][k] = o[k]; }
-  if(s.house166&&typeof s.house166==='object')out.settings.house166=Object.fromEntries(Object.entries(s.house166).filter(([k,v])=>/^\d{4}-(0[1-9]|1[012])$/.test(k)&&Number.isFinite(v)&&v>=0).map(([k,v])=>[k,num(v)]));
+  if(s.studio18){
+ const o=out.settings.studio18={accounts:{},styles:{}};
+ for(const [k,v] of Object.entries(s.studio18.accounts||{}))if(k.startsWith('@debit:')&&Number.isSafeInteger(v?.amount)&&DATE_RE.test(v.date)&&Number.isFinite(v.at))o.accounts[k]={amount:v.amount,date:v.date,at:v.at,since:Number.isFinite(v.since)?v.since:v.at,sinceDate:DATE_RE.test(v.sinceDate)?v.sinceDate:v.date};
+ for(const [k,v] of Object.entries(s.studio18.styles||{}))if(k!=='__proto__'&&v&&Number.isInteger(v.color)&&v.color>=0&&v.color<5)o.styles[k]={color:v.color,...(v.day>=1&&v.day<=31?{day:+v.day,limit:num(v.limit)}:{})};
+ }
+ if(s.house166&&typeof s.house166==='object')out.settings.house166=Object.fromEntries(Object.entries(s.house166).filter(([k,v])=>/^\d{4}-(0[1-9]|1[012])$/.test(k)&&Number.isFinite(v)&&v>=0).map(([k,v])=>[k,num(v)]));
   if(Array.isArray(s.debits165))out.settings.debits165=s.debits165.filter(c=>c&&typeof c.id==='string'&&c.id.startsWith('@debit:')&&typeof c.name==='string').map(c=>({id:c.id,name:c.name.slice(0,40),last14:/^[0-9]{4}$/.test(c.last14||'')?String(c.last14):''}));
   if(s.plans164&&typeof s.plans164==='object'){
  out.settings.plans164={};
@@ -1890,10 +1941,10 @@ function balanceNow() {
     if (x.date > td) continue;
     if (!(x.date > b.date || (x.date === b.date && (x.created || 0) > b.at))) continue;
     if (x.type === 'income') inc += x.amount;
-    else if (x.card163?(x.card163==='@bank'||x.card163.startsWith('@debit:')):S.settings.spendFrom === 'bank' || x.bill) out += x.amount; // on card: only bills paid from the bank come off now
+    else if (x.card163?(x.card163==='@bank'||x.card163.startsWith('@debit:')&&!own18(x.card163,x)):S.settings.spendFrom === 'bank' || x.bill) out += x.amount; // on card: only bills paid from the bank come off now
   }
   let cards = 0;
-  for (const c of S.cards) for (const p of c.pays) if (p.date <= td && (p.date > b.date || (p.date === b.date && p.at > b.at))) cards += p.amount;
+  for (const c of S.cards) for (const p of c.pays) if (!own18(p.source18,p) && p.date <= td && (p.date > b.date || (p.date === b.date && p.at > b.at))) cards += p.amount;
   const r = v => Math.round(v * 100) / 100;
   return { start: b.amount, date: b.date, pay: r(pay), inc: r(inc), out: r(out), cards: r(cards), now: r(b.amount + pay + inc - out - cards) };
 }
@@ -2173,7 +2224,7 @@ function money12(){
  <div class="tiles12">${tile('wallet','Account balance',bal?money(bal.now):'Set balance','data-act="balanceSheet"')}${tile('spent','Spent this month',dollars(a.prior+a.used),'data-do12="month"')}
  ${S.cards.length?'':credit122()}
  ${tile('goal','Savings jars',money(S.wishes.filter(x=>!x.done).reduce((n,x)=>n+x.saved,0)),'data-act="tab" data-tab="goals12"')}${tile('bills','Bills left this month',dollars(a.reserve),'data-act="tab" data-tab="bills12"')}</div>
- <button class="card" data-v16="house166" style="width:100%;text-align:left;color:var(--ink);font-size:15px"><span class="due162"><b>Household income</b><strong>${money(monthIncome(d))} ›</strong></span><span class="sub" style="display:block;margin-top:7px">You ${money(mine166(d))} · Other person ${money(other166(d))}${incomeBetween(...monthRange(d))?' · Includes extras':''}</span></button>${tile164()}${wallet14()}${strip15()}${debitWallet165()}
+ <button class="card" data-v16="house166" style="width:100%;text-align:left;color:var(--ink);font-size:15px"><span class="due162"><b>Household income</b><strong>${money(monthIncome(d))} ›</strong></span><span class="sub" style="display:block;margin-top:7px">You ${money(mine166(d))} · Other person ${money(other166(d))}${incomeBetween(...monthRange(d))?' · Includes extras':''}</span></button>${buttons18(b18('wallet','Wallet'),b18('pair','Household'),b18('sim','Lifestyle'),b18('vault','Savings vault'))}${tile164()}${local18.stack==='0'||!local18.stack?'<details><summary>Credit card payments</summary>'+wallet14()+'</details>':wallet14()}${strip15()}${debitWallet165()}
  ${shield?'':computeAlerts().slice(0,2).map(x=>`<button class="alert ${x.lvl} alertbtn" data-act="detail" data-kind="alerts"><span>${x.msg}</span><span>›</span></button>`).join('')}
  <section class="card"><div class="cardhead"><h2>Recent activity</h2>${link12('history','History ›')}</div>${recent.map(txRow).join('')||'<p class="sub">Your last five entries will appear here.</p>'}<button class="linkbtn" data-x11="quick">+ New entry</button></section>
  <div class="chips11">${link12('tools12','More tools','pick11')}${feat('shared')?link12('together12','Together','pick11'):''}${opt11('guide','Edit budget','','pick11')}</div></div>`
@@ -2195,7 +2246,7 @@ function planner12(){
  const strip=Array.from({length:7},(_,i)=>{const p=addDays(ws,i),ds=ymd(p);return `<button data-plus="cal" data-k="${ds}" class="${ds===k?'selected12':''}" aria-label="${ds}"><small>${fmtDay(p,{weekday:'short'})}</small><b>${p.getDate()}</b><i>${week.some(x=>x.date===ds)||billOccs(ds,ds).length?'•':''}</i></button>`}).join('');
  return `<div class="col planner12"><div class="vhead"><h2>Planner</h2><button class="linkbtn" data-ui14="list">${list14?'Day':'List'}</button><button class="linkbtn" data-do12="calendar">${icon12('calendar',18)} ${monthOpen12?'Week':'Month'}</button></div>
  <div class="move12"><button class="iconbtn" data-do12="prev" aria-label="Previous day">${icon12('back',16)}</button><button class="linkbtn" data-plus="cal" data-k="${day11()}">Today</button><button class="iconbtn" data-do12="next" aria-label="Next day">${icon12('arrow',16)}</button></div>
- ${productivity16(k)}
+ ${buttons18(b18('cal','Financial calendar'),b18('vault','Savings vault'))}${productivity16(k)}
  ${monthOpen12?month10(k):`<div class="strip12">${strip}</div>`}
  <section class="card"><div class="cardhead"><h2>${fmtDay(d,{weekday:'short',month:'short',day:'numeric'})}</h2>${taskButton(k)}</div>
  ${list14?weekList14(ws):plan14(xs)}
@@ -2353,10 +2404,10 @@ function renderView() {
   try{v.innerHTML=ui.tab==='today'?home16():ui.tab==='planner'?planner12():ui.tab==='money'?money12():
     ui.tab==='summary'?sub(insights10()+'<div class="col">'+link12('reports12','Monthly reports →')+'</div>'):
     ui.tab==='history'?sub(viewHistory()+viewSections('history')):
-    ui.tab==='ask'?back12(previous12,'Back')+viewAsk():ui.tab==='settings'?viewSettings():
+    ui.tab==='ask'?back12(previous12,'Back')+viewAsk():ui.tab==='settings'?hub18()+viewSettings():
     pages12.includes(ui.tab)?detail12():viewCustom(ui.tab)}finally{cache16=null}ticks16();
   if(ui.tab==='ask'&&!archive14)requestAnimationFrame(()=>{if(ui.tab==='ask')window.scrollTo(0,document.body.scrollHeight)});
-  align15();v.classList.toggle('reply14',reply14&&ui.tab==='ask');reply14=false;
+  paint18();align15();v.classList.toggle('reply14',reply14&&ui.tab==='ask');reply14=false;
   if(v.dataset.screen!==ui.tab){v.dataset.screen=ui.tab;v.classList.add('arrive14');setTimeout(()=>v.classList.remove('arrive14'),230)}
 
 }
@@ -4350,7 +4401,7 @@ document.addEventListener('click', e => {
     case 'cardEdit': { const ds = document.getElementById('detailSheet'); ui.backTo = ds ? ds.dataset.kind : null; cardForm(el.dataset.id); break; }
     case 'cardDel': { const f = document.getElementById('cardForm'), c = S.cards.find(x => x.id === f.dataset.id); if (c && !linkedBill165(c.id) && confirm(`Delete ${c.name}? Payments you already made stay counted.`)) { S.cards = S.cards.filter(x => x !== c); save(); closeModal(); render(); toast(`${esc(c.name)} deleted`); } break; }
     case 'debit165':debitForm165(id);break;
-    case 'remove165':if(!linkedBill165(id)&&confirm('Remove this debit card? Past purchases stay in bank spending.')){S.settings.debits165=debits165().filter(c=>c.id!==id);save();closeModal();render()}break;
+    case 'remove165':if(account18(id))return toast('Keep this card for separate account history');if(!linkedBill165(id)&&confirm('Remove this debit card? Past purchases stay in bank spending.')){S.settings.debits165=debits165().filter(c=>c.id!==id);save();closeModal();render()}break;
     case 'purchase163': {entry14();document.getElementById('entry14').elements.method163.value=id;break}
     case 'month163': {const c=[...S.cards,...debits165()].find(x=>x.id===id);if(c)openListSheet(c.name+' · This month',month163(c),{note:'Payments excluded'});break}
     case 'cardPay': payment162(S.cards.find(x=>x.id===id));break;
@@ -4734,7 +4785,7 @@ function viewAsk() {
   if (!chat.length) botSay('<b>How can I help?</b><br>Check your spending, plan a purchase or log an expense. I work offline using your entries and merchant notes.', [chip('Last 10 days','Spending in the last 10 days'),chip('Compare months','Compare last month and this month'),chip('Forecast'),chip('Insights'),chip('Can I afford $100?'),chip('Help')]);
   const bubbles = (archive14?chat:chat.slice(-6)).map(m => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html+('<div class="act17">'+['Pin','Copy','Export'].map(k=>btn16(k+'17',k,String(chat.indexOf(m)))).join('')+'</div>')}${m.chips && m.chips.length ? `<div class="chips">${m.chips.map(c =>
     c.act ? `<button data-act="${c.act}" ${c.id ? `data-id="${esc(c.id)}"` : ''} ${c.tab ? `data-tab="${c.tab}"` : ''} ${c.kind ? `data-kind="${c.kind}"` : ''}>${esc(c.label)}</button>` : `<button data-act="say" data-say="${esc(c.say || c.label)}">${esc(c.label)}</button>`).join('')}</div>` : ''}</div>`).join('');
-  return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div>${tools17()}${shelf168()}<details class="plot13 guide13"><summary>Explore assistant tools</summary><div class="chips">${['Assign all Uber Eats and Uber Trips from Dec 1 to Amex','Undo my last bulk update','Spending in the last 10 days','Compare last month and this month','Forecast','Insights','Can I afford $100?','What if I save $500 monthly?','How much did I spend at Amazon?','Help'].map(x=>`<button data-act="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="sub">Bulk edits require review. Without dates, all past entries through today are included. Undo before locking or closing the app. Tap a chart heading to explore totals. Follow-ups use the current session. “After” excludes the date. “Since” includes it. Try “Add $5 for coffee and $10 for lunch”.</p></details><div class="chatlog">${chat.length>6?`<button class="linkbtn" data-ui14="archive">${archive14?'Collapse history':'Show '+(chat.length-6)+' earlier messages'}</button>`:''}${bubbles}</div>
+  return `<div class="row between" style="margin-bottom:8px"><span class="sub">${S.settings.saveChat ? 'Chat saved on this device only' : 'Chat not saved'}</span><button class="linkbtn" data-act="clearChat">Clear chat</button></div>${assistant18()}${tools17()}${shelf168()}<details class="plot13 guide13"><summary>Explore assistant tools</summary><div class="chips">${['Assign all Uber Eats and Uber Trips from Dec 1 to Amex','Undo my last bulk update','Spending in the last 10 days','Compare last month and this month','Forecast','Insights','Can I afford $100?','What if I save $500 monthly?','How much did I spend at Amazon?','Help'].map(x=>`<button data-act="say" data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="sub">Bulk edits require review. Without dates, all past entries through today are included. Undo before locking or closing the app. Tap a chart heading to explore totals. Follow-ups use the current session. “After” excludes the date. “Since” includes it. Try “Add $5 for coffee and $10 for lunch”.</p></details><div class="chatlog">${chat.length>6?`<button class="linkbtn" data-ui14="archive">${archive14?'Collapse history':'Show '+(chat.length-6)+' earlier messages'}</button>`:''}${bubbles}</div>
     <form id="askForm" class="askbar"><button aria-label="Voice entry" type="button" class="speak16" data-v16="voice"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button><input type="text" name="q" placeholder="Ask or log an entry…" aria-label="Message assistant" autocomplete="off" autocorrect="on" enterkeyhint="send" maxlength="300"><button class="btn primary">Send</button></form>`;
 }
 function askSend(q) {
@@ -5687,12 +5738,12 @@ function saveUI() {
   if (!unlocked) return;
   if (!S.settings.saveChat) for (const d in drafts) if (d.startsWith('askForm|')) delete drafts[d];
   try {
-    queueWrite(UIENC_KEY, JSON.stringify({ rules17,pins17,reviews168:pack168(), tab: ui.tab, spage: ui.spage || '', planDay: ui.planDay || '', histQ: ui.histQ || '', month: ymd(ui.month), week: ymd(ui.week), histCat: ui.histCat, drafts, modal: currentModal,
+    queueWrite(UIENC_KEY, JSON.stringify({ local18,rules17,pins17,reviews168:pack168(), tab: ui.tab, spage: ui.spage || '', planDay: ui.planDay || '', histQ: ui.histQ || '', month: ymd(ui.month), week: ymd(ui.week), histCat: ui.histCat, drafts, modal: currentModal,
       scroll: window.scrollY, day: ymd(today()), chat: !S.settings.saveChat ? [] : chat.slice(-60).map(m => ({ who: m.who, text: m.text, html: m.html, chips: (m.chips || []).filter(c => !c.act || c.act === 'tab' || c.act === 'editTx') })) }));
   } catch (e) {}
 }
 function saveUISoon() { clearTimeout(uiTimer); uiTimer = setTimeout(saveUI, 250); }
-function applyUI(u) {rules17=Array.isArray(u?.rules17)?u.rules17:[];pins17=Array.isArray(u?.pins17)?u.pins17:[];load168(u?.reviews168);
+function applyUI(u) {local18=u?.local18||{};rules17=Array.isArray(u?.rules17)?u.rules17:[];pins17=Array.isArray(u?.pins17)?u.pins17:[];load168(u?.reviews168);
   if (!u || typeof u !== 'object') return;
   if (typeof u.tab === 'string') ui.tab = u.tab;
   if (typeof u.spage === 'string') ui.spage = u.spage || null;
@@ -6426,7 +6477,7 @@ const modules14={summary:'Monthly snapshot',tasks:'Today’s tasks',recent:'Rece
 const themes14={jade:['#00755c','#68e3ba','#07463d'],indigo:['#5047b7','#bdb5ff','#302a75'],blue:['#135caa','#85c6ff','#133e6c'],rose:['#a7365e','#ffa3c0','#682444']};
 let prefs14={accent:'jade',compact:false,start:'resume',order:Object.keys(modules14),hide:[],...readPref('look14',{})};
 let list14=false,archive14=false,reply14=false;
-const tap14=()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(8)};
+const tap14=()=>{if(local18.motion!=='2'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(8)};
 function paint14(){
  const root=document.documentElement,[a,b,c]=themes14[prefs14.accent]||themes14.jade;
  root.style.setProperty('--day14',a);root.style.setProperty('--night14',b);root.style.setProperty('--deep14',c);
@@ -6548,7 +6599,7 @@ function progress162(c){
 function payment162(c){
  if(!c||!c.owed)return;
  if(shield)return toast('Show amounts to record a payment');
- panel('Record payment','<h3>'+esc(c.name)+'</h3>'+progress162(c)+'<form id="payment162" data-nodraft="true" data-id="'+esc(c.id)+'" data-balance="'+cents10(c.owed)+'"><label class="f">Amount paid<input name="payment" required type="number" min="0.01" max="'+c.owed+'" step="0.01" inputmode="decimal" placeholder="0.00"></label><button class="linkbtn" type="button" data-act="full162">Use full balance</button><div class="preview162" role="status"></div><p class="sub">Record a payment you already made. This updates your tracked account balance without adding another expense. No money is sent.</p><button class="btn primary wide" type="submit">Save payment</button></form>');
+ panel('Record payment','<h3>'+esc(c.name)+'</h3>'+progress162(c)+'<form id="payment162" data-nodraft="true" data-id="'+esc(c.id)+'" data-balance="'+cents10(c.owed)+'">'+source18()+'<label class="f">Amount paid<input name="payment" required type="number" min="0.01" max="'+c.owed+'" step="0.01" inputmode="decimal" placeholder="0.00"></label><button class="linkbtn" type="button" data-act="full162">Use full balance</button><div class="preview162" role="status"></div><p class="sub">Record a payment you already made. This updates your tracked account balance without adding another expense. No money is sent.</p><button class="btn primary wide" type="submit">Save payment</button></form>');
  const f=document.getElementById('payment162');
  f.elements.payment.oninput=()=>preview162(f);preview162(f);
 }
@@ -6563,7 +6614,7 @@ function record162(f){
  const a=Number(f.elements.payment.value);
  if(!f.reportValidity()||!(a>0&&a<=c.owed)||num(a)!==a)return toast('Check the payment amount');
  const before=JSON.stringify(c);
- payCard(c,a);
+ const record18=payCard(c,a);if(f.elements.source18?.value)record18.source18=f.elements.source18.value;
  const after=JSON.stringify(c);
  save();closeModal();render();
  toast(money(a)+' paid · '+(c.owed?money(c.owed)+' remaining':'Paid in full'),7000,'Undo',()=>{
@@ -6817,7 +6868,7 @@ function dashboard16(){
 function home16(){
  const m=home14(),box=document.createElement('div');box.innerHTML=m;
  const root=box.firstElementChild;
- root.querySelector('.actions14').insertAdjacentHTML('afterend',dashboard16());
+ root.querySelector('.actions14').insertAdjacentHTML('afterend',dashboard16()+buttons18(b18('time','Time Machine'),b18('wallet','Wallet'),b18('cal','Calendar'),b18('wrap','Wrapped'))+hub18());
  for(const [i,k] of prefs14.order.filter(k=>!prefs14.hide.includes(k)).entries()){
   const el=root.querySelector('[data-widget16="'+k+'"]');if(!el)continue;
   if(opt16.minimal)el.remove();else el.dataset.size=opt16['size'+k]||'regular'
@@ -6988,7 +7039,7 @@ function valid167(b,token){
 function impact167(rows,target,keep){
  const cards=[],bank=S.settings.balance;let delta=0;
  if(target.key==='card163'){
- const change=new Map(),debit=(k,t)=>k?k==='@bank'||k.startsWith('@debit:'):S.settings.spendFrom==='bank'||!!t.bill;
+ const change=new Map(),debit=(k,t)=>k?k==='@bank'||k.startsWith('@debit:')&&!own18(k,t):S.settings.spendFrom==='bank'||!!t.bill;
  for(const t of rows){
  const n=cents10(t.amount);
  change.set(t.card163,(change.get(t.card163)||0)-n);
@@ -7488,11 +7539,222 @@ document.addEventListener('touchend',e=>{
  if(i<0||Math.abs(dx)<85||Math.abs(dy)>35)return;
  const k=places16[i+(dx<0?1:-1)];if(k)document.querySelector('#tabs [data-tab="'+k+'"]')?.click()
 },{passive:true});
-function clean16(){rules17=[];pins17=[];redo17=action17=null;reviews168=[];pending167=undo167=null;
+function clean16(){local18={};clearTimeout(press18);rules17=[];pins17=[];redo17=action17=null;reviews168=[];pending167=undo167=null;
  clearInterval(interval16);focus16=null;cancelMedia16();cache16=null;active16='';page16=60;hist16='';for(const k in scroll16)delete scroll16[k];
  document.getElementById('toast').replaceChildren();toastAction=null
 }
 
+
+const cfg18=()=>S.settings.studio18||{},cards18=()=>[...S.cards,...debits165()],account18=id=>cfg18().accounts?.[id],style18=id=>cfg18().styles?.[id]||{};
+function own18(id,t){const a=account18(id);return a&&((t.created||t.at||0)>(a.since??a.at)||t.date>(a.sinceDate||a.date))}
+function after18(id,t){const a=account18(id);return a&&((t.created||t.at||0)>a.at||t.date>a.date)}
+function debit18(id){
+ const a=account18(id);if(!a)return null;
+ let n=a.amount;
+ for(const t of S.tx)if(t.type==='expense'&&t.card163===id&&t.date<=day11()&&after18(id,t))n-=cents10(t.amount);
+ for(const c of S.cards)for(const t of c.pays)if(t.source18===id&&after18(id,t))n-=cents10(t.amount);
+ return n
+}
+function debitLabel18(c){const v=debit18(c.id);return '<small>'+(v==null?'Main bank account':'Account · '+dollars(v))+'</small>'}
+function source18(){return '<label class="f">Payment account<select name="source18"><option value="">Main bank account</option>'+debits165().map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · '+(account18(c.id)?dollars(debit18(c.id)):'Main bank')+'</option>').join('')+'</select></label>'}
+const buttons18=(...x)=>'<div class="strip18">'+x.join('')+'</div>',b18=(k,t,v='')=>'<button type="button" data-s18="'+k+'" data-i18="'+esc(String(v))+'">'+esc(t)+'</button>';
+const views18={time:'Time Machine',sim:'Lifestyle',wallet:'Wallet',pair:'Household',dna:'Spending DNA',wrap:'Wrapped',vault:'Savings vault',cal:'Calendar',look:'Appearance',bot:'Assistant'};
+function hub18(){return '<details class="studio18"><summary>Explore Pocket Planner</summary><div>'+Object.entries(views18).map(([k,t])=>b18(k,t)).join('')+'</div></details>'}
+const month18=i=>new Date(today().getFullYear(),today().getMonth()+Number(i),1);
+function data18(i){
+ const d=month18(i),[from,end]=monthRange(d),to=i===0?day11():end,p={from,to},r=stats13(p);
+ return {d,p,r,name:d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),inc:cents10(monthIncome(d))}
+}
+const meter18=(n,m)=>'<meter min="0" max="'+Math.max(m,1)+'" value="'+Math.min(n,m)+'"></meter>';
+function nav18(k,i,min,max){
+ return '<div class="nav18">'+(i>min?b18(k,'‹ Previous',i-1):'<span></span>')+b18(k,'Now')+(i<max?b18(k,'Next ›',i+1):'<span></span>')+'</div>'
+}
+function time18(i){
+ const {d,name,r,inc,p}=data18(i),plan=forecast164(d),future=i>0,n=future?plan.fixed+Math.max(0,Math.round(pace17()*plan.days)-plan.other):r.total;
+ return nav18('time',i,-12,12)+'<section class="feature18"><small>'+name+' · '+(future?'Projection':i?'Actual':'So far')+'</small><strong>'+dollars(inc-n)+'</strong>Income less '+(future?'estimated costs':'spending')+'</section>'+vrow('Household income',dollars(inc))+vrow(future?'Estimated costs':'Recorded expenses',dollars(n))+vrow('Savings target',dollars(plan.goal))+(future?vrow('Bills and subscriptions',dollars(plan.bills+plan.subs))+vrow('Existing card payments',dollars(plan.cards))+'<p class="sub">Recent 30-day spending pace plus known commitments. No starting cash included.</p>':inspect17(r.rows,'Transactions'))+'<label class="f">Try an extra expense<input id="try18" type="number" min="0" step=".01" inputmode="decimal" placeholder="0"></label><div id="after18" data-left="'+(inc-n-plan.goal)+'">'+vrow('After savings target',dollars(inc-n-plan.goal))+'</div>'+buttons18(b18('sim','Lifestyle simulator'),b18('cal','Calendar',i))
+}
+function sim18(){
+ const tx=stats13({from:ymd(addDays(today(),-29)),to:day11()}).rows,groups=new Map(),subs=new Set(S.bills.filter(b=>b.sub).map(b=>b.id));
+ for(const t of tx){
+ const k=subs.has(t.bill)?'Subscriptions':matches17(t,'uber eats')?'Uber Eats':matches17(t,'uber trip')?'Uber Trips':catById(t.cat)?.name||'Other';
+ groups.set(k,(groups.get(k)||0)+cents10(t.amount))
+ }
+ return '<p class="sub">Reduce a share of the last 30 days of purchases. Each expense belongs to one group. This does not edit records.</p><div class="feature18" id="estimate18" aria-live="polite">Move a slider to estimate savings</div>'+([...groups].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<label class="slider18">'+esc(k)+' · '+dollars(n)+'<output>0%</output><input type="range" min="0" max="100" step="5" value="0" data-cost="'+n+'"></label>').join('')||'Add expenses to start a simulation.')
+}
+function wallet18(){
+ const cards=cards18(),totals=new Map();
+ return '<p class="sub">Tap a card to expand its statement, limits and spending history.</p><div class="stack18">'+cards.map((c,i)=>{
+ const o=style18(c.id),tx=month163(c),n=sum167(tx),debit=debits165().includes(c),t=today();
+ totals.set(c.name+' · '+(i+1),n);
+ const start=m=>new Date(t.getFullYear(),t.getMonth()+m,Math.min(o.day||1,new Date(t.getFullYear(),t.getMonth()+m+1,0).getDate()));
+ const from=ymd(start(start(0)>t?-1:0)),r=stats13({from,to:day11()}),cycle=r.rows.filter(x=>x.card163===c.id);
+ return '<details><summary style="--paint:'+paints18[o.color||i%5]+'">'+esc(c.name)+'<small>'+(debit?'Debit':'Credit')+' · '+dollars(n)+' spent this month</small></summary><section>'+vrow('Cycle since '+from,dollars(sum167(cycle)))+(debit?debitLabel18(c):vrow('Outstanding',money(c.owed)))+(o.limit?vrow(n>o.limit?'Over monthly limit':'Limit remaining',dollars(Math.abs(n-o.limit)))+meter18(n,o.limit):'')+bars13('By merchant',map18(tx,x=>x.note||'Other'))+bars13('Daily spending',map18(tx,x=>x.date))+inspect17(cycle,'Statement purchases')+buttons18(b18('card','Card settings',c.id),'<button data-act="'+(debit?'debit165':'cardEdit')+'" data-id="'+esc(c.id)+'">Edit card</button>')+'</section></details>'
+ }).join('')+'</div>'+bars13('Compare this month',totals)+buttons18('<button data-act="cardEdit">＋ Credit</button>','<button data-act="debit165">＋ Debit</button>')
+}
+const paints18=['#106457','#355da0','#7b415f','#544492','#80521c'];
+function map18(tx,key){const m=new Map();for(const t of tx){const k=key(t);m.set(k,(m.get(k)||0)+cents10(t.amount))}return m}
+function field18(k,t,v='',type='number',extra='min="0" step=".01" inputmode="decimal"'){
+ return '<label class="f">'+esc(t)+'<input name="'+k+'" type="'+type+'" value="'+esc(String(v))+'" '+extra+'></label>'
+}
+function form18(k,id,h){return '<form id="studioForm18" data-nodraft data-kind="'+k+'" data-id="'+esc(id)+'">'+h+'<button class="btn primary wide">Save changes</button></form>'}
+function card18(id){
+ const o=style18(id),c=cards18().find(x=>x.id===id);if(!c)return '';
+ return form18('card',id,'<h3>'+esc(c.name)+'</h3>'+field18('limit','Monthly spending limit',o.limit?o.limit/100:'')+field18('day','Statement start day',o.day||1,'number','min="1" max="31" required')+colors18(o)+(debits165().includes(c)?'<p class="sub">Enter the current balance to track this debit account separately. Only new entries reduce it. Leave blank to keep the existing setup. If the main balance includes these funds, correct it separately.</p>'+field18('balance','Set separate account balance', '', 'number','step=".01" inputmode="decimal"'):''))
+}
+function colors18(o){return '<label class="f">Colour<select name="color">'+['Emerald','Ocean','Berry','Violet','Copper'].map((x,i)=>'<option value="'+i+'" '+(o.color===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function pair18(i){
+ const {r,inc,d}=data18(0),tx=r.rows.filter(t=>i===0||payerIsMe(t)===(i===1)),mine=cents10(mine166(d)),other=cents10(other166(d)),pool=sum167(r.rows.filter(t=>t.split)),share=mine+other?Math.round(pool*mine/(mine+other)):Math.round(pool/2);
+ return buttons18(...['Together','Mine','Partner'].map((n,j)=>b18('pair',n,j)))+'<div class="feature18">'+['Household','Mine','Partner'][i]+' · paid this month<strong>'+dollars(sum167(tx))+'</strong></div>'+vrow('Planned income',dollars([inc,mine,other][i]))+vrow('Shared expenses',dollars(pool))+vrow('Suggested contribution · mine',dollars(share))+vrow('Partner',dollars(pool-share))+'<p class="sub">Proportional to planned pay. This estimate leaves settlements unchanged.</p>'+inspect17(tx,'Payments')+tools16(btn16('house166','Income'),b18('vault','Shared goals'))+duo11()
+}
+function dna18(){
+ const {r}=data18(0),t=r.rows,small=t.filter(x=>x.amount<10),week=t.filter(x=>[0,6].includes(parse(x.date).getDay())),sub=new Set(S.bills.filter(x=>x.sub).map(x=>x.id)),days=map18(t,x=>parse(x.date).toLocaleDateString(undefined,{weekday:'long'}));
+ return '<p>This month · '+t.length+' purchases</p>'+vrow('Most expensive weekday',esc([...days].sort((a,b)=>b[1]-a[1])[0]?.[0]||'—'))+vrow('Weekend spending',dollars(sum167(week)))+vrow('Weekdays',dollars(r.total-sum167(week)))+vrow('Recorded subscriptions',dollars(sum167(t.filter(x=>sub.has(x.bill)))))+vrow(small.length+' purchases under $10',dollars(sum167(small)))+'<p class="sub">Halving small purchases would save '+dollars(Math.round(sum167(small)/2))+' this month. Review frequent purchases for unplanned spending.</p>'+bars13('Day of week',days)+bars13('Time of month',map18(t,x=>'Week '+Math.ceil(parse(x.date).getDate()/7)))+bars13('Merchant spending',r.shops)+inspect17(small,'Small purchases')+buttons18(b18('sim','Simulate changes'))
+}
+function wrap18(i){
+ const {name,r,inc,p}=data18(i),prev=data18(i-1).r.total,t=r.rows,visits=new Map(),cards=new Map();
+ for(const x of t){const k=words167(x.note)||'Unnamed';visits.set(k,(visits.get(k)||0)+1);if(x.card163&&!x.card163.startsWith('@'))cards.set(x.card163,(cards.get(x.card163)||0)+1)}
+ const top=m=>[...m].sort((a,b)=>b[1]-a[1])[0]?.[0],card=S.cards.find(c=>c.id===top(cards)),cat=top(r.groups);
+ let streak=0,best=0;for(let d=parse(p.from);ymd(d)<=p.to;d=addDays(d,1)){streak=r.dates.has(ymd(d))?0:streak+1;best=Math.max(best,streak)}
+ const slides=[['01 · Your month',vrow('Income',dollars(inc))+vrow('Spending',dollars(r.total))+vrow('Income left',dollars(inc-r.total))],['02 · Favourites',vrow('Merchant',esc(top(visits)||'—'))+vrow('Credit card',esc(card?.name||'—'))+vrow('Top category',esc(cat||'—'))],['03 · Highlights',vrow('Biggest purchase',money(t.reduce((a,x)=>Math.max(a,x.amount),0)))+vrow('Longest no-spend streak',best+' days')+vrow('Versus previous month',dollars(Math.abs(prev-r.total))+(prev>=r.total?' less':' more'))],['04 · Next challenge',cat?'Try spending 10% less on '+esc(cat)+' to save '+dollars(Math.round(r.groups.get(cat)/10))+'.':'Start with a week of tracking.']];
+ return nav18('wrap',i,-12,0)+'<h3>'+name+(i?'':' so far')+'</h3><div class="slides18">'+slides.map(([h,v])=>'<section class="feature18"><h3>'+h+'</h3>'+v+'</section>').join('')+'</div><p>Swipe for all four slides.</p>'+buttons18(b18('export','Export private summary',i))+'<small>Exports purchase count and streak only. Names and amounts stay private.</small>'
+}
+function export18(i){
+ const {name,r,p}=data18(i);let best=0,n=0;for(let d=parse(p.from);ymd(d)<=p.to;d=addDays(d,1)){n=r.dates.has(ymd(d))?0:n+1;best=Math.max(best,n)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([name+' · Pocket Planner\nPurchases '+r.rows.length+'\nLongest recorded no-spend streak '+best+' days'],{type:'text/plain'}));a.download='My-month.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function vault18(){
+ const goals=S.wishes.filter(w=>!w.done),a=dailyAllowance(today()),room=Math.max(0,Math.min(a.goal,a.forecast)),gap=goals.reduce((n,g)=>n+Math.max(0,cents10(g.price-g.saved)),0);
+ return '<p>Suggested monthly deposits share '+dollars(room)+' across your remaining goals. No automatic transfers.</p>'+goals.map(w=>{
+ const n=Math.max(0,cents10(w.price-w.saved)),o=style18(w.id),pct=w.price?Math.min(100,Math.floor(100*w.saved/w.price)):0;
+ return '<section class="jar18" style="--paint:'+paints18[o.color||0]+'"><h3>'+['◆','✈','✚','✎','★'][o.color||0]+' '+esc(w.name)+'</h3>'+meter18(w.saved,w.price)+vrow(money(w.saved)+' of '+money(w.price),pct+'%')+vrow('Next milestone',pct===100?'Reached ✓':(25*(1+Math.floor(pct/25)))+'%')+vrow('Suggested deposit',dollars(gap?Math.floor(n*Math.min(room,gap)/gap):0))+(w.goal?vrow('Target',esc(goalName(w.goal))):'')+buttons18('<button data-act="wishEdit" data-id="'+esc(w.id)+'">Edit goal</button>',b18('fund','Add savings',w.id))+'</section>'
+ }).join('')+buttons18('<button data-act="wishEdit">＋ Goal</button>',b18('emergency','Emergency fund'),b18('tuition','Tuition'),b18('travel','Vacation'))
+}
+function events18(d){
+ const [from,to]=monthRange(d),events={},push=(day,k,n,v=0)=>{if(day>=from&&day<=to)(events[day]??=[]).push({k,n,v})};
+ for(const t of S.tx)push(t.date,'spent',t.note||t.type,(t.type==='income'?1:-1)*cents10(t.amount));
+ for(const t of S.tasks)push(t.date,'task',t.text);
+ for(const o of unpaidBills(from,to))push(o.ds,'due',(o.b.sub?'Subscription · ':'')+o.b.name,-cents10(o.amount));
+ for(const c of cardsOwed())if(c.due)push(c.due,'due',c.name,-cents10(c.owed));
+ for(const p of paydaysIn(d,S.settings.payFreq,S.settings.payDate)||[])if(payAmt())push(ymd(p),'pay','Salary',cents10(payAmt()));
+ for(const w of S.wishes)if(!w.done&&w.goal===monthKey(d))push(to,'pay','Goal · '+w.name);
+ const bank=balanceNow();if(bank&&to>=day11()){
+ let cash=cents10(bank.now);const end=parse(to),start=day11(),flows={},flow=(day,v)=>{if(day>=start&&day<=to)flows[day]=(flows[day]||0)+v};
+ for(const p of paydaysBetween(start,to))flow(p,cents10(payAmt()));
+ for(const x of S.tx)if(x.date>start){
+ const k=x.card163;
+ if(x.type==='income')flow(x.date,cents10(x.amount));
+ else if(k?k==='@bank'||k.startsWith('@debit:')&&!account18(k):S.settings.spendFrom==='bank'||x.bill)flow(x.date,-cents10(x.amount))
+ }
+ for(const o of unpaidBills(start,to)){
+ const k=o.b.card163;
+ if(!k||k==='@bank'||k.startsWith('@debit:')&&!account18(k))flow(o.ds,-cents10(o.amount))
+ }
+ for(const c of cardsOwed())if(c.due)flow(c.due,-cents10(c.owed));
+ for(let day=today();day<=end;day=addDays(day,1)){
+ const ds=ymd(day);cash+=flows[ds]||0;
+ if(cash<0)push(ds,'risk','Possible shortfall')
+ }}
+ return events
+}
+function cal18(i){
+ const d=month18(i),e=events18(d),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ return nav18('cal',i,-12,12)+'<h3>'+esc(d.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'</h3><div class="grid18">'+['M','T','W','T','F','S','S'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((d.getDay()+6)%7)+Array.from({length:days},(_,j)=>{
+ const ds=ymd(addDays(d,j)),dots=[...new Set((e[ds]||[]).map(x=>x.k))];
+ return '<button data-s18="date" data-i18="'+ds+'" class="'+(ds===day11()?'now18':'')+'">'+(j+1)+'<div>'+dots.map(k=>'<i class="'+k+'"></i>').join('')+'</div></button>'
+ }).join('')+'</div><p class="sub">Green pay or goal · Amber due · Blue task · Grey transaction · Red possible shortfall</p><small>Shortfall estimates start with the main bank balance and assume planned costs are paid on their due dates.</small><div id="date18"></div>'
+}
+function date18(ds){
+ const events=events18(parse(ds))[ds]||[];
+ document.getElementById('date18').innerHTML='<h3>'+esc(ds)+'</h3>'+events.map(e=>vrow(esc(e.n),e.v?dollars(e.v):'')).join('')+buttons18('<button data-act="goDay" data-day="'+ds+'">Open planner ›</button>')
+}
+const themes18=['Automatic','Midnight','Emerald','Frost','Ocean','Graphite','Champagne'];
+let local18={}||{};
+function look18(){
+ const list=(k,t,choices)=>'<label class="f">'+t+'<select name="'+k+'">'+choices.map((x,i)=>'<option value="'+i+'" '+(+local18[k]===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+ return form18('look','',list('theme','Theme',themes18)+list('font','Typography',['Original','System','Serif'])+list('motion','Motion',['Standard','Subtle','Off'])+list('stack','Wallet',['Stacked','Swipe'])+list('size','Text size',['Regular','Large'])+'<p>Arrange and resize individual widgets under Profile → Personalize your app.</p>')
+}
+function paint18(){
+ const h=new Date().getHours(),root=document.documentElement,mode=+local18.theme||0;
+ const ink=['#224457','#212b55','#0c5948','#245984','#113e65','#34363e','#74561d'];
+ const n=mode||(h<6||h>=20?1:h<12?3:h<17?2:4);
+ root.style.setProperty('--deep18',ink[n]);root.style.setProperty('--wash18',['#eef6f1','#081020','#082c25','#f2f7fc','#0a2036','#1c1d21','#faf3e5'][n]);
+ root.dataset.motion18=local18.motion||'0';root.dataset.font18=local18.font||'0';root.dataset.size18=local18.size||'0';root.dataset.palette18=mode;
+ if(mode||local18.auto18)root.dataset.theme=[1,2,4,5].includes(n)?'dark':'light'
+}
+let folder18='All';
+function bot18(){
+ return form18('bot','',field18('alias','Assistant name',local18.alias||'Nova','text','maxlength="22"')+field18('favorite','Favourite question',local18.favorite||'Financial dashboard','text','maxlength="150"'))+'<h3>Conversation folders</h3>'+buttons18(...['All','Spending','Planning','Cards'].map(x=>b18('folder',x)))+'<div id="threads18"></div>'
+}
+function folderView18(k){
+ const re=({Spending:/expense|spent|spend|merchant/i,Planning:/goal|plan|forecast|save|budget/i,Cards:/card|amex|visa|debit|credit/i})[k];
+ document.getElementById('threads18').innerHTML='<h3>'+k+'</h3>'+chat.map((m,i)=>m.who==='me'&&(!re||re.test(m.text))?'<details><summary>'+esc(m.text)+'</summary><p style="white-space:pre-wrap">'+esc(chat[i+1]?.html?reportText17(chat[i+1].html):'')+'</p>'+b18('revise','Edit question',i)+'</details>':'').join('')
+}
+function assistant18(){return '<div class="orb18"><i></i><b>'+esc(local18.alias||'Nova')+'</b><small>Offline</small>'+b18('bot','Customize')+'</div>'+buttons18(b18('fav','★ '+(local18.favorite||'Financial dashboard')),b18('dna','Habits'),b18('time','Forecast'))}
+function open18(k,v=''){
+ if(shield&&!['look'].includes(k))return toast('Show amounts to open this view');
+ const i=Number(v)||0;
+ if(k==='date')return date18(v);
+ if(k==='folder')return folderView18(v);
+ if(k==='export')return export18(i);
+ if(k==='fav'||k==='revise'){closeModal();const q=document.querySelector('#askForm input[name=q]');if(q){q.value=k==='fav'?local18.favorite||'Financial dashboard':chat[i]?.text||'';q.focus()}return}
+ if(['emergency','tuition','travel'].includes(k)){wishForm();document.querySelector('#wishForm [name=name]').value=({emergency:'Emergency fund',tuition:'Tuition',travel:'Vacation'})[k];return}
+ if(k==='fund'){const w=S.wishes.find(x=>x.id===v);if(w)panel(w.name,form18(k,v,field18('deposit','Deposit recorded',0)+colors18(style18(v))));return}
+ const view=({wallet:wallet18,time:time18,sim:sim18,cal:cal18,wrap:wrap18,dna:dna18,vault:vault18,pair:pair18,bot:bot18,look:look18,card:card18})[k];
+ if(!view)return;
+ panel(views18[k]||'Card settings','<div class="page18">'+view(k==='card'?v:i)+'</div>');
+ if(k==='bot')folderView18('All');
+ if(k==='cal')date18(i?ymd(month18(i)):day11());
+ if(['time','cal','wrap'].includes(k)){
+ const el=document.querySelector('.page18');let x,y;
+ el.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
+ el.ontouchend=e=>{if(e.target.closest('input,.slides18,button'))return;const t=e.changedTouches[0],dx=t.clientX-x,j=i+(dx<0?1:-1);if(Math.abs(dx)>75&&Math.abs(t.clientY-y)<40&&j>=-12&&j<=(k==='wrap'?0:12))open18(k,j)}
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-s18]');if(!unlocked||!b)return;tap14();open18(b.dataset.s18,b.dataset.i18)
+});
+document.addEventListener('input',e=>{
+ const x=e.target;
+ if(x.id==='try18'){const a=document.getElementById('after18');a.innerHTML=vrow('After savings target',dollars(+a.dataset.left-cents10(num(x.value))))}
+ if(x.hasAttribute('data-cost')){
+ let total=0;for(const f of document.querySelectorAll('[data-cost]')){total+=Math.round(f.value*f.dataset.cost/100);f.previousElementSibling.textContent=f.value+'%'}
+ document.getElementById('estimate18').innerHTML='Potential monthly savings<strong>'+dollars(total)+'</strong>'+dollars(total*12)+' per year'
+ }
+});
+document.addEventListener('submit',e=>{
+ const f=e.target;if(f.id!=='studioForm18'||!unlocked)return;e.preventDefault();
+ const o=Object.fromEntries(new FormData(f)),k=f.dataset.kind,id=f.dataset.id;
+ if(k==='look'||k==='bot'){
+ Object.assign(local18,o);if(k==='look')local18.auto18=true;
+ saveUI()
+ }else{
+ const s=S.settings.studio18??={};s.styles??={};
+ if(k==='card'){
+ s.styles[id]={color:+o.color,day:+o.day,limit:cents10(num(o.limit))};
+ if(o.balance!==undefined&&o.balance!==''){s.accounts??={};const old=s.accounts[id],now=Date.now();s.accounts[id]={since:old?.since??old?.at??now,sinceDate:old?.sinceDate||old?.date||day11(),amount:cents10(Number(o.balance)),date:day11(),at:now}}
+ }else if(k==='fund'){
+ const w=S.wishes.find(x=>x.id===id);if(!w)return;
+ const n=cents10(num(o.deposit));w.saved=(cents10(w.saved)+n)/100;s.styles[id]={color:+o.color}
+ }
+ save()
+ }
+ closeModal();render();
+ if(k==='fund'){open18('vault');toast('✓ Savings updated')}else if(k==='card')open18('wallet');else toast('Saved')
+});
+let pull18=null,press18;
+let held18=0;
+document.addEventListener('click',e=>{if(Date.now()<held18&&e.target.closest('#add16')){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('touchcancel',()=>{clearTimeout(press18);pull18=null});
+document.addEventListener('touchstart',e=>{
+ if(!unlocked||document.querySelector('.overlay')||e.touches.length!==1)return;
+ const t=e.touches[0];pull18=window.scrollY<=0&&!e.target.closest('button,input,.rail14')?[t.clientX,t.clientY]:null;
+ if(e.target.closest('#add16'))press18=setTimeout(()=>{if(!unlocked)return;held18=Date.now()+700;tap14();open18('wallet')},650)
+},{passive:true});
+document.addEventListener('touchmove',()=>clearTimeout(press18),{passive:true});
+document.addEventListener('touchend',e=>{
+ clearTimeout(press18);const t=e.changedTouches[0],p=pull18;pull18=null;
+ if(unlocked&&p&&t.clientY-p[1]>120&&Math.abs(t.clientX-p[0])<30&&!document.querySelector('.overlay')){render();toast('Local totals refreshed')}
+},{passive:true});
 
 boot();
 </script>
